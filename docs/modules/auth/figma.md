@@ -73,6 +73,15 @@ No Figma, build our own.
 - Project codes look like `PRJ-001` everywhere, also on the dashboard.
 - The "Cloud region" tile on the ready screen is hidden until the product owner supplies the text (Stage 4).
 
+## Differences in the shared parts (AUTH-001)
+
+- The country code is shown as `+91 (IN)` without a flag, because browsers on Windows show flag emojis as letters. The open list shows full names.
+- Icon position, text size and left padding are the same in all fields of a form. In Figma they differ by 1 to 4 px from field to field. Chevrons are centred.
+- The avatar in the top bar shows the photo, or the user icon of Figma without one.
+- Below 1024 px the logo is shown above the form, because the brand panel is hidden. Below 640 px the steps of the progress bar may use two lines and "256-bit Encrypted Connection" is hidden.
+- While a password is shown, the eye icon has a line through it.
+- The fonts (Public Sans and Inter) are files in the project, not loaded from another server.
+
 ## Answers to the design gaps
 
 Approved by the product owner on 2026-12-04.

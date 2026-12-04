@@ -1,9 +1,59 @@
-export function Button({ type = 'button', ...props }) {
+import { Link } from 'react-router';
+import { Spinner } from './Spinner.jsx';
+
+const VARIANTS = {
+  primary: 'bg-primary text-on-primary hover:bg-primary-strong',
+  secondary: 'bg-secondary text-text hover:bg-tint-strong',
+  outline: 'border border-primary bg-surface text-text hover:bg-control-soft',
+};
+const SIZES = {
+  small: 'gap-1.5 rounded-control px-4 py-3 text-action font-semibold',
+  medium: 'gap-2 rounded-control px-6 py-3 text-action font-semibold',
+  large: 'h-12 gap-2 rounded-button px-6 text-base',
+  social: 'h-12 gap-2.5 rounded-button px-2 text-action font-semibold',
+};
+
+/**
+ * With `to` it is a link that looks like a button. Icons are images from assets.
+ * isLoading disables the button and shows a spinner instead of its last icon.
+ */
+export function Button({
+  variant = 'primary',
+  size = 'medium',
+  className = '',
+  startIcon,
+  endIcon,
+  isLoading = false,
+  disabled = false,
+  to,
+  children,
+  ...props
+}) {
+  const classes = `inline-flex cursor-pointer items-center justify-center text-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  const content = (
+    <>
+      {startIcon && <img src={startIcon} alt="" />}
+      {children}
+      {isLoading && <Spinner />}
+      {endIcon && !isLoading && <img src={endIcon} alt="" />}
+    </>
+  );
+  if (to) {
+    return (
+      <Link className={classes} to={to} {...props}>
+        {content}
+      </Link>
+    );
+  }
   return (
     <button
-      className="cursor-pointer rounded-control bg-primary px-4 py-2 text-on-primary disabled:cursor-not-allowed disabled:opacity-60"
-      type={type}
+      className={classes}
+      type="button"
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       {...props}
-    />
+    >
+      {content}
+    </button>
   );
 }

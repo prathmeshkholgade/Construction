@@ -1,8 +1,21 @@
 @import 'tailwindcss';
+@import './fonts.css';
 @import './tokens.css';
 
 @layer base {
   body {
-    @apply bg-surface font-body text-text;
+    @apply bg-page font-body text-text;
+  }
+}
+
+/* The whole date control opens the calendar, not only the browser's own small icon. */
+@utility date-control {
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    cursor: pointer;
+    opacity: 0;
   }
 }

@@ -23,7 +23,7 @@ Owned by the `integration-owner` agent. Modules keep their edits here small and 
 | express | backend | HTTP server and routing |
 | sequelize, mysql2 | backend | ORM and MySQL driver |
 | sequelize-cli | backend | Migrations and seeders |
-| jsonwebtoken | backend | Access and refresh tokens |
+| jsonwebtoken | backend | Access tokens |
 | bcrypt | backend | Password hashing |
 | cookie-parser | backend | Reads the refresh token cookie |
 | helmet, cors, express-rate-limit | backend | Security headers, allowed origins, request limits |

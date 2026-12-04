@@ -51,6 +51,11 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-043 | AUTH-002: login limits | integration | 10 and 11 failures for an account, 100 and 101 for an address, right passwords and empty forms in between | 429 with `Retry-After` only after the limit; other addresses still work | `backend/src/modules/auth/__tests__/loginLimits.routes.test.js` | pass (2026-12-04) |
 | AUTH-TC-044 | AUTH-002: access token on each request | integration | Missing, malformed, expired, unsigned and wrongly signed tokens; a user blocked or deleted in between | 401 at once; no password hash in `req.auth.user` | `backend/src/middlewares/__tests__/middlewares.test.js` | pass (2026-12-04) |
 | AUTH-TC-045 | AUTH-002: logs, and repeat after a deadlock | unit | A log line with secrets and a failed query; a transaction that fails with a deadlock 2 and 3 times | Nothing secret is written; at most 3 attempts | `backend/src/utils/__tests__/utils.test.js` | pass (2026-12-04) |
+| AUTH-TC-046 | AUTH-001: fields | component | Password show/hide, phone code and number, date, amount typed and pasted, text area counter, checkbox; with the mouse and the keyboard | The form gets plain values; the screen shows `01 Oct 2026` and `25,00,00,000.50` | `frontend/src/components/form/__tests__/fields.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-047 | AUTH-001: errors and marks of fields | component | Errors on one and both phone fields; required and optional fields in the three looks | Errors are linked to the right input; marks as in Figma | same | pass (2026-12-04) |
+| AUTH-TC-048 | AUTH-001: buttons and alerts | component | Normal, loading and link buttons; three alert tones | A loading button cannot be used; alerts are read out | `frontend/src/components/ui/__tests__/ui.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-049 | AUTH-001: split layout, top bar and progress bar | component | "X" with the keyboard, photo, steps 3 and 4 | Logs out once; the right steps are done and current | `frontend/src/components/layout/__tests__/layout.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-050 | AUTH-001: date and amount texts | unit | Normal, empty, wrong and very large values | Exact text, no rounding | `frontend/src/utils/__tests__/format.test.js` | pass (2026-12-04) |
 
 ## Validation parity
 

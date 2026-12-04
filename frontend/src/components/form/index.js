@@ -1,4 +1,10 @@
+export { FormCheckbox } from './FormCheckbox.jsx';
 export { FormController } from './FormController.jsx';
+export { FormDate } from './FormDate.jsx';
 export { FormInput } from './FormInput.jsx';
+export { FormLook } from './formLooks.js';
+export { FormMoney } from './FormMoney.jsx';
+export { FormPassword } from './FormPassword.jsx';
+export { FormPhone } from './FormPhone.jsx';
 export { FormSelect } from './FormSelect.jsx';
 export { FormTextarea } from './FormTextarea.jsx';

@@ -1,36 +1,35 @@
 import { useId } from 'react';
-import { Controller } from 'react-hook-form';
+import { useController } from 'react-hook-form';
+import { FieldLayout } from './FieldLayout.jsx';
 
 /**
  * The reusable react-hook-form Controller: label, error text and accessibility for any input.
  * children receives the props to spread on the input. Build new field types on top of this.
+ * aside can be a function of the current value.
  */
-export function FormController({ name, control, label, children }) {
+export function FormController({ name, control, label, optional, aside, children }) {
   const id = useId();
   const errorId = `${id}-error`;
+  const {
+    field,
+    fieldState: { error },
+  } = useController({ name, control });
 
   return (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field, fieldState: { error } }) => (
-        <div className="flex flex-col gap-1">
-          <label className="font-semibold" htmlFor={id}>
-            {label}
-          </label>
-          {children({
-            ...field,
-            id,
-            'aria-invalid': Boolean(error),
-            'aria-describedby': error ? errorId : undefined,
-          })}
-          {error && (
-            <p className="text-danger" id={errorId} role="alert">
-              {error.message}
-            </p>
-          )}
-        </div>
-      )}
-    />
+    <FieldLayout
+      id={id}
+      label={label}
+      optional={optional}
+      aside={typeof aside === 'function' ? aside(field.value) : aside}
+      errorId={errorId}
+      error={error?.message}
+    >
+      {children({
+        ...field,
+        id,
+        'aria-invalid': Boolean(error),
+        'aria-describedby': error ? errorId : undefined,
+      })}
+    </FieldLayout>
   );
 }

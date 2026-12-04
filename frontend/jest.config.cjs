@@ -3,6 +3,7 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.js'],
   moduleNameMapper: {
     '\\.css$': 'identity-obj-proxy',
+    '[.](svg|png)$': '<rootDir>/src/test/fileStub.js',
     // import.meta.env does not exist under Jest
     'config/env\\.js$': '<rootDir>/src/test/env.js',
   },
