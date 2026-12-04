@@ -1,4 +1,6 @@
+import { Op } from 'sequelize';
 import {
+  EmailVerificationCode,
   Organization,
   OrganizationMember,
   Permission,
@@ -19,6 +21,34 @@ export function findUserByEmail(email) {
 
 export function lockUser(id, transaction) {
   return User.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+}
+
+export function lockUserByEmail(email, transaction) {
+  return User.findOne({ where: { email }, transaction, lock: transaction.LOCK.UPDATE });
+}
+
+export function createUser(user, transaction) {
+  return User.create(user, { transaction });
+}
+
+/** False when the account was verified or blocked, so nothing was deleted. */
+export async function deleteUnverifiedUser(id, transaction) {
+  const where = { id, emailVerifiedAt: null, status: 'active' };
+  return (await User.destroy({ where, transaction })) === 1;
+}
+
+/** The newest codes of a user or an address, newest first. where: { userId } or { email }. */
+export function findNewestCodes(where, { since, limit }, transaction) {
+  return EmailVerificationCode.findAll({
+    where: { ...where, createdAt: { [Op.gt]: since } },
+    order: [['id', 'DESC']],
+    limit,
+    transaction,
+  });
+}
+
+export function createCode(code, transaction) {
+  return EmailVerificationCode.create(code, { transaction });
 }
 
 export function countMemberships(userId, transaction) {

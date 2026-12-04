@@ -4,6 +4,14 @@ import { REQUEST_STATUS } from '../constants/requestStatus.js';
 import * as authService from '../services/authService.js';
 import { toApiError } from '../utils/toApiError.js';
 
+export const signUp = createAsyncThunk('auth/signUp', async (values, { rejectWithValue }) => {
+  try {
+    return await authService.signUp(values);
+  } catch (error) {
+    return rejectWithValue(toApiError(error));
+  }
+});
+
 export const login = createAsyncThunk('auth/login', async (values, { rejectWithValue }) => {
   try {
     return await authService.login(values);
@@ -68,6 +76,7 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(signUp.fulfilled, setSession)
       .addCase(login.fulfilled, setSession)
       .addCase(logout.fulfilled, removeSession('loggedOut'))
       .addCase(restoreSession.pending, (state) => {

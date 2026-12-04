@@ -1,4 +1,6 @@
 import { existsSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -22,7 +24,14 @@ export default defineConfig({
       cwd: '../backend',
       url: `${apiUrl}/api/health`,
       // NODE_ENV=test makes the API use DB_NAME_TEST, which must end with _test
-      env: { NODE_ENV: 'test', PORT: new URL(apiUrl).port, CORS_ORIGINS: webUrl },
+      // Emails are only written to the folder where the tests read them (backend/src/test/setupEnv.js).
+      env: {
+        NODE_ENV: 'test',
+        PORT: new URL(apiUrl).port,
+        CORS_ORIGINS: webUrl,
+        MAIL_DRIVER: 'file',
+        MAIL_DIR: path.join(os.tmpdir(), 'construction-test-mail'),
+      },
     },
     {
       command: 'npm run dev',

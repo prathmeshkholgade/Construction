@@ -6,7 +6,8 @@ export function sendSuccess(res, data, { status = 200, meta } = {}) {
 }
 
 /** { success: false, error: { code, message, fields? } }. Only the global error handler calls it. */
-export function sendError(res, { status, code, message, fields }) {
+export function sendError(res, { status, code, message, fields, retryAfter }) {
+  if (retryAfter) res.set('Retry-After', String(retryAfter));
   return res.status(status).json({
     success: false,
     error: { code, message, ...(fields && { fields }) },

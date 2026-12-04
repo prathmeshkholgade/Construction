@@ -1,6 +1,12 @@
 import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
 import { axiosClient } from './axiosClient.js';
 
+/** Like login. The session can only verify the email. */
+export async function signUp(values) {
+  const { data } = await axiosClient.post(API_ENDPOINTS.auth.signUp, values);
+  return data.data;
+}
+
 /** Sets the httpOnly refresh cookie. Resolves to the session object. */
 export async function login(values) {
   const { data } = await axiosClient.post(API_ENDPOINTS.auth.login, values);

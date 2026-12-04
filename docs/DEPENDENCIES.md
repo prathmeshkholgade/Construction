@@ -28,6 +28,7 @@ Owned by the `integration-owner` agent. Modules keep their edits here small and 
 | cookie-parser | backend | Reads the refresh token cookie |
 | helmet, cors, express-rate-limit | backend | Security headers, allowed origins, request limits |
 | multer | backend | File uploads |
+| nodemailer | backend | Sends email through SMTP |
 | pino, pino-http | backend | Structured logs with secrets removed |
 | dotenv | backend | Loads `.env` files |
 | supertest, cross-env | backend (dev) | API tests; environment variables in scripts on Windows |

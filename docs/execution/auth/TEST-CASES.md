@@ -69,12 +69,22 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-061 | AUTH-003: app start | component | Valid, no and ended session; no connection, then a second try | Page, login page, login page with the message, "Try again"; one request; login page never flashes | `frontend/src/app/__tests__/App.test.jsx` | pass (2026-12-04) |
 | AUTH-TC-062 | AUTH-003: expired access token, and the way back | component | Several 401 at once and late; ended session, no connection, log out or another user during the refresh; addresses outside the app | One refresh, requests repeated only for the same user; back to the page they came for | `frontend/src/services/__tests__/setupInterceptors.test.js`, `frontend/src/routes/__tests__/ProtectedRoute.test.jsx` | pass (2026-12-04) |
 | AUTH-TC-063 | AUTH-003: staying logged in | e2e | Reload, two new tabs at once, cookie with and without "Remember this device", session ended in the database | Still logged in; 30 days or no end date; login page with the message | `e2e/tests/auth/session.spec.js` | pass (2026-12-04) |
+| AUTH-TC-064 | AUTH-004: sign up | integration | A full form with capitals and spaces; one-word name; a failure while saving the session | User, code (HMAC, 10 minutes), session and one email; nothing is saved when a part fails | `backend/src/modules/auth/__tests__/signUp.routes.test.js` | pass (2026-12-04) |
+| AUTH-TC-065 | AUTH-004: an address in use | integration | Verified, blocked, never verified, and verified while the sign up waits | 422 on `email`; only the never verified account is replaced, and its password, tokens, links and codes stop working | same | pass (2026-12-04) |
+| AUTH-TC-066 | AUTH-004: sign ups at the same moment | integration | Three at once, for a new and a used address | One account, one code, one email; the others get 429 | same | pass (2026-12-04) |
+| AUTH-TC-067 | AUTH-004: limits | integration | Again at once, after 50 and 60 s; 5 codes in an hour; a code from 60 minutes ago; 20 and 21 sign ups from an address | 429 with the right message and `Retry-After`, and nothing changes | same | pass (2026-12-04) |
+| AUTH-TC-068 | AUTH-004: `resendInSeconds` and wrong forms | integration | Log in 20 s after the code, then verified; 13 wrong forms | About 40, then no key; the shared messages | same | pass (2026-12-04) |
+| AUTH-TC-069 | AUTH-004: emails and their settings | unit | A failed email; code and hash; SMTP settings missing, in tests and in production | The log has no code or address; tests cannot send, production cannot only write files | `backend/src/utils/__tests__/mailer.test.js`, `backend/src/config/__tests__/config.test.js` | pass (2026-12-04) |
+| AUTH-TC-070 | AUTH-004: sign up page | component | Right values, empty form, corrected password, address taken, too many codes, Google | Next page, or the shared message at the right place | `frontend/src/pages/auth/SignUp/__tests__/SignUp.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-071 | AUTH-004: sign up, and same messages in the form and the API | e2e | Sign up and reload; taken address; four wrong forms | Verify email page and an email; the same text in both | `e2e/tests/auth/signUp.spec.js` | pass (2026-12-04) |
+| AUTH-TC-072 | AUTH-004: look of the sign up page | e2e | The same six sizes, with 1440x830 | No sideways scroll, and same as the stored screenshot | same | pass (2026-12-04) |
 
 ## Validation parity
 
 | Form | Schema | API | Screen |
 | ---- | ------ | --- | ------ |
 | Log in | `shared/src/schemas/__tests__/` | AUTH-TC-055 | AUTH-TC-051, 055 |
+| Sign up | `shared/src/schemas/__tests__/` | AUTH-TC-068, 071 | AUTH-TC-070, 071 |
 
 Other forms are added with their tickets.
 

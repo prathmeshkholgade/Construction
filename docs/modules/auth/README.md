@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: log in, log out, refresh and log out from all devices.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, log in, log out, refresh and log out from all devices.
 
 ### Endpoints
 
@@ -258,7 +258,7 @@ Besides the limits on codes and links in the business rules. They are counted in
 
 ### Settings to add with the APIs
 
-`VERIFICATION_CODE_SECRET` (the HMAC key of the codes) and `APP_URL` (the web address in reset links). `JWT_REFRESH_SECRET` and `JWT_REFRESH_EXPIRES_IN` are gone: refresh tokens are random values, and the two session lengths are fixed rules.
+`APP_URL` (the web address in reset links), with the password reset. `VERIFICATION_CODE_SECRET` (the HMAC key of the codes) was added with sign up. `JWT_REFRESH_SECRET` and `JWT_REFRESH_EXPIRES_IN` are gone: refresh tokens are random values, and the two session lengths are fixed rules.
 
 ## UI/design references
 
@@ -268,7 +268,7 @@ Figma file `TKk31QpP5IXexPwBUrNs8v`: login flow `2019:120233`, onboarding `2019:
 
 - MySQL 8.0.16 or newer.
 - An SMTP account. Its settings are in `backend/.env` (DEC-005).
-- Nodemailer, installed with the first email ticket.
+- Nodemailer. `MAIL_DRIVER=smtp` sends real email. `MAIL_DRIVER=file` writes emails to `MAIL_DIR`: always in tests, possible in development, refused in production.
 
 ## Acceptance criteria
 

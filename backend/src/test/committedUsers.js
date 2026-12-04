@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Op } from 'sequelize';
-import { Organization, OrganizationMember, Project, User } from '../models/index.js';
+import {
+  EmailVerificationCode,
+  Organization,
+  OrganizationMember,
+  Project,
+  User,
+} from '../models/index.js';
+import { deleteMails } from './mail.js';
 
 /**
  * For tests of services that use their own transactions, so their rows must be committed.
@@ -12,7 +19,8 @@ export function createCommittedUsers() {
     email: (name = randomUUID()) => `${name}@${domain}`,
     /** Deletes the users of this file with everything that belongs to them. */
     async cleanUp() {
-      const users = await User.findAll({ where: { email: { [Op.like]: `%@${domain}` } } });
+      const ofThisFile = { email: { [Op.like]: `%@${domain}` } };
+      const users = await User.findAll({ where: ofThisFile });
       const ownerId = users.map(({ id }) => id);
       const organizations = await Organization.findAll({ where: { ownerId } });
       const organizationId = organizations.map(({ id }) => id);
@@ -22,6 +30,9 @@ export function createCommittedUsers() {
       });
       await Organization.destroy({ where: { id: organizationId } });
       await User.destroy({ where: { id: ownerId } });
+      // Codes outlive a replaced account.
+      await EmailVerificationCode.destroy({ where: ofThisFile });
+      await deleteMails(domain);
     },
   };
 }

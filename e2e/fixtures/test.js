@@ -18,9 +18,15 @@ export const test = base.extend({
     { scope: 'worker', auto: true },
   ],
 
-  /** addUser(changes) creates a user with PASSWORD and a finished profile. Removed after the test. */
-  addUser: async ({ database: _database }, use) => {
+  /** users.email() gives an address. Everything with it is removed after the test. */
+  users: async ({ database: _database }, use) => {
     const users = createCommittedUsers();
+    await use(users);
+    await users.cleanUp();
+  },
+
+  /** addUser(changes) creates a user with PASSWORD and a finished profile. */
+  addUser: async ({ users }, use) => {
     await use(async (changes) =>
       createUser(undefined, {
         email: users.email(),
@@ -33,7 +39,6 @@ export const test = base.extend({
         ...changes,
       }),
     );
-    await users.cleanUp();
   },
 });
 

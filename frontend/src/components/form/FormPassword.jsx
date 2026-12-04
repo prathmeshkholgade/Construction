@@ -6,11 +6,11 @@ import { FormController } from './FormController.jsx';
 import { useFormLook } from './formLooks.js';
 
 /** autoComplete: current-password or new-password, so password managers work. */
-export function FormPassword({ name, control, label, autoComplete }) {
+export function FormPassword({ name, control, label, autoComplete, deps }) {
   const look = useFormLook();
   const [isVisible, setIsVisible] = useState(false);
   return (
-    <FormController name={name} control={control} label={label}>
+    <FormController name={name} control={control} label={label} deps={deps}>
       {(field) => (
         <div className="relative">
           <input

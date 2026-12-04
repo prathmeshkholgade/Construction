@@ -7,6 +7,12 @@ const setCookie = (res, { token, expiresAt }) =>
   res.cookie(REFRESH_COOKIE, token, refreshCookieOptions(expiresAt));
 const clearCookie = (res) => res.clearCookie(REFRESH_COOKIE, refreshCookieOptions());
 
+export async function signUp(req, res) {
+  const { session, cookie } = await authService.signUp(req.validated.body);
+  setCookie(res, cookie);
+  sendSuccess(res, session, { status: 201 });
+}
+
 export async function login(req, res) {
   const { session, cookie } = await authService.login(req.validated.body);
   setCookie(res, cookie);

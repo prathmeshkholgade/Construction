@@ -32,7 +32,7 @@ docs/       Project docs, module specs, tickets
 
 The contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces).
 
-- Built: log in, refresh, log out and log out from all devices, and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
+- Built: sign up with an email code, log in, refresh, log out and log out from all devices, and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
 - Not built yet: `POST /api/auth/refresh` (AUTH-003), which the Axios client already calls, and `authorize(permission)` (AUTH-008).
 
 ## Module boundaries and ownership
@@ -51,7 +51,8 @@ Shared foundations and their owner: `DEPENDENCIES.md` and `.claude/rules/paralle
 - `JWT_ACCESS_EXPIRES_IN`
 - `BCRYPT_ROUNDS`
 - `UPLOAD_DIR`: folder for uploaded files, never served directly
-- `MAIL_DRIVER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: email (DEC-005). Not read by the code yet; `env.js` will validate them with the first email ticket
+- `VERIFICATION_CODE_SECRET`: at least 32 characters, the key for the hashes of email codes
+- `MAIL_DRIVER` (`smtp`, or `file` to write emails to `MAIL_DIR`), `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`: email (DEC-005)
 
 Frontend (optional): `VITE_API_BASE_URL`, default `/api`. Per worktree: `.env.worktree`, see [execution/README.md](execution/README.md).
 

@@ -3,6 +3,7 @@ import { signAccessToken } from '../../utils/jwt.js';
 import { formatOrganizationId } from '../../utils/publicIds.js';
 import { createToken, hashToken } from '../../utils/tokens.js';
 import * as authRepository from './auth.repository.js';
+import { findCodeWait } from './code.service.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const SESSION_MS = 24 * HOUR_MS;
@@ -48,6 +49,7 @@ async function findNextStep(user, membership, transaction) {
 
 /** The session object of the API contract. Pass a membership with its details, or null. */
 async function presentSession(user, membership, sessionExpiresAt, transaction) {
+  const nextStep = await findNextStep(user, membership, transaction);
   return {
     accessToken: signAccessToken({
       userId: user.id,
@@ -55,7 +57,10 @@ async function presentSession(user, membership, sessionExpiresAt, transaction) {
       sessionExpiresAt,
     }),
     user: presentUser(user),
-    nextStep: await findNextStep(user, membership, transaction),
+    nextStep,
+    ...(nextStep === ONBOARDING_STEPS.verifyEmail && {
+      resendInSeconds: (await findCodeWait(user, new Date(), transaction)).seconds,
+    }),
     organization: membership && presentOrganization(membership),
     permissions: membership?.role.permissions.map(({ name }) => name).sort() ?? [],
   };

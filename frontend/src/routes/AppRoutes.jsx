@@ -3,6 +3,7 @@ import { MainLayout } from '../components/layout/MainLayout.jsx';
 import { SignedInLayout } from '../components/layout/SignedInLayout.jsx';
 import { ROUTE_PATHS } from '../constants/routePaths.js';
 import { Login } from '../pages/auth/Login/Login.jsx';
+import { SignUp } from '../pages/auth/SignUp/SignUp.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Placeholder } from '../pages/Placeholder/Placeholder.jsx';
@@ -15,8 +16,8 @@ export function AppRoutes() {
     <Routes>
       <Route element={<GuestRoute />}>
         <Route path={ROUTE_PATHS.login} element={<Login />} />
+        <Route path={ROUTE_PATHS.signUp} element={<SignUp />} />
         <Route element={<MainLayout />}>
-          <Route path={ROUTE_PATHS.signUp} element={<Placeholder title="Sign up" />} />
           <Route
             path={ROUTE_PATHS.forgotPassword}
             element={<Placeholder title="Forgot password" />}

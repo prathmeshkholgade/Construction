@@ -1,4 +1,4 @@
-import { loginSchema } from '@construction/shared';
+import { loginSchema, signUpSchema } from '@construction/shared';
 import { ipKeyGenerator } from 'express-rate-limit';
 import { Router } from 'express';
 import { createRateLimiter } from '../../middlewares/rateLimiter.js';
@@ -21,8 +21,16 @@ const limitLoginsPerAccount = createRateLimiter({
   keyGenerator: (req) => `${ipKeyGenerator(req.ip)} ${req.validated.body.email}`,
 });
 
+const limitSignUps = createRateLimiter({ windowMs: 60 * MINUTE_MS, limit: 20 });
+
 export const authRoutes = Router();
 
+authRoutes.post(
+  '/signup',
+  validate({ body: signUpSchema }),
+  limitSignUps,
+  asyncWrap(authController.signUp),
+);
 authRoutes.post(
   '/login',
   validate({ body: loginSchema }),

@@ -29,3 +29,6 @@ Thumbs.db
 
 # Uploaded files
 backend/uploads/
+
+# Emails written by MAIL_DRIVER=file
+backend/mail/

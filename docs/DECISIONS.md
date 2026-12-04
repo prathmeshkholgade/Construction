@@ -52,7 +52,7 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Status: Accepted
 - Date: 2026-12-04
 - Context: Verification codes and reset links are sent by email. No library or provider was configured.
-- Decision: Nodemailer over SMTP, with the server and credentials in `backend/.env`. Development sends through the SMTP account the product owner supplied. Tests capture messages in memory and never send. The package is installed with the first email ticket.
+- Decision: Nodemailer over SMTP, with the server and credentials in `backend/.env`. Development sends through the SMTP account the product owner supplied. Tests write messages to a temporary folder and never send, because the browser tests read them from another process.
 - Alternatives considered: A provider's own API (ties the code to one provider). Saving development emails to a folder (the product owner chose a real SMTP account).
 - Consequences/trade-offs: Development sends real email, so use only addresses you own. A personal mailbox has sending limits, so production needs its own provider; changing it only changes the environment variables.
 

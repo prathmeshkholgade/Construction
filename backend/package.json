@@ -26,6 +26,7 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "mysql2": "^3.26.1",
+    "nodemailer": "^10.6.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "sequelize": "^6.37.8",

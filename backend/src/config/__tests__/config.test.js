@@ -6,6 +6,8 @@ const valid = {
   DB_USER: 'app',
   DB_NAME: 'construction',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
+  VERIFICATION_CODE_SECRET: 'b'.repeat(32),
+  MAIL_DRIVER: 'file',
 };
 
 describe('parseEnv', () => {
@@ -18,6 +20,38 @@ describe('parseEnv', () => {
     const parse = () => parseEnv({ ...valid, DB_USER: undefined, JWT_ACCESS_SECRET: 'tiny-value' });
     expect(parse).toThrow(/DB_USER[\s\S]*JWT_ACCESS_SECRET/);
     expect(parse).not.toThrow(/tiny-value/);
+  });
+});
+
+describe('email settings', () => {
+  const smtp = {
+    MAIL_DRIVER: 'smtp',
+    MAIL_FROM: 'app@example.test',
+    SMTP_HOST: 'smtp.example.test',
+    SMTP_USER: 'app',
+    SMTP_PASS: 'secret-value',
+  };
+  const test_ = { NODE_ENV: 'test', DB_NAME_TEST: 'construction_test' };
+
+  test('real email needs every SMTP setting', () => {
+    expect(parseEnv({ ...valid, ...smtp })).toMatchObject({ SMTP_PORT: 465, SMTP_SECURE: true });
+    expect(() => parseEnv({ ...valid, MAIL_DRIVER: 'smtp' })).toThrow(
+      /MAIL_FROM[\s\S]*SMTP_HOST[\s\S]*SMTP_USER[\s\S]*SMTP_PASS/,
+    );
+  });
+
+  test('a test never sends real email, and production always does', () => {
+    expect(parseEnv({ ...valid, ...test_ }).MAIL_DRIVER).toBe('file');
+    expect(() => parseEnv({ ...valid, ...test_, ...smtp })).toThrow(/MAIL_DRIVER/);
+    expect(() => parseEnv({ ...valid, ...test_, MAIL_DRIVER: undefined })).toThrow(/MAIL_DRIVER/);
+    expect(parseEnv({ ...valid, ...smtp, NODE_ENV: 'production' }).MAIL_DRIVER).toBe('smtp');
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/MAIL_DRIVER/);
+  });
+
+  test('the key for email codes is required', () => {
+    expect(() => parseEnv({ ...valid, VERIFICATION_CODE_SECRET: undefined })).toThrow(
+      /VERIFICATION_CODE_SECRET/,
+    );
   });
 });
 

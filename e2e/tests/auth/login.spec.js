@@ -1,4 +1,5 @@
 import { authMessages, ERROR_CODES } from '@construction/shared';
+import { checkLook, sizes } from '../../fixtures/checkLook.js';
 import { expect, PASSWORD, test } from '../../fixtures/test.js';
 import { LoginPage } from '../../pages/auth/Login.page.js';
 
@@ -62,22 +63,6 @@ test('the form and the API reject the same input with the same messages', async 
   }
 });
 
-for (const [width, height] of [
-  [1440, 780], // the Figma frame
-  [1366, 768],
-  [1280, 720],
-  [1024, 768],
-  [768, 1024],
-  [375, 812],
-]) {
-  test(`looks right at ${width}x${height}, without scrolling`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.evaluate(() => document.fonts.ready);
-    const overflow = await page.evaluate(() => {
-      const { scrollWidth, scrollHeight } = document.documentElement;
-      return [scrollWidth - window.innerWidth, scrollHeight - window.innerHeight];
-    });
-    expect(overflow).toEqual([0, 0]);
-    await expect(page).toHaveScreenshot(`login-${width}.png`);
-  });
+for (const size of sizes(780)) {
+  test(`log in looks right at ${size.join('x')}`, ({ page }) => checkLook(page, 'login', size));
 }

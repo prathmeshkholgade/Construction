@@ -2,7 +2,7 @@ import { ERROR_CODES } from '@construction/shared';
 
 /** An expected failure. The status and default message come from the shared error code. */
 export class ExpressError extends Error {
-  constructor(code, { message, fields, cause } = {}) {
+  constructor(code, { message, fields, retryAfter, cause } = {}) {
     const definition = ERROR_CODES[code];
     if (!definition) throw new TypeError(`Unknown error code: ${code}`);
     super(message ?? definition.message, { cause });
@@ -10,5 +10,7 @@ export class ExpressError extends Error {
     this.code = code;
     this.status = definition.status;
     this.fields = fields;
+    /** Seconds, for the Retry-After header of a 429. */
+    this.retryAfter = retryAfter;
   }
 }
