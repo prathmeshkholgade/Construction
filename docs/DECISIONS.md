@@ -117,3 +117,17 @@ Use one entry per meaningful decision that changes more than one module. Decisio
   - Database tests run in a transaction that is rolled back. `npm test -w backend` first migrates and seeds the `_test` database.
 - Alternatives considered: Labels in ENUMs (a new label would need a migration). Formatted codes as text (`PRJ-1000` sorts before `PRJ-999`). One E.164 phone column (the country cannot be told from `+1`).
 - Consequences/trade-offs: Backend tests need MySQL and a `backend/.env` with database settings. Without them they stop with a clear message, because skipped constraint tests would look like a pass.
+
+## DEC-012: API and authorization contract of auth
+
+- Status: Proposed
+- Date: 2026-12-04
+- Context: Every module needs the same login, organization and permission checks. The details are in `docs/modules/auth/README.md`, under "Interfaces".
+- Decision:
+  - Routes use `authenticate` and then `authorize(permission)`, with names from `PERMISSIONS` in `shared/`. They never check a role name. This replaces `authorize(...roles)`.
+  - Services take the organization from `req.auth.organizationId` and use it in every query. Data of another organization is a 404.
+  - Login, refresh and each onboarding step return the same session object. The API decides the next onboarding step, not the frontend.
+  - Paths below `/auth` need no access token. The logged-in user's own data is below `/account`, because the frontend does not refresh an expired token for `/auth` paths.
+  - A form with an image is one multipart request.
+- Alternatives considered: Uploading the image in a separate request (leaves files that no record uses). Roles in routes (custom roles would need code changes).
+- Consequences/trade-offs: Rate limits are counted in memory, so the API must run as one process until they move to a shared store.

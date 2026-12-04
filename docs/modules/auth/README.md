@@ -1,6 +1,6 @@
 # Auth (authentication, authorization and onboarding)
 
-Status: Stage 1 (Align) approved by the product owner on 2026-12-04. Decisions that affect other modules are in [DECISIONS.md](../../DECISIONS.md) (DEC-002 to DEC-011). Terms are in [GLOSSARY.md](../../../GLOSSARY.md).
+Status: Stage 1 (Align) approved by the product owner on 2026-12-04. Decisions that affect other modules are in [DECISIONS.md](../../DECISIONS.md) (DEC-002 to DEC-012). Terms are in [GLOSSARY.md](../../../GLOSSARY.md).
 
 ## Purpose and users
 
@@ -153,8 +153,112 @@ State and city are free text.
 
 ## Interfaces
 
-- The endpoint table and schemas are written in Stage 4.
-- The access token carries the user ID and active organization ID, without roles. Each request checks the user's status, membership and permissions in the database (DEC-002).
+**Contract proposed on 2026-12-04, waiting for approval.** Schemas, messages, lists and limits are in `shared/` and tested there. The endpoints do not exist yet.
+
+### Endpoints
+
+All paths start with `/api`. Bodies are JSON, except the two forms with an image, which are `multipart/form-data`. "Session" is the [session object](#session-object).
+
+`/auth` needs no access token. `/account` is the logged-in user's own data.
+
+| Method and path | Who | Body (shared schema) | Success | Errors besides 422 |
+| --- | --- | --- | --- | --- |
+| POST `/auth/signup` | Anyone | `signUpSchema` | 201 Session, cookie, code emailed | 429. Email taken is a 422 on `email` |
+| POST `/auth/login` | Anyone | `loginSchema` | 200 Session, cookie | 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_BLOCKED` (only with the right password), 429 |
+| POST `/auth/refresh` | Refresh cookie | none | 200 Session, new cookie | 401 |
+| POST `/auth/logout` | Refresh cookie | none | 200 `null`, cookie cleared. Also when the session had already ended | |
+| POST `/auth/password/forgot` | Anyone | `forgotPasswordSchema` | 200 `null`, always the same | 429 |
+| POST `/auth/password/check-link` | Link | `resetLinkSchema` | 200 `null`: show the form | 400 `RESET_LINK_INVALID`, 429 |
+| POST `/auth/password/reset` | Link | `resetPasswordSchema` | 200 `null`. Every session ends | 400 `RESET_LINK_INVALID`, 429 |
+| POST `/account/logout-all` | Logged in | none | 200 `null`, cookie cleared | |
+| POST `/account/email/verify` | Not verified | `verifyEmailSchema` | 200 Session | 409 `EMAIL_ALREADY_VERIFIED`. A wrong, expired or used-up code is a 422 on `code` |
+| POST `/account/email/resend` | Not verified | none | 200 `{ resendInSeconds }` | 409 `EMAIL_ALREADY_VERIFIED`, 429 |
+| PATCH `/account/email` | Not verified | `changeEmailSchema` | 200 Session, code emailed | 409 `EMAIL_ALREADY_VERIFIED`, 429. Email taken is a 422 on `email` |
+| PUT `/account/profile` | Verified | `profileSchema`, file `photo` | 200 Session | |
+| GET `/account/photo` | Verified | none | 200 image | 404 |
+| POST `/organizations` | Verified, with a profile | `createOrganizationSchema`, file `logo` | 201 `{ organization, session }`. The session has a new access token for this organization | 403 `PROFILE_INCOMPLETE`, 409 `ORGANIZATION_EXISTS` |
+| GET `/organizations/current` | Any membership | none | 200 Organization | |
+| GET `/organizations/current/logo` | Any membership | none | 200 image | 404 |
+| GET `/projects` | `projects.view` | Query: `listProjectsQuerySchema` | 200 list of Project, newest first. `meta`: `{ page, pageSize, total, activeCount }` | |
+| POST `/projects` | `projects.create` | `createProjectSchema` | 201 Project | |
+| GET `/projects/:id` | `projects.view` | Params: `idParamsSchema` | 200 Project | 404, also for a project of another organization |
+
+- Success and error bodies have the shapes in `.claude/rules/backend.md` and `.claude/rules/validation.md`.
+- A 429 has a `Retry-After` header. For codes its message is `authMessages.waitForCode` or `authMessages.tooManyCodes`.
+- `POST /organizations` refuses a user who already has a membership. This stops a double click from creating two organizations, and the UI offers only one. It is lifted when an organization switcher is built. The new access token expires when the one used for the request does, so it cannot outlive the session.
+- `GET /projects/:id` is needed when the dashboard is opened from its URL. It returns the same data as the list.
+- `POST /auth/password/check-link` is a POST, so that the token does not appear in server logs.
+
+### Session object
+
+Every answer that changes who the user is, or where they are in the onboarding, returns it.
+
+| Key | Content |
+| --- | --- |
+| `accessToken` | For the `Authorization: Bearer` header. Kept in memory only |
+| `user` | `id`, `email`, `firstName`, `lastName`, `displayName`, `name` (the display name, or "First Last"), `phoneCountry`, `phoneNumber`, `jobTitle`, `department`, `photoPath` or null |
+| `nextStep` | `verify_email`, `profile`, `organization`, or null when onboarding is finished (`ONBOARDING_STEPS`) |
+| `resendInSeconds` | Only with `verify_email`: seconds until a new code can be requested |
+| `organization` | The active organization: `id`, `publicId` (`ORG-000124`), `name`, `logoPath`, `role`. Null if there is none, or if all are suspended |
+| `permissions` | Permission names in the active organization, such as `projects.create`. The UI uses them to hide buttons; the API always checks again |
+
+**Organization:** `id`, `publicId`, `name`, `type`, `status`, `businessEmail`, `ownerName`, `logoPath`, `role` (of the user who asks), `createdAt`.
+
+**Project:** `id`, `code` (`PRJ-001`), `name`, `type`, `location`, `value` (text such as `"250000000.00"`, so it stays exact), `currency`, `startDate`, `expectedCompletionDate`, `description`, `status`, `progressPercent`, `createdAt`. The creator is stored but not returned, because no screen shows it.
+
+Types and statuses are the stored values. The UI shows their labels from `shared/`.
+
+### Images
+
+- A form with an image is one request: either everything is saved or nothing. A wrong image is a 422 on `photo` or `logo`, with the message of `checkImage`.
+- The API also reads the first bytes of the file, because the type that a browser sends can be false.
+- `removePhoto` deletes the photo. If a new photo is sent too, the new one is used.
+- `photoPath` and `logoPath` are paths below `/api` that need the access token, so the frontend loads them with the Axios client. They change when the image does.
+
+### Authorization contract for every module
+
+The access token carries the user ID and the active organization ID, without roles. Each request reads the rest from the database (DEC-002).
+
+| Middleware | Lets through | Sets |
+| --- | --- | --- |
+| `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user` |
+| `requireVerifiedEmail` (after `authenticate`) | A verified user | |
+| `authorize('projects.create')` (after `authenticate`) | A verified user whose role in the active organization has this permission | `req.auth.organizationId`, `req.auth.permissions` |
+| `authorize()` | The same, for any role | The same |
+
+- Permission names come from `PERMISSIONS` in `shared/`. Routes never check a role name.
+- Services take the organization from `req.auth.organizationId`, never from the request, and use it in every query. Data of another organization is a 404.
+
+The first problem decides the answer:
+
+| Order | Problem | Answer |
+| --- | --- | --- |
+| 1 | No token, a bad or expired one, or a deleted or blocked user | 401 `UNAUTHORIZED` |
+| 2 | Email not verified | 403 `EMAIL_NOT_VERIFIED` |
+| 3 | No membership | 403 `ORGANIZATION_REQUIRED` |
+| 4 | The active organization is suspended, or all of the user's are | 403 `ORGANIZATION_SUSPENDED` |
+| 5 | Permission missing | 403 `FORBIDDEN` |
+
+```json
+{ "success": false, "error": { "code": "FORBIDDEN", "message": "You do not have permission to do this" } }
+```
+
+On a 401 outside `/auth`, the frontend refreshes once and repeats the request. If that fails, it shows the login page with `authMessages.sessionEnded`.
+
+### Rate limits
+
+Besides the limits on codes and links in the business rules. They are counted in the memory of the API process, so they start again when it restarts.
+
+| Request | Limit |
+| --- | --- |
+| Login, failed | 10 per email and IP address in 15 minutes, and 100 per IP address |
+| Sign up | 20 per IP address in an hour |
+| Forgot password | 20 per IP address in an hour |
+| Check link and reset password | 20 per IP address in 15 minutes |
+
+### Settings to add with the APIs
+
+`VERIFICATION_CODE_SECRET` (the HMAC key of the codes) and `APP_URL` (the web address in reset links). `JWT_REFRESH_EXPIRES_IN` goes away: refresh tokens become random values, and the two session lengths are fixed rules.
 
 ## UI/design references
 
@@ -183,3 +287,15 @@ Listed in `docs/execution/auth/TEST-CASES.md`. Tests never send real email.
 ## Open questions and assumptions
 
 - Design gaps and their approved answers are in [figma.md](figma.md).
+
+Choices in the contract that the spec did not decide (Stage 4, waiting for approval):
+
+1. The numbers under [rate limits](#rate-limits).
+2. A user can create one organization for now.
+3. "Forgot password" also works for an account that is not verified. A reset does not verify the email.
+4. "Your account is blocked" is shown only after the right password, so nobody can find out which accounts are blocked.
+5. The country list has the 242 ISO countries and territories with a dial code. It leaves out uninhabited ones, such as Antarctica, and Kosovo, which has no official ISO code.
+6. "Log out from all devices" has an API but no button, because no Figma screen has one.
+7. Cloud region: the tile is hidden until the product owner supplies the text. Figma's "US-East (Virginia) · Multi-Tenant Dedicated" may not be true, because hosting is not decided.
+8. A website must be a full address with `http://` or `https://`.
+9. `GET /projects/:id` is added, although a page to view a project is out of scope. The dashboard needs the project's name and code when it is opened from its URL.

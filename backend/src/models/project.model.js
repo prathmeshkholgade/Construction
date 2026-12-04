@@ -1,3 +1,10 @@
+import {
+  CURRENCIES,
+  LIMITS,
+  PROJECT_STATUSES,
+  PROJECT_TYPES,
+  valuesOf,
+} from '@construction/shared';
 import { DataTypes } from 'sequelize';
 
 export function defineProject(sequelize) {
@@ -14,26 +21,23 @@ export function defineProject(sequelize) {
       // Set from the logged-in user, never from the request body.
       createdByUserId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
       codeNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
-      name: { type: DataTypes.STRING(150), allowNull: false },
+      name: { type: DataTypes.STRING(LIMITS.project.name), allowNull: false },
       type: {
-        type: DataTypes.ENUM(
-          'residential',
-          'commercial',
-          'industrial',
-          'infrastructure',
-          'mixed_use',
-          'other',
-        ),
+        type: DataTypes.ENUM(...valuesOf(PROJECT_TYPES)),
         allowNull: false,
       },
-      location: { type: DataTypes.STRING(255), allowNull: false },
+      location: { type: DataTypes.STRING(LIMITS.project.location), allowNull: false },
       value: { type: DataTypes.DECIMAL(15, 2), allowNull: false },
-      currency: { type: DataTypes.ENUM('INR'), allowNull: false, defaultValue: 'INR' },
+      currency: {
+        type: DataTypes.ENUM(...valuesOf(CURRENCIES)),
+        allowNull: false,
+        defaultValue: 'INR',
+      },
       startDate: { type: DataTypes.DATEONLY, allowNull: false },
       expectedCompletionDate: { type: DataTypes.DATEONLY, allowNull: false },
-      description: { type: DataTypes.STRING(500), allowNull: true },
+      description: { type: DataTypes.STRING(LIMITS.project.description), allowNull: true },
       status: {
-        type: DataTypes.ENUM('planning', 'in_progress', 'on_hold', 'completed', 'cancelled'),
+        type: DataTypes.ENUM(...valuesOf(PROJECT_STATUSES)),
         allowNull: false,
         defaultValue: 'planning',
       },

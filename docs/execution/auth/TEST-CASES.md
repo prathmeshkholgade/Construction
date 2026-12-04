@@ -34,15 +34,23 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-026 | Backend tests without database settings | manual | `npm test -w backend` with an empty `DB_USER` | Stops at once with a message that names `backend/.env` | - | pass (2026-12-04) |
 | AUTH-TC-027 | Migrations up, down and up, then the seeder | manual | On `construction_auth_test`: undo the seeder, undo all 11 migrations one at a time (`npm run db:migrate:undo`), migrate, seed, seed again | After down no table is left; after up the schema is identical (`SHOW CREATE TABLE` of every table); 4 roles, 7 permissions and 17 links; the second seed adds nothing | - | pass (2026-12-04) |
 | AUTH-TC-028 | The isolation level rule in db.md | manual | Four sign ups with different emails at the same moment, in transactions that were rolled back | Default level: 3 of 4 deadlock. READ COMMITTED: all succeed | - | pass (2026-12-04) |
+| AUTH-TC-029 | Email on sign up, login, change email and forgot password | unit | Spaces and capitals, 254 and 255 characters, empty, no domain, letters outside ASCII, a line break | Cleaned, or the exact shared message | `shared/src/schemas/__tests__/auth.schema.test.js` | pass (2026-12-04) |
+| AUTH-TC-030 | Phone on sign up and profile | unit | `(555) 019-2834`, 3, 4, 14 and 15 digits, letters, `+91`, unknown country | Digits only, or the exact message | same | pass (2026-12-04) |
+| AUTH-TC-031 | New password and its confirmation | unit | 7 and 8 characters, no letter, no number, 72 and 73 bytes, multi-byte letters, different confirmation | Kept unchanged, or the exact message | same | pass (2026-12-04) |
+| AUTH-TC-032 | Sign up, login, code, reset link and profile | unit | Every rule, boundary values, an empty form, keys a client may not send | Parsed value, or the exact message on the field | same | pass (2026-12-04) |
+| AUTH-TC-033 | Create organization | unit | Every rule, boundary values, `javascript:` and `ftp:` websites, `ownerId` and `status` in the body | Parsed value, or the exact message | `shared/src/schemas/__tests__/organization.schema.test.js` | pass (2026-12-04) |
+| AUTH-TC-034 | Create and list projects | unit | Every rule, 0, 0.01, 1.005 and the highest value, 30 February, completion before start, `createdByUserId` in the body | Parsed value, or the exact message | `shared/src/schemas/__tests__/project.schema.test.js` | pass (2026-12-04) |
+| AUTH-TC-035 | Image check, country list and fixed lists | unit | 5 MB and one byte more, SVG, GIF; every country | Accepted or the exact message; unique codes and valid dial codes | `shared/src/__tests__/` | pass (2026-12-04) |
+| AUTH-TC-036 | Same result in the API and in the browser | unit | Every shared test runs with both builds of Joi | Same values and messages | `shared/jest.config.cjs` | pass (2026-12-04) |
+| AUTH-TC-037 | Lists and lengths in `shared/` match the database | integration | The models take them from `shared/`, and AUTH-TC-002 compares the models with MySQL | Same | S | pass (2026-12-04) |
 
 ## Validation parity
 
-None yet: the auth schemas and messages are written in Stage 4.
+The schema tests above cover the first of the three places. The API and UI columns are filled with each ticket.
 
 ## Not tested
 
 - Rules that live in the service and do not exist yet: transactions and locks, the code and session limits, refusing expired items, and setting the project creator from the logged-in user.
 - Replacing an account through sign up and "change email". AUTH-TC-009 and 010 prove the tables and the statement, not the service, so the backend ticket must test the service too.
 - The cleanup script. It is built in the last backend ticket.
-- ENUM values and lengths against `shared/`. The constants are written in Stage 4, with a test.
 - Other MySQL versions than 8.0.45.

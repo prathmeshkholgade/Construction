@@ -11,11 +11,12 @@ Last updated: 2026-12-04
   - `construction_auth_test` was migrated up, down and up, then seeded. `construction_auth` was created, migrated and seeded.
   - Reviewed in the `db-architect` role and then in the `qa-reviewer` role. All findings are fixed and both re-reviews are clean.
   - Tests: [TEST-CASES.md](TEST-CASES.md).
+- Stage 4 (Contract): constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces) and waits for approval.
 - No APIs or screens yet.
 
 ## Next actions
 
-- Stage 4 (Contract), when the product owner asks for it: shared constants, Joi schemas and messages, and the API contract.
+- Stage 4 (Contract): approval by the product owner.
 - Stage 5 (Tickets): mark which tickets could run in parallel. Until the product owner decides otherwise, `auth` is built one ticket at a time.
 
 ## Blockers

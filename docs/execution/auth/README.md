@@ -18,4 +18,4 @@ The small ones are at the end of the [module spec](../../modules/auth/README.md)
 
 ## Decisions
 
-Auth decisions affect every module, so they are in [docs/DECISIONS.md](../../DECISIONS.md): DEC-002 to DEC-011.
+Auth decisions affect every module, so they are in [docs/DECISIONS.md](../../DECISIONS.md): DEC-002 to DEC-012.

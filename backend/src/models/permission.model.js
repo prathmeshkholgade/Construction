@@ -1,3 +1,4 @@
+import { LIMITS } from '@construction/shared';
 import { DataTypes } from 'sequelize';
 
 export function definePermission(sequelize) {
@@ -10,7 +11,7 @@ export function definePermission(sequelize) {
         autoIncrement: true,
         primaryKey: true,
       },
-      name: { type: DataTypes.STRING(50), allowNull: false },
+      name: { type: DataTypes.STRING(LIMITS.permission.name), allowNull: false },
     },
     {
       tableName: 'permissions',

@@ -127,7 +127,7 @@ These apply to every table, so the table sections do not repeat them.
 - `created_at` and `updated_at` are `NOT NULL` without a default, in UTC, set by Sequelize. The four short-lived tables (`sessions`, `refresh_tokens`, `email_verification_codes`, `password_resets`) have no `updated_at`: their changes have their own column. `permissions` and `role_permissions` are seeded lists without timestamps.
 - "Server" in the Joi column means the value never comes from a client, so no schema accepts it.
 - Optional text: an empty form value is stored as `NULL`, never as `''`.
-- Migrations repeat the lengths and lists as literal values, because an old migration must not change when `shared/` does. Tests compare the models with the migrated database, and from Stage 4 also with the shared constants.
+- Migrations repeat the lengths and lists as literal values, because an old migration must not change when `shared/` does. The models take both from `shared/`, and tests compare the models with the migrated database, so `shared/` and the database cannot drift apart unnoticed.
 
 ### Time precision
 
@@ -631,7 +631,7 @@ Only what the approved role table names. Later modules add their own permissions
 
 ENUM columns store **slugs**, not labels. A label can then change without a migration, and the API sends exactly what the database stores. `shared/` holds each slug with its label. Adding a value needs a migration and a release (DEC-006).
 
-Proposed file: `shared/src/constants/auth.constants.js`, written in Stage 4.
+Files: `shared/src/constants/` (`auth`, `organization` and `project` constants, and `countries.js`).
 
 | Constant | Column | Slugs, in order | Labels |
 | -------- | ------ | --------------- | ------ |
@@ -653,7 +653,7 @@ Not ENUM columns:
 
 Active projects are those with a status other than `completed` and `cancelled`.
 
-To add to `LIMITS`: every length in the tables above that a form uses, and the highest project value.
+Lengths and the highest project value are in `LIMITS` (`shared/src/limits.js`).
 
 ## Personal data and retention
 

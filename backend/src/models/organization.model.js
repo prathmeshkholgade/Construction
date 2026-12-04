@@ -1,3 +1,4 @@
+import { LIMITS, ORGANIZATION_STATUSES, ORGANIZATION_TYPES, valuesOf } from '@construction/shared';
 import { DataTypes } from 'sequelize';
 
 export function defineOrganization(sequelize) {
@@ -11,29 +12,25 @@ export function defineOrganization(sequelize) {
         primaryKey: true,
       },
       ownerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
-      name: { type: DataTypes.STRING(150), allowNull: false },
+      name: { type: DataTypes.STRING(LIMITS.organization.name), allowNull: false },
       type: {
-        type: DataTypes.ENUM(
-          'company',
-          'partnership',
-          'sole_proprietorship',
-          'government_body',
-          'non_profit',
-          'other',
-        ),
+        type: DataTypes.ENUM(...valuesOf(ORGANIZATION_TYPES)),
         allowNull: false,
       },
-      businessEmail: { type: DataTypes.STRING(254), allowNull: false },
+      businessEmail: { type: DataTypes.STRING(LIMITS.email), allowNull: false },
       contactPhoneCountry: { type: DataTypes.CHAR(2), allowNull: false },
-      contactPhoneNumber: { type: DataTypes.STRING(14), allowNull: false },
+      contactPhoneNumber: { type: DataTypes.STRING(LIMITS.phone.max), allowNull: false },
       country: { type: DataTypes.CHAR(2), allowNull: false },
-      state: { type: DataTypes.STRING(100), allowNull: false },
-      city: { type: DataTypes.STRING(100), allowNull: false },
-      streetAddress: { type: DataTypes.STRING(255), allowNull: false },
-      website: { type: DataTypes.STRING(255), allowNull: true },
+      state: { type: DataTypes.STRING(LIMITS.organization.state), allowNull: false },
+      city: { type: DataTypes.STRING(LIMITS.organization.city), allowNull: false },
+      streetAddress: {
+        type: DataTypes.STRING(LIMITS.organization.streetAddress),
+        allowNull: false,
+      },
+      website: { type: DataTypes.STRING(LIMITS.organization.website), allowNull: true },
       logoFile: { type: DataTypes.STRING(41), allowNull: true },
       status: {
-        type: DataTypes.ENUM('active', 'suspended'),
+        type: DataTypes.ENUM(...valuesOf(ORGANIZATION_STATUSES)),
         allowNull: false,
         defaultValue: 'active',
       },

@@ -35,7 +35,7 @@ The foundation assumes the following. The endpoint does not exist yet.
 - `POST /api/auth/refresh` reads the httpOnly `refresh_token` cookie and returns `{ success: true, data: { user, accessToken } }`.
 - `user` has `id` and `roles` (an array of role names). The access token carries the user id (`sub`) and `roles`.
 
-**Will change (DEC-002, not built yet):** the access token will carry the user ID and the active organization ID without roles, and routes will check permissions in the database. The code above still works with global roles until the auth APIs are built.
+**Will change (DEC-002, not built yet):** the access token will carry the user ID and the active organization ID without roles, and routes will check permissions in the database. The new contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces). The code above still works with global roles until the auth APIs are built.
 
 ## Module boundaries and ownership
 

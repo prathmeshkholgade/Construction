@@ -1,3 +1,4 @@
+import { LIMITS } from '@construction/shared';
 import { DataTypes } from 'sequelize';
 
 export function defineEmailVerificationCode(sequelize) {
@@ -12,7 +13,7 @@ export function defineEmailVerificationCode(sequelize) {
       },
       // Null once the unverified account was replaced.
       userId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
-      email: { type: DataTypes.STRING(254), allowNull: false },
+      email: { type: DataTypes.STRING(LIMITS.email), allowNull: false },
       codeHash: { type: DataTypes.CHAR(64), allowNull: false },
       failedAttempts: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false, defaultValue: 0 },
       expiresAt: { type: DataTypes.DATE(3), allowNull: false },

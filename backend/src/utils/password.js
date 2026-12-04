@@ -1,8 +1,9 @@
+import { LIMITS } from '@construction/shared';
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 
 // bcrypt ignores everything after 72 bytes, so longer passwords must be rejected, not cut.
-export const BCRYPT_MAX_BYTES = 72;
+export const BCRYPT_MAX_BYTES = LIMITS.password.maxBytes;
 
 export async function hashPassword(password) {
   if (Buffer.byteLength(password, 'utf8') > BCRYPT_MAX_BYTES) {

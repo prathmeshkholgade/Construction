@@ -1,3 +1,4 @@
+import { DEPARTMENTS, LIMITS, USER_STATUSES, valuesOf } from '@construction/shared';
 import { DataTypes } from 'sequelize';
 
 export function defineUser(sequelize) {
@@ -10,32 +11,21 @@ export function defineUser(sequelize) {
         autoIncrement: true,
         primaryKey: true,
       },
-      email: { type: DataTypes.STRING(254), allowNull: false },
+      email: { type: DataTypes.STRING(LIMITS.email), allowNull: false },
       passwordHash: { type: DataTypes.CHAR(60), allowNull: true },
-      firstName: { type: DataTypes.STRING(100), allowNull: false },
-      lastName: { type: DataTypes.STRING(100), allowNull: true },
-      displayName: { type: DataTypes.STRING(100), allowNull: true },
+      firstName: { type: DataTypes.STRING(LIMITS.user.firstName), allowNull: false },
+      lastName: { type: DataTypes.STRING(LIMITS.user.lastName), allowNull: true },
+      displayName: { type: DataTypes.STRING(LIMITS.user.displayName), allowNull: true },
       phoneCountry: { type: DataTypes.CHAR(2), allowNull: true },
-      phoneNumber: { type: DataTypes.STRING(14), allowNull: true },
-      jobTitle: { type: DataTypes.STRING(100), allowNull: true },
+      phoneNumber: { type: DataTypes.STRING(LIMITS.phone.max), allowNull: true },
+      jobTitle: { type: DataTypes.STRING(LIMITS.user.jobTitle), allowNull: true },
       department: {
-        type: DataTypes.ENUM(
-          'operations',
-          'management',
-          'engineering',
-          'planning',
-          'procurement',
-          'finance',
-          'quality_safety',
-          'human_resources',
-          'administration',
-          'other',
-        ),
+        type: DataTypes.ENUM(...valuesOf(DEPARTMENTS)),
         allowNull: true,
       },
       photoFile: { type: DataTypes.STRING(41), allowNull: true },
       status: {
-        type: DataTypes.ENUM('active', 'blocked'),
+        type: DataTypes.ENUM(...valuesOf(USER_STATUSES)),
         allowNull: false,
         defaultValue: 'active',
       },
