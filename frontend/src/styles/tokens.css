@@ -1,0 +1,14 @@
+/*
+ * Design tokens as a Tailwind theme: --color-primary gives bg-primary, text-primary, ...
+ * Placeholder values. Replace them with the Figma variables (/figma-to-module).
+ */
+@theme {
+  --color-primary: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #1f2937;
+  --color-border: #9ca3af;
+  --color-danger: #b91c1c;
+  --radius-control: 0.375rem;
+  --font-body: system-ui, sans-serif;
+}

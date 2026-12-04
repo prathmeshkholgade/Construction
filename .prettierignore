@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+package-lock.json
+skills-lock.json
+.claude
+.playwright-mcp
+docs
+script
+*.md
+test-results
+playwright-report
