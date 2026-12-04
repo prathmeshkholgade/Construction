@@ -12,9 +12,18 @@ export async function logout() {
   await axiosClient.post(API_ENDPOINTS.auth.logout);
 }
 
-// The API of this one comes with AUTH-003.
-/** Uses the httpOnly refresh cookie. Resolves to the session object. */
-export async function refreshSession() {
-  const { data } = await axiosClient.post(API_ENDPOINTS.auth.refresh);
-  return data.data;
+let refreshing = null;
+
+/**
+ * Uses the httpOnly refresh cookie. Resolves to the session object. Calls at the same time share
+ * one request, because each one replaces the cookie.
+ */
+export function refreshSession() {
+  refreshing ??= axiosClient
+    .post(API_ENDPOINTS.auth.refresh)
+    .then(({ data }) => data.data)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
 }

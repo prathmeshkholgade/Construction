@@ -13,11 +13,11 @@ Last updated: 2026-12-04
   - Tests: [TEST-CASES.md](TEST-CASES.md).
 - Stage 4 (Contract): approved on 2026-12-04. Constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces).
 - Stage 5 (Tickets): approved on 2026-12-04. 16 tickets, on the [board](README.md).
-- Stage 6, started on 2026-12-04: AUTH-001 (shared screen parts) and AUTH-002 (log in and log out, API and page) are done and tested.
+- Stage 6, started on 2026-12-04: AUTH-001 (shared screen parts) and AUTH-002 (log in and log out, API and page) and AUTH-003 (stay logged in) are done and tested.
 
 ## Next actions
 
-- AUTH-003 (stay logged in).
+- AUTH-004 (sign up with an email code).
 - AUTH-004: the product owner gave an address for the one real test email. It is not stored in the repository.
 
 ## Blockers

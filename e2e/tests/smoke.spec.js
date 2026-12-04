@@ -10,7 +10,8 @@ test('the app opens and reaches the API and database', async ({ page }) => {
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-weight', '700'); // Tailwind is loaded
   await expect(page.getByText('API connected')).toBeVisible();
-  expect(problems).toEqual([]);
+  // The app asks for the session of a visitor, and browsers write each 401 to the console.
+  expect(problems.filter((problem) => !problem.includes('401'))).toEqual([]);
 });
 
 test('GET /api/health answers through the web server proxy', async ({ request }) => {

@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { selectNextStep, selectUser } from '../slices/authSlice.js';
 import { startPath } from '../utils/startPath.js';
 
@@ -7,5 +7,6 @@ import { startPath } from '../utils/startPath.js';
 export function GuestRoute() {
   const user = useSelector(selectUser);
   const nextStep = useSelector(selectNextStep);
-  return user ? <Navigate to={startPath(nextStep)} replace /> : <Outlet />;
+  const { state } = useLocation();
+  return user ? <Navigate to={startPath(nextStep, state?.from)} replace /> : <Outlet />;
 }

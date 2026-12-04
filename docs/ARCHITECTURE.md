@@ -32,7 +32,7 @@ docs/       Project docs, module specs, tickets
 
 The contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces).
 
-- Built: log in and log out, and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
+- Built: log in, refresh, log out and log out from all devices, and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
 - Not built yet: `POST /api/auth/refresh` (AUTH-003), which the Axios client already calls, and `authorize(permission)` (AUTH-008).
 
 ## Module boundaries and ownership

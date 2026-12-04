@@ -1,6 +1,6 @@
-import { loginSchema } from '@construction/shared';
+import { authMessages, loginSchema } from '@construction/shared';
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import arrowIcon from '../../../assets/icons/arrow-right-large.svg';
 import mailIcon from '../../../assets/icons/mail.svg';
@@ -12,12 +12,13 @@ import { Alert } from '../../../components/ui/Alert.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { ROUTE_PATHS } from '../../../constants/routePaths.js';
 import { useAppForm } from '../../../hooks/useAppForm.js';
-import { login } from '../../../slices/authSlice.js';
+import { login, selectExit } from '../../../slices/authSlice.js';
 import { applyServerErrors } from '../../../utils/applyServerErrors.js';
 
 export function Login() {
   const dispatch = useDispatch();
-  const [formError, setFormError] = useState(null);
+  const exit = useSelector(selectExit);
+  const [formError, setFormError] = useState(exit === 'ended' ? authMessages.sessionEnded : null);
   const form = useAppForm({
     schema: loginSchema,
     defaultValues: { email: '', password: '', rememberDevice: false },

@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: log in and log out.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: log in, log out, refresh and log out from all devices.
 
 ### Endpoints
 
@@ -165,7 +165,7 @@ All paths start with `/api`. Bodies are JSON, except the two forms with an image
 | --- | --- | --- | --- | --- |
 | POST `/auth/signup` | Anyone | `signUpSchema` | 201 Session, cookie, code emailed | 429. Email taken is a 422 on `email` |
 | POST `/auth/login` | Anyone | `loginSchema` | 200 Session, cookie | 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_BLOCKED` (only with the right password), 429 |
-| POST `/auth/refresh` | Refresh cookie | none | 200 Session, new cookie | 401 |
+| POST `/auth/refresh` | Refresh cookie | none | 200 Session, new cookie | 401 `SESSION_ENDED` if the cookie is refused, 401 `UNAUTHORIZED` without one |
 | POST `/auth/logout` | Refresh cookie | none | 200 `null`, cookie cleared. Also when the session had already ended | |
 | POST `/auth/password/forgot` | Anyone | `forgotPasswordSchema` | 200 `null`, always the same | 429 |
 | POST `/auth/password/check-link` | Link | `resetLinkSchema` | 200 `null`: show the form | 400 `RESET_LINK_INVALID`, 429 |

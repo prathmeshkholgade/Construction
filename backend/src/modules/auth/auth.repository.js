@@ -9,8 +9,8 @@ import {
 } from '../../models/index.js';
 
 /** Without the password hash. */
-export function findUserById(id) {
-  return User.findByPk(id, { attributes: { exclude: ['passwordHash'] } });
+export function findUserById(id, transaction) {
+  return User.findByPk(id, { attributes: { exclude: ['passwordHash'] }, transaction });
 }
 
 export function findUserByEmail(email) {
@@ -45,8 +45,9 @@ export function findLastUsedMembership(userId, transaction) {
 }
 
 /** With its organization, role and the names of the role's permissions. */
-export function findMembershipDetails(id, transaction) {
-  return OrganizationMember.findByPk(id, {
+export function findMembershipDetails(where, transaction) {
+  return OrganizationMember.findOne({
+    where,
     include: [
       { model: Organization, as: 'organization' },
       {
@@ -66,6 +67,25 @@ export function markMembershipUsed(membership, lastUsedAt, transaction) {
 export async function createSession({ tokenHash, ...session }, transaction) {
   const { id } = await Session.create(session, { transaction });
   await RefreshToken.create({ sessionId: id, tokenHash }, { transaction });
+}
+
+/** The token with its session. Both rows stay locked until the transaction ends. */
+export function lockRefreshToken(tokenHash, transaction) {
+  return RefreshToken.findOne({
+    where: { tokenHash },
+    include: { model: Session, as: 'session', required: true },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+}
+
+export async function replaceRefreshToken(current, tokenHash, replacedAt, transaction) {
+  await current.update({ replacedAt }, { transaction });
+  await RefreshToken.create({ sessionId: current.sessionId, tokenHash }, { transaction });
+}
+
+export function endSessionsOfUser(userId, endedAt, transaction) {
+  return Session.update({ endedAt }, { where: { userId, endedAt: null }, transaction });
 }
 
 export async function endSessionByTokenHash(tokenHash, endedAt) {

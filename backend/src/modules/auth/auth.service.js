@@ -3,7 +3,7 @@ import { inTransaction } from '../../utils/inTransaction.js';
 import { comparePassword, hashPassword } from '../../utils/password.js';
 import { createToken, hashToken } from '../../utils/tokens.js';
 import * as authRepository from './auth.repository.js';
-import { startSession } from './session.service.js';
+import { continueSession, endAllSessions, startSession } from './session.service.js';
 
 // Compared when there is no password to check, so the response time does not show
 // whether an account exists.
@@ -23,9 +23,19 @@ export async function login({ email, password, rememberDevice }) {
   });
 }
 
+/** Null when the session of this token is over. */
+export async function refresh(token) {
+  // cookie-parser turns a cookie that starts with "j:" into an object.
+  if (typeof token !== 'string') return null;
+  return inTransaction((transaction) => continueSession(token, transaction));
+}
+
+export async function logoutAll(userId) {
+  await inTransaction((transaction) => endAllSessions(userId, transaction));
+}
+
 /** Also fine without a token, or with one whose session has ended. */
 export async function logout(token) {
-  // cookie-parser turns a cookie that starts with "j:" into an object.
   if (typeof token === 'string') {
     await authRepository.endSessionByTokenHash(hashToken(token), new Date());
   }

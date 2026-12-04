@@ -7,5 +7,14 @@ const STEP_PATHS = {
   [ONBOARDING_STEPS.organization]: ROUTE_PATHS.organization,
 };
 
-/** Where a logged-in user starts: the first unfinished onboarding step, or the project list. */
-export const startPath = (nextStep) => STEP_PATHS[nextStep] ?? ROUTE_PATHS.projects;
+// One slash: a browser reads "//example.com" as another website.
+const isInsideApp = (path) => typeof path === 'string' && /^\/(?![/\\])/.test(path);
+
+/**
+ * Where a logged-in user goes: the first unfinished onboarding step, else the page they came for,
+ * else the project list.
+ */
+export function startPath(nextStep, requestedPath) {
+  if (STEP_PATHS[nextStep]) return STEP_PATHS[nextStep];
+  return isInsideApp(requestedPath) ? requestedPath : ROUTE_PATHS.projects;
+}

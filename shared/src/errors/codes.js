@@ -1,3 +1,4 @@
+import { authMessages } from '../messages/auth.messages.js';
 import { commonMessages } from '../messages/common.messages.js';
 
 const define = (code, status, message) => ({ code, status, message });
@@ -7,6 +8,8 @@ export const ERROR_CODES = {
   BAD_REQUEST: define('BAD_REQUEST', 400, 'The request could not be read'),
   UNAUTHORIZED: define('UNAUTHORIZED', 401, 'Please log in to continue'),
   FORBIDDEN: define('FORBIDDEN', 403, 'You do not have permission to do this'),
+  // Only from refresh: there was a login, but it is no longer valid.
+  SESSION_ENDED: define('SESSION_ENDED', 401, authMessages.sessionEnded),
   // Login and onboarding. The frontend uses these codes to decide where to go.
   INVALID_CREDENTIALS: define('INVALID_CREDENTIALS', 401, 'Email or password is incorrect'),
   ACCOUNT_BLOCKED: define(

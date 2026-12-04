@@ -31,7 +31,7 @@ test('logs in with the tidied values, keeps the session in memory and opens the 
 
   expect(await screen.findByRole('heading', { name: 'Projects' })).toBeInTheDocument();
   expect(body).toEqual({ email: 'asha@example.test', password: 'building1', rememberDevice: true });
-  expect(store.getState().auth).toEqual(makeSession());
+  expect(store.getState().auth).toMatchObject(makeSession());
   expect(localStorage).toHaveLength(0);
   expect(sessionStorage).toHaveLength(0);
 });

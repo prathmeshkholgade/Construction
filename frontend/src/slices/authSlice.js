@@ -1,4 +1,6 @@
+import { ERROR_CODES } from '@construction/shared';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { REQUEST_STATUS } from '../constants/requestStatus.js';
 import * as authService from '../services/authService.js';
 import { toApiError } from '../utils/toApiError.js';
 
@@ -18,33 +20,74 @@ export const logout = createAsyncThunk('auth/logout', async (_arg, { rejectWithV
   }
 });
 
+/** At app start: continues the session of the refresh cookie. Without one it resolves to null. */
+export const restoreSession = createAsyncThunk(
+  'auth/restore',
+  async (_arg, { dispatch, rejectWithValue }) => {
+    try {
+      return await authService.refreshSession();
+    } catch (error) {
+      const apiError = toApiError(error);
+      if (apiError.status !== 401) return rejectWithValue(apiError);
+      if (apiError.code === ERROR_CODES.SESSION_ENDED.code) dispatch(sessionEnded());
+      return null;
+    }
+  },
+);
+
 // The session object of the API. In memory only: never copy the access token to localStorage or
 // sessionStorage.
-const initialState = {
+const NO_SESSION = {
   user: null,
   accessToken: null,
   nextStep: null,
   organization: null,
   permissions: [],
 };
+const initialState = {
+  ...NO_SESSION,
+  /** Why there is no user any more: 'loggedOut', 'ended' or null. */
+  exit: null,
+  startup: { status: REQUEST_STATUS.idle, error: null },
+};
 
-const setSession = (_state, { payload }) => ({ ...initialState, ...payload });
+const setSession = (state, { payload }) => {
+  Object.assign(state, NO_SESSION, payload, { exit: null });
+};
+const removeSession = (exit) => (state) => {
+  Object.assign(state, NO_SESSION, { exit });
+};
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
     sessionSet: setSession,
-    sessionCleared: () => initialState,
+    /** The server no longer accepts the session. */
+    sessionEnded: removeSession('ended'),
   },
   extraReducers: (builder) => {
-    builder.addCase(login.fulfilled, setSession).addCase(logout.fulfilled, () => initialState);
+    builder
+      .addCase(login.fulfilled, setSession)
+      .addCase(logout.fulfilled, removeSession('loggedOut'))
+      .addCase(restoreSession.pending, (state) => {
+        state.startup = { status: REQUEST_STATUS.loading, error: null };
+      })
+      .addCase(restoreSession.fulfilled, (state, action) => {
+        state.startup.status = REQUEST_STATUS.succeeded;
+        if (action.payload) setSession(state, action);
+      })
+      .addCase(restoreSession.rejected, (state, { payload }) => {
+        state.startup = { status: REQUEST_STATUS.failed, error: payload };
+      });
   },
 });
 
-export const { sessionSet, sessionCleared } = authSlice.actions;
+export const { sessionSet, sessionEnded } = authSlice.actions;
 export const authReducer = authSlice.reducer;
 
 export const selectUser = (state) => state.auth.user;
 export const selectAccessToken = (state) => state.auth.accessToken;
 export const selectNextStep = (state) => state.auth.nextStep;
+export const selectExit = (state) => state.auth.exit;
+export const selectStartup = (state) => state.auth.startup;

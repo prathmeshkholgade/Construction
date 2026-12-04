@@ -62,6 +62,13 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-054 | AUTH-002: log in and log out | e2e | Log in, Escape in the dialog, log out; wrong password, unknown email, blocked user | httpOnly cookie is set and removed; the right messages | `e2e/tests/auth/login.spec.js` | pass (2026-12-04) |
 | AUTH-TC-055 | AUTH-002: same messages in the form and the API | e2e | Empty form; wrong email | Text on screen and in `error.fields` are the shared messages | same | pass (2026-12-04) |
 | AUTH-TC-056 | AUTH-002: look of the login page | e2e | 1440x780, 1366x768, 1280x720, 1024x768, 768x1024, 375x812 | No scroll, and same as the stored screenshot (Windows, Chromium) | same | pass (2026-12-04) |
+| AUTH-TC-057 | AUTH-003: refresh | integration | Remembered and not; 1 ms before the end and at the end; blocked, logged out, no, unknown and JSON cookie | New token, fixed end; refused with the cookie cleared | `backend/src/modules/auth/__tests__/refresh.routes.test.js` | pass (2026-12-04) |
+| AUTH-TC-058 | AUTH-003: a token used twice | integration | 10 s after its replacement, and 1 ms later; three refreshes at once | Access token without a cookie; session ended, also for the newest token; one usable token | same | pass (2026-12-04) |
+| AUTH-TC-059 | AUTH-003: access token and active organization | integration | 90 s before the end of the session; other, suspended and lost organization | Never outlives the session; the organization stays, or is chosen again when lost | same | pass (2026-12-04) |
+| AUTH-TC-060 | AUTH-003: log out from all devices | integration | Two sessions of one user and one of another; a wrong token | Only this user's open sessions end; 401 | same | pass (2026-12-04) |
+| AUTH-TC-061 | AUTH-003: app start | component | Valid, no and ended session; no connection, then a second try | Page, login page, login page with the message, "Try again"; one request; login page never flashes | `frontend/src/app/__tests__/App.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-062 | AUTH-003: expired access token, and the way back | component | Several 401 at once and late; ended session, no connection, log out or another user during the refresh; addresses outside the app | One refresh, requests repeated only for the same user; back to the page they came for | `frontend/src/services/__tests__/setupInterceptors.test.js`, `frontend/src/routes/__tests__/ProtectedRoute.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-063 | AUTH-003: staying logged in | e2e | Reload, two new tabs at once, cookie with and without "Remember this device", session ended in the database | Still logged in; 30 days or no end date; login page with the message | `e2e/tests/auth/session.spec.js` | pass (2026-12-04) |
 
 ## Validation parity
 

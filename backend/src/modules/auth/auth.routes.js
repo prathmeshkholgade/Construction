@@ -30,4 +30,5 @@ authRoutes.post(
   limitLoginsPerAccount,
   asyncWrap(authController.login),
 );
+authRoutes.post('/refresh', asyncWrap(authController.refresh));
 authRoutes.post('/logout', asyncWrap(authController.logout));

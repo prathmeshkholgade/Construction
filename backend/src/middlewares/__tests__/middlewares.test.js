@@ -26,6 +26,7 @@ import { createRateLimiter } from '../rateLimiter.js';
 import { createUpload } from '../upload.js';
 import { validate } from '../validate.js';
 
+const inOneHour = new Date(Date.now() + 60 * 60 * 1000);
 const routes = Router();
 routes.get(
   '/items/:id',
@@ -144,7 +145,9 @@ describe('authenticate', () => {
 
   test('a valid access token sets req.auth.user, without the password hash', async () => {
     const user = await addUser();
-    const res = await call(bearer(signAccessToken({ userId: user.id })));
+    const res = await call(
+      bearer(signAccessToken({ userId: user.id, sessionExpiresAt: inOneHour })),
+    );
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ id: user.id, email: user.email, status: 'active' });
     expect(res.body.data).not.toHaveProperty('passwordHash');
@@ -172,7 +175,7 @@ describe('authenticate', () => {
     ['deleted', (id) => User.destroy({ where: { id } })],
   ])('a user who was %s gets 401 on the next request', async (_name, change) => {
     const { id } = await addUser();
-    const headers = bearer(signAccessToken({ userId: id }));
+    const headers = bearer(signAccessToken({ userId: id, sessionExpiresAt: inOneHour }));
     expect((await call(headers)).status).toBe(200);
     await change(id);
     const res = await call(headers);
