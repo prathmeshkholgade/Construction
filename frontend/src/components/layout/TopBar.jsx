@@ -1,10 +1,10 @@
-import closeIcon from '../../assets/icons/close.svg';
 import lockIcon from '../../assets/icons/lock-secure.svg';
 import userIcon from '../../assets/icons/user-light.svg';
 import { Logo } from '../ui/Logo.jsx';
+import { LogoutButton } from './LogoutButton.jsx';
 
 /** Top of the onboarding and project pages. photoUrl: an image the browser can show, or nothing. */
-export function TopBar({ photoUrl, onLogout }) {
+export function TopBar({ photoUrl }) {
   return (
     <header className="sticky top-0 z-10 bg-header shadow-header backdrop-blur-xl">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
@@ -22,14 +22,7 @@ export function TopBar({ photoUrl, onLogout }) {
                 alt=""
               />
             </span>
-            <button
-              type="button"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label="Log out"
-              onClick={onLogout}
-            >
-              <img src={closeIcon} alt="" />
-            </button>
+            <LogoutButton />
           </div>
         </div>
       </div>

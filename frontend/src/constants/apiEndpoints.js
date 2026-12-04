@@ -8,4 +8,8 @@ export const API_ENDPOINTS = {
     logout: '/auth/logout',
     refresh: '/auth/refresh',
   },
+  account: {
+    verifyEmail: '/account/email/verify',
+    resendCode: '/account/email/resend',
+  },
 };

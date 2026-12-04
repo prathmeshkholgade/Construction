@@ -24,7 +24,7 @@ test.each([
 });
 
 test.each([
-  [ONBOARDING_STEPS.verifyEmail, 'Verify email'],
+  [ONBOARDING_STEPS.verifyEmail, 'Verify Your Email'],
   [ONBOARDING_STEPS.profile, 'Complete your profile'],
   [ONBOARDING_STEPS.organization, 'Create your organization'],
   [null, 'Projects'],

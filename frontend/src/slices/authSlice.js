@@ -43,6 +43,29 @@ export const restoreSession = createAsyncThunk(
   },
 );
 
+/** For a verified user, for example after verifying in another tab: gets the session with the next step. */
+const rejectOnVerifyPage = (error, { dispatch, rejectWithValue }) => {
+  const apiError = toApiError(error);
+  if (apiError.code === ERROR_CODES.EMAIL_ALREADY_VERIFIED.code) dispatch(restoreSession());
+  return rejectWithValue(apiError);
+};
+
+export const verifyEmail = createAsyncThunk('auth/verifyEmail', async (values, thunkApi) => {
+  try {
+    return await authService.verifyEmail(values);
+  } catch (error) {
+    return rejectOnVerifyPage(error, thunkApi);
+  }
+});
+
+export const resendCode = createAsyncThunk('auth/resendCode', async (_arg, thunkApi) => {
+  try {
+    return await authService.resendCode();
+  } catch (error) {
+    return rejectOnVerifyPage(error, thunkApi);
+  }
+});
+
 // The session object of the API. In memory only: never copy the access token to localStorage or
 // sessionStorage.
 const NO_SESSION = {
@@ -51,6 +74,8 @@ const NO_SESSION = {
   nextStep: null,
   organization: null,
   permissions: [],
+  /** While the email is not verified: the time from which another code can be requested. */
+  resendAt: null,
 };
 const initialState = {
   ...NO_SESSION,
@@ -78,6 +103,10 @@ const authSlice = createSlice({
     builder
       .addCase(signUp.fulfilled, setSession)
       .addCase(login.fulfilled, setSession)
+      .addCase(verifyEmail.fulfilled, setSession)
+      .addCase(resendCode.fulfilled, (state, { payload }) => {
+        state.resendAt = payload;
+      })
       .addCase(logout.fulfilled, removeSession('loggedOut'))
       .addCase(restoreSession.pending, (state) => {
         state.startup = { status: REQUEST_STATUS.loading, error: null };
@@ -98,5 +127,6 @@ export const authReducer = authSlice.reducer;
 export const selectUser = (state) => state.auth.user;
 export const selectAccessToken = (state) => state.auth.accessToken;
 export const selectNextStep = (state) => state.auth.nextStep;
+export const selectResendAt = (state) => state.auth.resendAt;
 export const selectExit = (state) => state.auth.exit;
 export const selectStartup = (state) => state.auth.startup;

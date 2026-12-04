@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuthLayout } from '../AuthLayout.jsx';
 import { OnboardingSteps } from '../OnboardingSteps.jsx';
+import { renderWithProviders } from '../../../test/renderWithProviders.jsx';
 import { TopBar } from '../TopBar.jsx';
 
 test('the split layout shows the page and the text of the brand panel', () => {
@@ -15,16 +16,15 @@ test('the split layout shows the page and the text of the brand panel', () => {
 });
 
 test('the "X" of the top bar logs out, also with the keyboard', async () => {
-  const onLogout = jest.fn();
-  render(<TopBar onLogout={onLogout} />);
+  renderWithProviders(<TopBar />);
   await userEvent.tab();
   expect(screen.getByRole('button', { name: 'Log out' })).toHaveFocus();
   await userEvent.keyboard('{Enter}');
-  expect(onLogout).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('dialog', { name: 'Log out?' })).toBeInTheDocument();
 });
 
 test('the top bar shows the photo when there is one', () => {
-  const { container } = render(<TopBar photoUrl="blob:photo" onLogout={() => {}} />);
+  const { container } = renderWithProviders(<TopBar photoUrl="blob:photo" />);
   expect(container.querySelector('img[src="blob:photo"]')).toBeInTheDocument();
 });
 

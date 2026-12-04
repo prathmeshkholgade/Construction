@@ -78,6 +78,17 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-070 | AUTH-004: sign up page | component | Right values, empty form, corrected password, address taken, too many codes, Google | Next page, or the shared message at the right place | `frontend/src/pages/auth/SignUp/__tests__/SignUp.test.jsx` | pass (2026-12-04) |
 | AUTH-TC-071 | AUTH-004: sign up, and same messages in the form and the API | e2e | Sign up and reload; taken address; four wrong forms | Verify email page and an email; the same text in both | `e2e/tests/auth/signUp.spec.js` | pass (2026-12-04) |
 | AUTH-TC-072 | AUTH-004: look of the sign up page | e2e | The same six sizes, with 1440x830 | No sideways scroll, and same as the stored screenshot | same | pass (2026-12-04) |
+| AUTH-TC-073 | AUTH-005: verify | integration | The right code; a token that ends in 100 s | Verified, session with the next step, no cookie; the new token ends with the old one | `backend/src/modules/auth/__tests__/verifyEmail.routes.test.js` | pass (2026-12-04) |
+| AUTH-TC-074 | AUTH-005: time and attempts | integration | 1 ms before and at exactly 10 minutes; 5 wrong attempts, then the right code; the right one after 4; 8 guesses at once | Works, then "expired"; 4 times "wrong", then "too many"; never more than 5 counted | same | pass (2026-12-04) |
+| AUTH-TC-075 | AUTH-005: which code works | integration | An older code; a code for another address; no code | Only the newest, for the current address | same | pass (2026-12-04) |
+| AUTH-TC-076 | AUTH-005: wrong input | integration | Missing, empty, 5 digits, letters | The shared messages; not counted as an attempt | same | pass (2026-12-04) |
+| AUTH-TC-077 | AUTH-005: resend | integration | After 59 and 60 s; 5 codes in an hour; two clicks at once | New code by email, the old one stops; 429 with the message and `Retry-After`; one code | same | pass (2026-12-04) |
+| AUTH-TC-078 | AUTH-005: who may verify and resend | integration | Verified; no token; blocked or deleted while the request waits | 409 `EMAIL_ALREADY_VERIFIED`; 401 | same | pass (2026-12-04) |
+| AUTH-TC-079 | AUTH-005: verify email page | component | Right, wrong, expired and used-up code; empty, 5 digits, letters; no connection; verified in another tab; "X" | Next step, or the shared message at the field; the code stays without a connection; question before logging out | `frontend/src/pages/auth/VerifyEmail/__tests__/VerifyEmail.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-080 | AUTH-005: resend and countdown | component | 65 seconds left; resend; refused resend | 1:05 down to "Resend Code"; message and a new countdown; the message of the API | same | pass (2026-12-04) |
+| AUTH-TC-081 | AUTH-005: six boxes | component | Typing, backspace, pasting with spaces and dashes, a click in the middle | The boxes fill and empty in order | same | pass (2026-12-04) |
+| AUTH-TC-082 | AUTH-005: verify, and same messages in the form and the API | e2e | Sign up and verify; a wrong code, then a new one; reload, log out and log in during the countdown; three wrong inputs | Profile step, also after a reload; the countdown goes on; the same text in both | `e2e/tests/auth/verifyEmail.spec.js` | pass (2026-12-04) |
+| AUTH-TC-083 | AUTH-005: look of the verify email page | e2e | The same six sizes, with 1440x780 | No scrolling, and same as the stored screenshot | same | pass (2026-12-04) |
 
 ## Validation parity
 
@@ -85,6 +96,7 @@ Every test written for this module, how it was tested and the latest result. One
 | ---- | ------ | --- | ------ |
 | Log in | `shared/src/schemas/__tests__/` | AUTH-TC-055 | AUTH-TC-051, 055 |
 | Sign up | `shared/src/schemas/__tests__/` | AUTH-TC-068, 071 | AUTH-TC-070, 071 |
+| Verify email | `shared/src/schemas/__tests__/` | AUTH-TC-076, 082 | AUTH-TC-079, 082 |
 
 Other forms are added with their tickets.
 

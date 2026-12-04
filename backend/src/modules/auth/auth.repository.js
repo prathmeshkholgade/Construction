@@ -51,6 +51,16 @@ export function createCode(code, transaction) {
   return EmailVerificationCode.create(code, { transaction });
 }
 
+/** The newest code of the user, locked until the transaction ends. */
+export function lockNewestCode(userId, transaction) {
+  return EmailVerificationCode.findOne({
+    where: { userId },
+    order: [['id', 'DESC']],
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+}
+
 export function countMemberships(userId, transaction) {
   return OrganizationMember.count({ where: { userId }, transaction });
 }

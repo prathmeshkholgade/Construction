@@ -1,16 +1,24 @@
 import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
 import { axiosClient } from './axiosClient.js';
 
+const resendTime = (seconds) => Date.now() + seconds * 1000;
+
+/** The session object. Its resendInSeconds becomes resendAt, a time, so that it does not get old. */
+function readSession({ data }) {
+  const { resendInSeconds, ...session } = data.data;
+  return resendInSeconds === undefined
+    ? session
+    : { ...session, resendAt: resendTime(resendInSeconds) };
+}
+
 /** Like login. The session can only verify the email. */
 export async function signUp(values) {
-  const { data } = await axiosClient.post(API_ENDPOINTS.auth.signUp, values);
-  return data.data;
+  return readSession(await axiosClient.post(API_ENDPOINTS.auth.signUp, values));
 }
 
 /** Sets the httpOnly refresh cookie. Resolves to the session object. */
 export async function login(values) {
-  const { data } = await axiosClient.post(API_ENDPOINTS.auth.login, values);
-  return data.data;
+  return readSession(await axiosClient.post(API_ENDPOINTS.auth.login, values));
 }
 
 /** Ends the session of the refresh cookie on the server. */
@@ -27,9 +35,19 @@ let refreshing = null;
 export function refreshSession() {
   refreshing ??= axiosClient
     .post(API_ENDPOINTS.auth.refresh)
-    .then(({ data }) => data.data)
+    .then(readSession)
     .finally(() => {
       refreshing = null;
     });
   return refreshing;
+}
+
+export async function verifyEmail(values) {
+  return readSession(await axiosClient.post(API_ENDPOINTS.account.verifyEmail, values));
+}
+
+/** Resolves to the time from which another code can be requested. */
+export async function resendCode() {
+  const { data } = await axiosClient.post(API_ENDPOINTS.account.resendCode);
+  return resendTime(data.data.resendInSeconds);
 }

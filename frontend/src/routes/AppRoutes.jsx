@@ -1,13 +1,16 @@
+import { ONBOARDING_STEPS } from '@construction/shared';
 import { Route, Routes } from 'react-router';
 import { MainLayout } from '../components/layout/MainLayout.jsx';
 import { SignedInLayout } from '../components/layout/SignedInLayout.jsx';
 import { ROUTE_PATHS } from '../constants/routePaths.js';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { SignUp } from '../pages/auth/SignUp/SignUp.jsx';
+import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Placeholder } from '../pages/Placeholder/Placeholder.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
+import { OnboardingRoute } from './OnboardingRoute.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 
 // Each Placeholder is replaced by the ticket that builds the page.
@@ -25,8 +28,10 @@ export function AppRoutes() {
         </Route>
       </Route>
       <Route element={<ProtectedRoute />}>
+        <Route element={<OnboardingRoute step={ONBOARDING_STEPS.verifyEmail} />}>
+          <Route path={ROUTE_PATHS.verifyEmail} element={<VerifyEmail />} />
+        </Route>
         <Route element={<SignedInLayout />}>
-          <Route path={ROUTE_PATHS.verifyEmail} element={<Placeholder title="Verify email" />} />
           <Route
             path={ROUTE_PATHS.profile}
             element={<Placeholder title="Complete your profile" />}

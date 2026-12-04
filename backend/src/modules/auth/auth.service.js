@@ -6,8 +6,13 @@ import { comparePassword, hashPassword } from '../../utils/password.js';
 import { createToken, hashToken } from '../../utils/tokens.js';
 import { verificationEmail } from './auth.emails.js';
 import * as authRepository from './auth.repository.js';
-import { addCode, checkCodeLimits } from './code.service.js';
-import { continueSession, endAllSessions, startSession } from './session.service.js';
+import { addCode, checkCode, checkCodeLimits, findCodeWait } from './code.service.js';
+import {
+  continueSession,
+  endAllSessions,
+  presentOnboarding,
+  startSession,
+} from './session.service.js';
 
 // Compared when there is no password to check, so the response time does not show
 // whether an account exists.
@@ -80,4 +85,40 @@ export async function logout(token) {
   if (typeof token === 'string') {
     await authRepository.endSessionByTokenHash(hashToken(token), new Date());
   }
+}
+
+/** Checks again after waiting for the lock: the user may have been verified, blocked or replaced. */
+async function lockUnverifiedUser(id, transaction) {
+  const user = await authRepository.lockUser(id, transaction);
+  if (user?.status !== 'active') throw new ExpressError('UNAUTHORIZED');
+  if (user.emailVerifiedAt) throw new ExpressError('EMAIL_ALREADY_VERIFIED');
+  return user;
+}
+
+export async function verifyEmail({ user: { id }, tokenExpiresAt }, code) {
+  const { session, problem } = await inTransaction(async (transaction) => {
+    const user = await lockUnverifiedUser(id, transaction);
+    const now = new Date();
+    const message = await checkCode(user, code, now, transaction);
+    if (message) return { problem: message }; // commits the wrong attempt
+    await user.update({ emailVerifiedAt: now }, { transaction });
+    return { session: await presentOnboarding(user, tokenExpiresAt, transaction) };
+  });
+  if (problem) throw new ExpressError('VALIDATION_ERROR', { fields: { code: [problem] } });
+  return session;
+}
+
+export async function resendCode(userId) {
+  const { email, code, resendInSeconds } = await inTransaction(async (transaction) => {
+    const user = await lockUnverifiedUser(userId, transaction);
+    const now = new Date();
+    await checkCodeLimits(user, now, transaction);
+    return {
+      email: user.email,
+      code: await addCode(user, now, transaction),
+      resendInSeconds: (await findCodeWait(user, now, transaction)).seconds,
+    };
+  });
+  sendInBackground(verificationEmail({ to: email, code }));
+  return { resendInSeconds };
 }

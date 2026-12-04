@@ -9,6 +9,7 @@ const VARIANTS = {
 const SIZES = {
   small: 'gap-1.5 rounded-control px-4 py-3 text-action font-semibold',
   medium: 'gap-2 rounded-control px-6 py-3 text-action font-semibold',
+  tall: 'h-12 gap-2 rounded-control px-6 font-ui text-sm font-semibold',
   large: 'h-12 gap-2 rounded-button px-6 text-base',
   social: 'h-12 gap-2.5 rounded-button px-2 text-action font-semibold',
 };

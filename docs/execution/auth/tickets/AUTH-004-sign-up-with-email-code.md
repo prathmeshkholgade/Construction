@@ -1,6 +1,6 @@
 # AUTH-004: Sign up and get a verification code by email
 
-- **Status:** ready-for-human
+- **Status:** done
 - **Module:** auth
 - **Blocked by:** AUTH-002
 - **Cites:** module spec "Account and names", module spec "Email verification", module spec "Rate limits", db.md "How the rules work" 8, 9, DEC-005
@@ -24,7 +24,7 @@ A new person creates an account and gets a six-digit code by email. They are log
 - [x] The 21st sign up from an IP address within an hour gives 429 with Retry-After
 - [x] Validation: every rule of every sign up field shows the same shared message in the schema, the API response and on screen
 - [x] Automated tests never send real email; they use a fake and read the code from it
-- [ ] Manual: one real email is sent with the SMTP settings to an address the product owner gives, and arrives
+- [x] Manual: one real email is sent with the SMTP settings to an address the product owner gives, and arrives
 - [x] E2E: sign up, and an address that is taken
 - [x] UI: matches the Figma frame, with the agreed differences, and works at 1366x768 and 375x812
 
@@ -34,15 +34,11 @@ A new person creates an account and gets a six-digit code by email. They are log
 - Changing the email (AUTH-006)
 - Working Google and Apple sign-in
 
-## Note
-
-Built and tested. Only the product owner can see whether the one real email arrived in the inbox (not in spam). Then the ticket is done.
-
 ## Verification
 
 Built on 2026-12-04. Tests: AUTH-TC-064 to 072.
 
-- Real email: on 2026-12-04 the SMTP server accepted one email with a code, sent by the same code that the API uses. The code in it belongs to no account.
+- Real email: on 2026-12-04 the SMTP server accepted one email with a code, sent by the same code that the API uses. The code in it belongs to no account. The product owner confirmed that it arrived.
 - With `NODE_ENV=test` the API refuses to start with real email settings. Tests write emails to a folder and read the code from there.
 - The email has nothing that the person typed, such as the name. Otherwise anyone could sign up with a stranger's address and send them a text of their choice in our name.
 - Figma: positions of 12 elements were measured at 1440x830 and are within 0.5 px, except the width of the "Sign In" text.

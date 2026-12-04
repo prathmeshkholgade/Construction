@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 const control =
   'w-full min-w-0 outline-none placeholder:text-placeholder focus-visible:ring-2 focus-visible:ring-primary aria-invalid:ring-2 aria-invalid:ring-danger';
 
-// Figma has three looks for the same fields. A page picks one with <FormLook value="...">.
+// Figma has four looks for the same fields. A page picks one with <FormLook value="...">.
 const LOOKS = {
   /** Log in, sign up and the pages based on them. Does not mark required fields. */
   auth: {
@@ -21,6 +21,12 @@ const LOOKS = {
     required: 'text-action font-semibold text-accent',
     optional: 'ml-auto text-micro text-text-muted',
     optionalText: 'Optional',
+  },
+  /** Verify email. Its boxes are in FormCode. */
+  code: {
+    field: 'gap-3 font-ui',
+    label: 'text-label font-semibold text-strong uppercase',
+    required: 'text-label font-semibold text-required',
   },
   /** Create project. */
   project: {

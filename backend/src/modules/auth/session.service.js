@@ -48,13 +48,13 @@ async function findNextStep(user, membership, transaction) {
 }
 
 /** The session object of the API contract. Pass a membership with its details, or null. */
-async function presentSession(user, membership, sessionExpiresAt, transaction) {
+async function presentSession(user, membership, latestExpiry, transaction) {
   const nextStep = await findNextStep(user, membership, transaction);
   return {
     accessToken: signAccessToken({
       userId: user.id,
       organizationId: membership?.organizationId,
-      sessionExpiresAt,
+      latestExpiry,
     }),
     user: presentUser(user),
     nextStep,
@@ -144,6 +144,11 @@ export async function continueSession(token, transaction) {
     next.cookie = presentCookie(nextToken, session);
   }
   return next;
+}
+
+/** The session object for a user without an organization, with a token that ends like the old one. */
+export function presentOnboarding(user, tokenExpiresAt, transaction) {
+  return presentSession(user, null, tokenExpiresAt, transaction);
 }
 
 /** Locks the user first, so a login that is still running cannot slip through. */

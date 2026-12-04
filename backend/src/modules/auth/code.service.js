@@ -9,6 +9,7 @@ const HOUR_MS = 60 * MINUTE_MS;
 const CODE_LIFETIME_MS = 10 * MINUTE_MS;
 const RESEND_AFTER_MS = MINUTE_MS;
 const CODES_PER_HOUR = 5;
+const MAX_WRONG_ATTEMPTS = 5;
 
 /**
  * Seconds until a new code can be sent, and the message for someone who asks earlier. Counts the
@@ -51,4 +52,18 @@ export async function addCode({ id, email }, now, transaction) {
     transaction,
   );
   return code;
+}
+
+/**
+ * Compares with the newest code of a user whose row this transaction has locked. Returns null when
+ * it is right, else the message. Then the transaction must still be committed, to count the attempt.
+ */
+export async function checkCode({ id, email }, code, now, transaction) {
+  const { wrong, expired, noAttemptsLeft } = authMessages.code;
+  const newest = await authRepository.lockNewestCode(id, transaction);
+  if (newest?.email !== email || newest.expiresAt <= now) return expired;
+  if (newest.failedAttempts >= MAX_WRONG_ATTEMPTS) return noAttemptsLeft;
+  if (newest.codeHash === hashCode(code)) return null;
+  await newest.increment('failedAttempts', { transaction });
+  return newest.failedAttempts + 1 >= MAX_WRONG_ATTEMPTS ? noAttemptsLeft : wrong;
 }

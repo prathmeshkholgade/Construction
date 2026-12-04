@@ -1,4 +1,5 @@
 export { FormCheckbox } from './FormCheckbox.jsx';
+export { FormCode } from './FormCode.jsx';
 export { FormController } from './FormController.jsx';
 export { FormDate } from './FormDate.jsx';
 export { FormInput } from './FormInput.jsx';

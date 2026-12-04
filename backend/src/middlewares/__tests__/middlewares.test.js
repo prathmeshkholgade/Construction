@@ -145,9 +145,7 @@ describe('authenticate', () => {
 
   test('a valid access token sets req.auth.user, without the password hash', async () => {
     const user = await addUser();
-    const res = await call(
-      bearer(signAccessToken({ userId: user.id, sessionExpiresAt: inOneHour })),
-    );
+    const res = await call(bearer(signAccessToken({ userId: user.id, latestExpiry: inOneHour })));
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ id: user.id, email: user.email, status: 'active' });
     expect(res.body.data).not.toHaveProperty('passwordHash');
@@ -175,7 +173,7 @@ describe('authenticate', () => {
     ['deleted', (id) => User.destroy({ where: { id } })],
   ])('a user who was %s gets 401 on the next request', async (_name, change) => {
     const { id } = await addUser();
-    const headers = bearer(signAccessToken({ userId: id, sessionExpiresAt: inOneHour }));
+    const headers = bearer(signAccessToken({ userId: id, latestExpiry: inOneHour }));
     expect((await call(headers)).status).toBe(200);
     await change(id);
     const res = await call(headers);

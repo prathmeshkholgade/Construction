@@ -8,10 +8,10 @@ const LIFETIME =
 
 /**
  * Carries who the user is and their active organization, never roles (DEC-002).
- * It never outlives its session.
+ * It never lives longer than latestExpiry: the end of its session, or of the token it replaces.
  */
-export function signAccessToken({ userId, organizationId = null, sessionExpiresAt }) {
-  const secondsLeft = Math.floor((sessionExpiresAt.getTime() - Date.now()) / 1000);
+export function signAccessToken({ userId, organizationId = null, latestExpiry }) {
+  const secondsLeft = Math.floor((latestExpiry.getTime() - Date.now()) / 1000);
   return jwt.sign({ organizationId }, env.JWT_ACCESS_SECRET, {
     algorithm: ALGORITHM,
     subject: String(userId),

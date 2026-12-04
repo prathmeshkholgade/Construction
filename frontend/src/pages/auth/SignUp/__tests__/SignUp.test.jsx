@@ -22,15 +22,18 @@ async function fill({ password = 'building1', confirmPassword = password } = {})
 
 test('signs up with the tidied values and opens the verify email page', async () => {
   let body;
-  const session = makeSession({ nextStep: ONBOARDING_STEPS.verifyEmail, resendInSeconds: 60 });
+  const session = makeSession({ nextStep: ONBOARDING_STEPS.verifyEmail });
   answerSignUp(async ({ request }) => {
     body = await request.json();
-    return HttpResponse.json({ success: true, data: session }, { status: 201 });
+    return HttpResponse.json(
+      { success: true, data: { ...session, resendInSeconds: 60 } },
+      { status: 201 },
+    );
   });
   const { store } = open();
   await fill();
   await submit();
-  expect(await screen.findByRole('heading', { name: 'Verify email' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Verify Your Email' })).toBeInTheDocument();
   expect(body).toEqual({
     fullName: 'Asha Rao',
     email: 'asha@example.test',

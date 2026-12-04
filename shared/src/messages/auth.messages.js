@@ -57,6 +57,7 @@ export const authMessages = {
   // Not about one field: shown in the alert above a form, or as a short message.
   tooManyCodes: 'You have requested too many codes. Please try again later',
   waitForCode: 'Please wait a minute before requesting another code',
+  codeSent: 'We have sent you a new code',
   sessionEnded: 'Your session has ended. Please log in again',
   socialNotAvailable: 'This sign-in option is not available yet',
 };

@@ -15,6 +15,9 @@ export default defineConfig({
   testDir: './tests',
   globalSetup: '../backend/src/test/migrateTestDatabase.cjs',
   forbidOnly: Boolean(process.env.CI),
+  // More browsers at once starve the API and Vite on a laptop, most of all while they start.
+  workers: 2,
+  expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: webUrl, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

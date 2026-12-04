@@ -10,7 +10,7 @@ Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
 | ---- | ----------- | ----- | ------ | ----- |
 | Log in | [2019:120234](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120234) | `/login` | matches-figma | Work email, password (show/hide), remember this device, forgot password, dummy Google and Apple buttons |
 | Sign up | [2019:120356](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120356) | `/signup` | matches-figma | Full name, work email, country code and phone, password, confirm password, dummy Google and Apple buttons |
-| Verify email | [2019:120515](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120515) | `/verify-email` | todo | Six code boxes, resend, "Change" opens change email |
+| Verify email | [2019:120515](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120515) | `/verify-email` | matches-figma | Six code boxes, resend. "Change" opens change email and comes with AUTH-006 |
 | Complete your profile | [2019:120595](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120595) | `/onboarding/profile` | todo | Step 3 of 4. The email is locked and marked verified |
 | Create your organization | [2019:120779](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120779) | `/onboarding/organization` | todo | Step 4 of 4. Frame is named "Profile" in Figma |
 | Your organization is ready | [2019:120991](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120991) | `/onboarding/ready` | todo | Summary, copy organization ID, "Back to home" (project list), "Create Project". Frame is named "Profile" in Figma |
@@ -83,6 +83,11 @@ No Figma, build our own.
 - Below 1024 px the logo is shown above the form, because the brand panel is hidden. Below 640 px the steps of the progress bar may use two lines and "256-bit Encrypted Connection" is hidden.
 - While a password is shown, the eye icon has a line through it.
 - The fonts (Public Sans and Inter) are files in the project, not loaded from another server.
+
+## Differences on verify email (AUTH-005)
+
+- An "X" at the top right logs out, after a confirmation. The frame has no way to leave.
+- During the countdown "Resend Code" is grey and says "Resend in 0:45".
 
 ## Answers to the design gaps
 

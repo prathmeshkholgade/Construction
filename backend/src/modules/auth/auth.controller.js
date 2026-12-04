@@ -41,3 +41,11 @@ export async function logoutAll(req, res) {
   clearCookie(res);
   sendSuccess(res, null);
 }
+
+export async function verifyEmail(req, res) {
+  sendSuccess(res, await authService.verifyEmail(req.auth, req.validated.body.code));
+}
+
+export async function resendCode(req, res) {
+  sendSuccess(res, await authService.resendCode(req.auth.user.id));
+}

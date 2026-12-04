@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, log in, log out, refresh and log out from all devices.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, verify email, resend the code, log in, log out, refresh and log out from all devices.
 
 ### Endpoints
 
@@ -186,6 +186,7 @@ All paths start with `/api`. Bodies are JSON, except the two forms with an image
 - Success and error bodies have the shapes in `.claude/rules/backend.md` and `.claude/rules/validation.md`.
 - A 429 has a `Retry-After` header. For codes its message is `authMessages.waitForCode` or `authMessages.tooManyCodes`.
 - `POST /organizations` refuses a user who already has a membership. This stops a double click from creating two organizations, and the UI offers only one. It is lifted when an organization switcher is built. The new access token expires when the one used for the request does, so it cannot outlive the session.
+- `POST /account/email/verify`: the fifth wrong attempt already gets `noAttemptsLeft`. Without a code for the current address the answer is `expired`. The new access token ends with the old one, as above.
 - `GET /projects/:id` is needed when the dashboard is opened from its URL. It returns the same data as the list.
 - `POST /auth/password/check-link` is a POST, so that the token does not appear in server logs.
 
@@ -221,7 +222,7 @@ The access token carries the user ID and the active organization ID, without rol
 
 | Middleware | Lets through | Sets |
 | --- | --- | --- |
-| `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user` |
+| `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user`, `req.auth.tokenExpiresAt` |
 | `requireVerifiedEmail` (after `authenticate`) | A verified user | |
 | `authorize('projects.create')` (after `authenticate`) | A verified user whose role in the active organization has this permission | `req.auth.organizationId`, `req.auth.permissions` |
 | `authorize()` | The same, for any role | The same |
