@@ -139,7 +139,7 @@ Send the report to your lead.
 
 Authentication and authorization are built **first**, as one module called `auth`, before any other module. Every other module needs its users, roles, permissions, tokens and the `authenticate`/`authorize` middleware. Once `auth` is in `testing`, modules can be built in parallel, each one on top of the same login and permissions.
 
-- `auth` is built **one stage and one ticket at a time** in the auth chat. No parallel sub-agents and no task worktrees for `auth`.
+- `auth` is built **one stage and one ticket at a time** in the auth chat. No parallel sub-agents and no task worktrees for `auth`. The product owner allowed an exception for some later tickets (`docs/execution/auth/decisions/AUTH-DEC-001-run-ticket-groups-together.md`).
 - No other module starts until `auth` is merged into `testing`.
 
 ---

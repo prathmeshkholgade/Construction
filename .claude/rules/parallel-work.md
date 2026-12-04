@@ -30,7 +30,7 @@
 ### Task worktrees inside a module
 A module session works faster by splitting the module into tasks and giving each task to a sub-agent in its own worktree. Do this by default once the module's contract is fixed (stage 4 of `/new-module`: spec, DB, shared schemas and API contract agreed).
 
-**Exception: the `auth` module (authentication + authorization) is never parallelized.** It is the first module, built one stage and one ticket at a time in its own module session, with no task worktrees and no parallel sub-agents (agents may still be used one at a time). No other module starts until `auth` is merged into `testing`. See `SETUP.md`, "Auth first".
+**Exception: the `auth` module (authentication + authorization) is never parallelized.** It is the first module, built one stage and one ticket at a time in its own module session, with no task worktrees and no parallel sub-agents (agents may still be used one at a time). No other module starts until `auth` is merged into `testing`. See `SETUP.md`, "Auth first". In this project the product owner allowed some later auth tickets to run together: `docs/execution/auth/decisions/AUTH-DEC-001-run-ticket-groups-together.md`.
 
 - **Split by user flow, one vertical slice per task.** Example for `auth`: `AUTH-002-login`, `AUTH-003-signup`, `AUTH-004-onboarding`, `AUTH-005-forgot-password`. Each task covers its own API endpoints, pages and tests.
 - **Sequential first, parallel after.** The module's migration, `shared/` schemas and messages, `routes/index.js`, `models/index.js` and the shared `components/ui` and tokens pass are done by the module session itself, before any sub-agent starts. Sub-agents never edit those files.

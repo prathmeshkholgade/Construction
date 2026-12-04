@@ -12,11 +12,13 @@ Last updated: 2026-12-04
   - Reviewed in the `db-architect` role and then in the `qa-reviewer` role. All findings are fixed and both re-reviews are clean.
   - Tests: [TEST-CASES.md](TEST-CASES.md).
 - Stage 4 (Contract): approved on 2026-12-04. Constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces).
+- Stage 5 (Tickets): approved on 2026-12-04. 16 tickets, on the [board](README.md).
 - No APIs or screens yet.
 
 ## Next actions
 
-- Stage 5 (Tickets): the product owner approves the list, then the ticket files are written. Mark which tickets could run in parallel. Until the product owner decides otherwise, `auth` is built one ticket at a time.
+- AUTH-001, when the product owner says to start stage 6.
+- AUTH-004 needs an address from the product owner for one real test email.
 
 ## Blockers
 
