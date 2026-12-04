@@ -1,4 +1,4 @@
-import { AppError } from '../AppError.js';
+import { ExpressError } from '../ExpressError.js';
 import { refreshCookieOptions } from '../cookies.js';
 import { hashToken, signAccessToken, signRefreshToken, verifyRefreshToken } from '../jwt.js';
 import { comparePassword, hashPassword } from '../password.js';
@@ -41,6 +41,6 @@ describe('refresh token', () => {
   });
 });
 
-test('AppError rejects unknown codes', () => {
-  expect(() => new AppError('NOPE')).toThrow(TypeError);
+test('ExpressError rejects unknown codes', () => {
+  expect(() => new ExpressError('NOPE')).toThrow(TypeError);
 });

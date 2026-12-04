@@ -1,5 +1,5 @@
 import rateLimit from 'express-rate-limit';
-import { AppError } from '../utils/AppError.js';
+import { ExpressError } from '../utils/ExpressError.js';
 
 export function createRateLimiter({ windowMs, limit }) {
   return rateLimit({
@@ -7,6 +7,6 @@ export function createRateLimiter({ windowMs, limit }) {
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    handler: (_req, _res, next) => next(new AppError('TOO_MANY_REQUESTS')),
+    handler: (_req, _res, next) => next(new ExpressError('TOO_MANY_REQUESTS')),
   });
 }

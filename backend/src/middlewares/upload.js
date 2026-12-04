@@ -4,7 +4,7 @@ import path from 'node:path';
 import { commonMessages } from '@construction/shared';
 import multer from 'multer';
 import { env } from '../config/env.js';
-import { AppError } from '../utils/AppError.js';
+import { ExpressError } from '../utils/ExpressError.js';
 
 // The stored extension comes from this list, never from the client's file name.
 const EXTENSIONS = {
@@ -35,7 +35,7 @@ export function createUpload({ allowedMimeTypes, maxSizeBytes, maxFiles = 1 }) {
     fileFilter: (_req, file, cb) => {
       if (allowedMimeTypes.includes(file.mimetype)) return cb(null, true);
       const fields = { [file.fieldname]: [commonMessages.upload.invalidType] };
-      return cb(new AppError('VALIDATION_ERROR', { fields }));
+      return cb(new ExpressError('VALIDATION_ERROR', { fields }));
     },
   });
 }

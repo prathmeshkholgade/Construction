@@ -17,9 +17,9 @@ Rules: `.claude/rules/backend.md`, `.claude/rules/validation.md`, `.claude/rules
 ## Steps (one endpoint = one vertical slice, test-first with /tdd)
 1. **Red**: write a supertest integration test in `backend/src/modules/<module>/__tests__/<module>.routes.test.js` for the happy path, then for each failure: 422 with the exact shared messages in `error.fields`, 401/403 for auth, 404, and 409 for unique conflicts.
 2. **Green**:
-   - `<module>.routes.js`: `router.post('/', authenticate, authorize(...), validate({ body: createXSchema }), controller.create)`
+   - `<module>.routes.js`: `router.post('/', authenticate, authorize(...), validate({ body: createXSchema }), asyncWrap(controller.create))`
    - `<module>.controller.js`: read `req.validated`, call the service, `sendSuccess(res, data, { status: 201 })`
-   - `<module>.service.js`: business rules, ownership/authorization checks, transactions; throw `AppError` with shared codes; map `SequelizeUniqueConstraintError` to a 409 or field error using the shared message
+   - `<module>.service.js`: business rules, ownership/authorization checks, transactions; throw `ExpressError` with shared codes; map `SequelizeUniqueConstraintError` to a 409 or field error using the shared message
    - `<module>.repository.js`: every Sequelize query; accepts an optional `transaction`; no business rules
    - Register the router in the app's route index. This is a shared file: keep the change to one line and mention it in your report.
 3. **Unit-test** non-trivial service logic separately (mock the repository).

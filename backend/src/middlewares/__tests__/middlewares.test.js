@@ -7,11 +7,17 @@ import {
 } from '@construction/shared';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
+import {
+  ConnectionRefusedError,
+  ForeignKeyConstraintError,
+  UniqueConstraintError,
+} from 'sequelize';
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { env } from '../../config/env.js';
 import { signAccessToken, signRefreshToken } from '../../utils/jwt.js';
-import { sendSuccess } from '../../utils/response.js';
+import { asyncWrap } from '../../utils/asyncWrap.js';
+import { sendSuccess } from '../../utils/responseHandler.js';
 import { authenticate, authorize } from '../authenticate.js';
 import { createRateLimiter } from '../rateLimiter.js';
 import { createUpload } from '../upload.js';
@@ -28,9 +34,18 @@ routes.post('/body', validate({ body: paginationQuerySchema }), (req, res) =>
 );
 routes.get('/me', authenticate, (req, res) => sendSuccess(res, req.user));
 routes.get('/admin', authenticate, authorize('admin'), (req, res) => sendSuccess(res, 'ok'));
-routes.get('/crash', async () => {
-  throw new Error('secret detail');
-});
+const failures = {
+  crash: new Error('secret detail'),
+  duplicate: new UniqueConstraintError({ message: 'secret detail' }),
+  foreignKey: new ForeignKeyConstraintError({ message: 'secret detail' }),
+  connection: new ConnectionRefusedError(new Error('secret detail')),
+};
+routes.get(
+  '/fail/:name',
+  asyncWrap(async (req) => {
+    throw failures[req.params.name];
+  }),
+);
 routes.get('/limited', createRateLimiter({ windowMs: 60_000, limit: 1 }), (req, res) =>
   sendSuccess(res, 'ok'),
 );
@@ -95,10 +110,15 @@ describe('errors', () => {
     expect(res.body).toEqual(errorBody('PAYLOAD_TOO_LARGE'));
   });
 
-  test('an unexpected error returns 500 without its message', async () => {
-    const res = await request(app).get('/api/crash');
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual(errorBody('INTERNAL_ERROR'));
+  test.each([
+    ['crash', 500, 'INTERNAL_ERROR'],
+    ['duplicate', 409, 'CONFLICT'],
+    ['foreignKey', 409, 'CONFLICT'],
+    ['connection', 503, 'SERVICE_UNAVAILABLE'],
+  ])('a %s error returns %i without its details', async (name, status, code) => {
+    const res = await request(app).get(`/api/fail/${name}`);
+    expect(res.status).toBe(status);
+    expect(res.body).toEqual(errorBody(code));
   });
 
   test('going over the rate limit returns 429', async () => {
