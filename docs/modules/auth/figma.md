@@ -8,7 +8,7 @@ Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
 
 | Page | Figma frame | Route | Status | Notes |
 | ---- | ----------- | ----- | ------ | ----- |
-| Log in | [2019:120234](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120234) | `/login` | todo | Work email, password (show/hide), remember this device, forgot password, dummy Google and Apple buttons |
+| Log in | [2019:120234](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120234) | `/login` | matches-figma | Work email, password (show/hide), remember this device, forgot password, dummy Google and Apple buttons |
 | Sign up | [2019:120356](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120356) | `/signup` | todo | Full name, work email, country code and phone, password, confirm password, dummy Google and Apple buttons |
 | Verify email | [2019:120515](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120515) | `/verify-email` | todo | Six code boxes, resend, "Change" opens change email |
 | Complete your profile | [2019:120595](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120595) | `/onboarding/profile` | todo | Step 3 of 4. The email is locked and marked verified |
@@ -55,6 +55,7 @@ No Figma, build our own.
 | App start: checking the session | Whole app |
 | Session ended: back to log in with a message | Whole app |
 | "Not available yet" message | Google and Apple buttons |
+| Question before logging out ("Log out?", cancel, log out) | Top bar |
 
 ## Shared components seen on these pages
 

@@ -9,7 +9,7 @@ The order, and which tickets may run together, is in [AUTH-DEC-001](decisions/AU
 | ID  | Title | Status | Blocked by |
 | --- | ----- | ------ | ---------- |
 | [AUTH-001](tickets/AUTH-001-build-shared-screen-parts.md) | Build the shared screen parts from Figma | done | - |
-| [AUTH-002](tickets/AUTH-002-log-in-and-log-out.md) | Log in and log out | in-progress | AUTH-001 |
+| [AUTH-002](tickets/AUTH-002-log-in-and-log-out.md) | Log in and log out | done | AUTH-001 |
 | [AUTH-003](tickets/AUTH-003-stay-logged-in.md) | Stay logged in, and end sessions safely | ready-for-agent | AUTH-002 |
 | [AUTH-004](tickets/AUTH-004-sign-up-with-email-code.md) | Sign up and get a verification code by email | ready-for-agent | AUTH-002 |
 | [AUTH-005](tickets/AUTH-005-verify-email-with-code.md) | Verify the email with a code | ready-for-agent | AUTH-004 |

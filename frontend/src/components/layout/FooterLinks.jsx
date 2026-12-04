@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 const LOOKS = {
   auth: {
-    className: 'font-ui text-micro text-faint',
+    className: 'font-ui text-micro leading-[17px] text-faint',
     separator: '·',
     items: ['Privacy Policy', 'Terms of Service', 'Help Center'],
   },

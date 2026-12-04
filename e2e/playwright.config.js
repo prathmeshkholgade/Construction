@@ -11,6 +11,7 @@ const apiUrl = process.env.E2E_API_URL || 'http://localhost:5100';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: '../backend/src/test/migrateTestDatabase.cjs',
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: webUrl, trace: 'retain-on-failure' },

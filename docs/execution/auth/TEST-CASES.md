@@ -56,10 +56,20 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-048 | AUTH-001: buttons and alerts | component | Normal, loading and link buttons; three alert tones | A loading button cannot be used; alerts are read out | `frontend/src/components/ui/__tests__/ui.test.jsx` | pass (2026-12-04) |
 | AUTH-TC-049 | AUTH-001: split layout, top bar and progress bar | component | "X" with the keyboard, photo, steps 3 and 4 | Logs out once; the right steps are done and current | `frontend/src/components/layout/__tests__/layout.test.jsx` | pass (2026-12-04) |
 | AUTH-TC-050 | AUTH-001: date and amount texts | unit | Normal, empty, wrong and very large values | Exact text, no rounding | `frontend/src/utils/__tests__/format.test.js` | pass (2026-12-04) |
+| AUTH-TC-051 | AUTH-002: login page | component | Right values, empty form, wrong email, field error from the API, 401, 403, 429, no connection and a second try | Session only in memory, shared messages, button disabled while sending | `frontend/src/pages/auth/Login/__tests__/Login.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-052 | AUTH-002: where a visitor and a user are led | component | Each page as a visitor; the login page with each next step | Login page; the page of the step, or the projects | `frontend/src/routes/__tests__/ProtectedRoute.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-053 | AUTH-002: log out from the top bar | component | Confirm, cancel, no connection | Logged out only after the API answered | `frontend/src/components/layout/__tests__/SignedInLayout.test.jsx` | pass (2026-12-04) |
+| AUTH-TC-054 | AUTH-002: log in and log out | e2e | Log in, Escape in the dialog, log out; wrong password, unknown email, blocked user | httpOnly cookie is set and removed; the right messages | `e2e/tests/auth/login.spec.js` | pass (2026-12-04) |
+| AUTH-TC-055 | AUTH-002: same messages in the form and the API | e2e | Empty form; wrong email | Text on screen and in `error.fields` are the shared messages | same | pass (2026-12-04) |
+| AUTH-TC-056 | AUTH-002: look of the login page | e2e | 1440x780, 1366x768, 1280x720, 1024x768, 768x1024, 375x812 | No scroll, and same as the stored screenshot (Windows, Chromium) | same | pass (2026-12-04) |
 
 ## Validation parity
 
-The schema tests above cover the first of the three places. The API and UI columns are filled with each ticket.
+| Form | Schema | API | Screen |
+| ---- | ------ | --- | ------ |
+| Log in | `shared/src/schemas/__tests__/` | AUTH-TC-055 | AUTH-TC-051, 055 |
+
+Other forms are added with their tickets.
 
 ## Not tested
 

@@ -1,25 +1,29 @@
+import { ONBOARDING_STEPS } from '@construction/shared';
 import { screen } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
+import { ROUTE_PATHS } from '../../constants/routePaths.js';
 import { renderWithProviders } from '../../test/renderWithProviders.jsx';
-import { ProtectedRoute } from '../ProtectedRoute.jsx';
+import { makeSession } from '../../test/session.js';
+import { AppRoutes } from '../AppRoutes.jsx';
 
-const open = (user) =>
-  renderWithProviders(
-    <Routes>
-      <Route path="/" element="home page" />
-      <Route path="/login" element="login page" />
-      <Route element={<ProtectedRoute roles={['admin']} />}>
-        <Route path="/admin" element="admin page" />
-      </Route>
-    </Routes>,
-    { path: '/admin', preloadedState: { auth: { user, accessToken: user && 'token' } } },
-  );
+const open = (path, session) =>
+  renderWithProviders(<AppRoutes />, { path, preloadedState: session && { auth: session } });
 
 test.each([
-  ['a visitor', null, 'login page'],
-  ['a user without the role', { id: 1, roles: ['staff'] }, 'home page'],
-  ['a user with the role', { id: 1, roles: ['admin'] }, 'admin page'],
-])('%s lands on the right page', (_name, user, expected) => {
-  open(user);
-  expect(screen.getByText(expected)).toBeInTheDocument();
+  ROUTE_PATHS.verifyEmail,
+  ROUTE_PATHS.profile,
+  ROUTE_PATHS.organization,
+  ROUTE_PATHS.projects,
+])('a visitor of %s sees the login page', (path) => {
+  open(path);
+  expect(screen.getByRole('heading', { name: 'Welcome Back' })).toBeInTheDocument();
+});
+
+test.each([
+  [ONBOARDING_STEPS.verifyEmail, 'Verify email'],
+  [ONBOARDING_STEPS.profile, 'Complete your profile'],
+  [ONBOARDING_STEPS.organization, 'Create your organization'],
+  [null, 'Projects'],
+])('a logged-in user with the next step %s is led away from the login page', (nextStep, title) => {
+  open(ROUTE_PATHS.login, makeSession({ nextStep }));
+  expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
 });

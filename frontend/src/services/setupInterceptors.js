@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
-import { credentialsSet, selectAccessToken, sessionCleared } from '../slices/authSlice.js';
+import { sessionSet, selectAccessToken, sessionCleared } from '../slices/authSlice.js';
 import { refreshSession } from './authService.js';
 import { axiosClient } from './axiosClient.js';
 
@@ -13,7 +13,7 @@ export function setupInterceptors(store) {
   const refreshOnce = () => {
     refreshing ??= refreshSession()
       .then((session) => {
-        store.dispatch(credentialsSet(session));
+        store.dispatch(sessionSet(session));
         return session.accessToken;
       })
       .catch((error) => {

@@ -1,12 +1,12 @@
 import { ERROR_CODES } from '@construction/shared';
 import { http, HttpResponse } from 'msw';
 import { makeStore } from '../../app/store.js';
-import { credentialsSet } from '../../slices/authSlice.js';
+import { sessionSet } from '../../slices/authSlice.js';
 import { apiUrl, errorResponse, server } from '../../test/server.js';
 import { axiosClient } from '../axiosClient.js';
 import { setupInterceptors } from '../setupInterceptors.js';
 
-const user = { id: 1, roles: [] };
+const user = { id: 1 };
 let store;
 let removeInterceptors;
 let refreshCalls;
@@ -14,7 +14,7 @@ let refreshCalls;
 beforeEach(() => {
   store = makeStore();
   removeInterceptors = setupInterceptors(store);
-  store.dispatch(credentialsSet({ user, accessToken: 'old' }));
+  store.dispatch(sessionSet({ user, accessToken: 'old' }));
   refreshCalls = 0;
   server.use(
     http.get(apiUrl('/items'), ({ request }) =>
@@ -50,7 +50,7 @@ test('a failed refresh clears the session and reports the original 401', async (
     config: { url: '/items' },
   });
   expect(refreshCalls).toBe(1);
-  expect(store.getState().auth).toEqual({ user: null, accessToken: null });
+  expect(store.getState().auth).toMatchObject({ user: null, accessToken: null });
 });
 
 test('a request that still gets 401 after the refresh is not retried forever', async () => {

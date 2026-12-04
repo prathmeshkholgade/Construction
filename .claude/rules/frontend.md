@@ -9,7 +9,7 @@ frontend/src/
   services/               # axiosClient.js, setupInterceptors.js, <module>Service.js (one function per endpoint)
   slices/<module>Slice.js # state, createAsyncThunk calls, selectors
   hooks/                  # useAppForm.js and other shared hooks
-  routes/                 # AppRoutes.jsx, ProtectedRoute.jsx (roles)
+  routes/                 # AppRoutes.jsx, ProtectedRoute.jsx (logged-in users), GuestRoute.jsx (visitors)
   components/form/        # FormController.jsx (reusable Controller), FormInput, FormSelect, FormTextarea
   components/ui/          # shared design-system components (Button, ...)
   components/layout/      # page layouts
