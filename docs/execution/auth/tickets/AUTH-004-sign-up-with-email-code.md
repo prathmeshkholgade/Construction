@@ -18,6 +18,7 @@ A new person creates an account and gets a six-digit code by email. They are log
 - [ ] The email is sent after the data is saved. If sending fails, the account stays, the failure is logged without the code, and the user can resend
 - [ ] An account that was never verified is replaced: its password, codes, sessions, reset links and access tokens stop working
 - [ ] A verified or blocked account is never replaced: 422 on email with "An account with this email already exists"
+- [ ] The session object has resendInSeconds while the email is not verified, also after log in
 - [ ] The limits on codes also count for the address: signing up again within 60 seconds, or after 5 codes in an hour, gives 429 and changes nothing
 - [ ] Two sign ups with the same address at the same moment leave one account
 - [ ] The 21st sign up from an IP address within an hour gives 429 with Retry-After

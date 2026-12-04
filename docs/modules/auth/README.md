@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. The endpoints do not exist yet.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: log in and log out.
 
 ### Endpoints
 
@@ -258,7 +258,7 @@ Besides the limits on codes and links in the business rules. They are counted in
 
 ### Settings to add with the APIs
 
-`VERIFICATION_CODE_SECRET` (the HMAC key of the codes) and `APP_URL` (the web address in reset links). `JWT_REFRESH_EXPIRES_IN` goes away: refresh tokens become random values, and the two session lengths are fixed rules.
+`VERIFICATION_CODE_SECRET` (the HMAC key of the codes) and `APP_URL` (the web address in reset links). `JWT_REFRESH_SECRET` and `JWT_REFRESH_EXPIRES_IN` are gone: refresh tokens are random values, and the two session lengths are fixed rules.
 
 ## UI/design references
 

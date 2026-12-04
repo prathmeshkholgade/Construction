@@ -20,9 +20,7 @@ const envSchema = Joi.object({
     .pattern(/_test$/, 'name ending with _test')
     .when('NODE_ENV', { is: 'test', then: Joi.required() }),
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
-  JWT_REFRESH_SECRET: Joi.string().min(32).invalid(Joi.ref('JWT_ACCESS_SECRET')).required(),
   JWT_ACCESS_EXPIRES_IN: duration.default('15m'),
-  JWT_REFRESH_EXPIRES_IN: duration.default('7d'),
   BCRYPT_ROUNDS: Joi.number().integer().min(4).max(15).default(12),
   UPLOAD_DIR: Joi.string().default('uploads'),
 });

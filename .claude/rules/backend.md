@@ -13,15 +13,15 @@ backend/src/migrations/    # sequelize-cli migrations, CommonJS `.cjs` (package 
 backend/src/seeders/       # sequelize-cli seeders, `.cjs`, synthetic data only
 backend/src/middlewares/   # validate, authenticate/authorize, errorHandler, notFound, rateLimiter
 backend/src/config/        # env.js (Joi-validated env), database.cjs (shared by app and sequelize-cli), sequelize.js
-backend/src/utils/         # ExpressError, jwt (sign/verify/hashToken), password (bcrypt), cookies, asyncWrap, responseHandler (sendSuccess/sendError), logger
+backend/src/utils/         # ExpressError, jwt (access token), tokens (createToken/hashToken), inTransaction (READ COMMITTED + retry), password (bcrypt), cookies, asyncWrap, responseHandler (sendSuccess/sendError), logger
 backend/src/routes/index.js  # mounts module routers under /api
 backend/src/app.js         # createApp(): builds the app (no listen), used by tests
 backend/src/server.js      # connects DB, listens, graceful shutdown
 ```
 
 ## Auth (JWT)
-- Access token: short-lived (`JWT_ACCESS_EXPIRES_IN`), returned in the JSON body, sent as `Authorization: Bearer`. Use `authenticate` then `authorize(...roles)`.
-- Refresh token: `signRefreshToken()` gives `{ token, jti, expiresAt }`; set it only as the httpOnly cookie `refresh_token` (`refreshCookieOptions`, path `/api/auth`). Store only `hashToken(token)` in the DB; rotate on every refresh and revoke on logout or when reuse is detected.
+- Access token: short-lived (`JWT_ACCESS_EXPIRES_IN`), returned in the JSON body, sent as `Authorization: Bearer`. `authenticate` reads the user on every request and sets `req.auth.user`. `authorize(permission)` comes with AUTH-008 (DEC-012).
+- Refresh token: a random value from `createToken()`; set it only as the httpOnly cookie `refresh_token` (`refreshCookieOptions`, path `/api/auth`). Store only `hashToken(token)` in the DB; rotate on every refresh and revoke on logout or when reuse is detected.
 - Never put tokens or password hashes in responses or logs.
 
 ## Conventions

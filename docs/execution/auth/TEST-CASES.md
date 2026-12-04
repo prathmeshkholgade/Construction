@@ -43,6 +43,14 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-035 | Image check, country list and fixed lists | unit | 5 MB and one byte more, SVG, GIF; every country | Accepted or the exact message; unique codes and valid dial codes | `shared/src/__tests__/` | pass (2026-12-04) |
 | AUTH-TC-036 | Same result in the API and in the browser | unit | Every shared test runs with both builds of Joi | Same values and messages | `shared/jest.config.cjs` | pass (2026-12-04) |
 | AUTH-TC-037 | Lists and lengths in `shared/` match the database | integration | The models take them from `shared/`, and AUTH-TC-002 compares the models with MySQL | Same | S | pass (2026-12-04) |
+| AUTH-TC-038 | AUTH-002: log in | integration | Every onboarding state, several organizations, a suspended one, capitals in the email | The session object of the contract; the organization used last; no roles in the token | `backend/src/modules/auth/__tests__/login.routes.test.js` | pass (2026-12-04) |
+| AUTH-TC-039 | AUTH-002: session and cookie | integration | With and without "Remember this device" | 30 days with an end date, or 24 hours without one; httpOnly, strict, only for `/api/auth`; only a hash is stored | same | pass (2026-12-04) |
+| AUTH-TC-040 | AUTH-002: refused logins | integration | Wrong password, unknown email, no password, blocked user | The same 401 and one bcrypt comparison each; `ACCOUNT_BLOCKED` only with the right password | same | pass (2026-12-04) |
+| AUTH-TC-041 | AUTH-002: change during a login | integration | The password or status changes while the password is compared | Refused, and no session | same | pass (2026-12-04) |
+| AUTH-TC-042 | AUTH-002: log out | integration | Once, twice, no cookie, unknown token, a cookie read as JSON | 200, cookie cleared, only this session ended | same | pass (2026-12-04) |
+| AUTH-TC-043 | AUTH-002: login limits | integration | 10 and 11 failures for an account, 100 and 101 for an address, right passwords and empty forms in between | 429 with `Retry-After` only after the limit; other addresses still work | `backend/src/modules/auth/__tests__/loginLimits.routes.test.js` | pass (2026-12-04) |
+| AUTH-TC-044 | AUTH-002: access token on each request | integration | Missing, malformed, expired, unsigned and wrongly signed tokens; a user blocked or deleted in between | 401 at once; no password hash in `req.auth.user` | `backend/src/middlewares/__tests__/middlewares.test.js` | pass (2026-12-04) |
+| AUTH-TC-045 | AUTH-002: logs, and repeat after a deadlock | unit | A log line with secrets and a failed query; a transaction that fails with a deadlock 2 and 3 times | Nothing secret is written; at most 3 attempts | `backend/src/utils/__tests__/utils.test.js` | pass (2026-12-04) |
 
 ## Validation parity
 

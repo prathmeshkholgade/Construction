@@ -6,7 +6,6 @@ const valid = {
   DB_USER: 'app',
   DB_NAME: 'construction',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
-  JWT_REFRESH_SECRET: 'b'.repeat(32),
 };
 
 describe('parseEnv', () => {
@@ -19,12 +18,6 @@ describe('parseEnv', () => {
     const parse = () => parseEnv({ ...valid, DB_USER: undefined, JWT_ACCESS_SECRET: 'tiny-value' });
     expect(parse).toThrow(/DB_USER[\s\S]*JWT_ACCESS_SECRET/);
     expect(parse).not.toThrow(/tiny-value/);
-  });
-
-  test('requires two different JWT secrets', () => {
-    expect(() => parseEnv({ ...valid, JWT_REFRESH_SECRET: valid.JWT_ACCESS_SECRET })).toThrow(
-      /JWT_REFRESH_SECRET/,
-    );
   });
 });
 

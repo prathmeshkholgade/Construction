@@ -1,6 +1,6 @@
 # AUTH-002: Log in and log out
 
-- **Status:** ready-for-agent
+- **Status:** in-progress
 - **Module:** auth
 - **Blocked by:** AUTH-001
 - **Cites:** module spec "Endpoints", module spec "Session object", module spec "Rate limits", db.md "How the rules work" 7, 10, DEC-002, DEC-012
@@ -12,16 +12,16 @@ A person with an account logs in with email and password, and reaches the first 
 
 ## Acceptance criteria
 
-- [ ] Login returns the session object and sets the refresh cookie: httpOnly, only for auth paths, secure in production
-- [ ] The access token carries the user and the active organization, without roles; the organization is the one used last, and suspended ones are skipped
-- [ ] nextStep is tested for each case: email not verified, no profile, no organization, finished
-- [ ] An unknown email and a wrong password give the same 401 INVALID_CREDENTIALS, and both run a password comparison, so the response time does not tell them apart
-- [ ] A blocked user gets 403 ACCOUNT_BLOCKED with the right password, and INVALID_CREDENTIALS with a wrong one
-- [ ] A login whose password was changed, or whose user was blocked, while it was running is refused
-- [ ] The 11th failed login for an email and IP address, and the 101st for an IP address, within 15 minutes gives 429 with Retry-After; successful logins do not count
-- [ ] Permissions: each request with a token reads the user again, and a blocked or deleted user gets 401 at once
-- [ ] Logout ends the session, clears the cookie, and also succeeds when the session had already ended
-- [ ] Passwords and tokens never appear in logs; refresh tokens are stored only as a hash
+- [x] Login returns the session object and sets the refresh cookie: httpOnly, only for auth paths, secure in production
+- [x] The access token carries the user and the active organization, without roles; the organization is the one used last, and suspended ones are skipped
+- [x] nextStep is tested for each case: email not verified, no profile, no organization, finished
+- [x] An unknown email and a wrong password give the same 401 INVALID_CREDENTIALS, and both run a password comparison, so the response time does not tell them apart
+- [x] A blocked user gets 403 ACCOUNT_BLOCKED with the right password, and INVALID_CREDENTIALS with a wrong one
+- [x] A login whose password was changed, or whose user was blocked, while it was running is refused
+- [x] The 11th failed login for an email and IP address, and the 101st for an IP address, within 15 minutes gives 429 with Retry-After; successful logins do not count
+- [x] Permissions: each request with a token reads the user again, and a blocked or deleted user gets 401 at once
+- [x] Logout ends the session, clears the cookie, and also succeeds when the session had already ended
+- [x] Passwords and tokens never appear in logs; refresh tokens are stored only as a hash
 - [ ] Validation: an empty or invalid email and an empty password show the same shared message in the schema, the API response and on screen
 - [ ] The Google and Apple buttons show "This sign-in option is not available yet"
 - [ ] E2E: log in, wrong password, log out
@@ -35,4 +35,4 @@ A person with an account logs in with email and password, and reaches the first 
 
 ## Verification
 
-Filled when done.
+The API is done (2026-12-04), built before AUTH-001 because it needs no screen: AUTH-TC-038 to 045. The login page, its tests and the browser test follow after AUTH-001.

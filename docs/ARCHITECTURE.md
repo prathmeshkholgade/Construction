@@ -2,7 +2,7 @@
 
 ## Current state
 
-Project foundation only: tooling, shared validation, API skeleton, React skeleton and tests, plus the tables and models of the first module, `auth` ([SCHEMA.md](database/SCHEMA.md)). No feature yet.
+Project foundation only: tooling, shared validation, API skeleton, React skeleton and tests, plus the tables and models of the first module, `auth` ([SCHEMA.md](database/SCHEMA.md)). The first feature is the login and logout API.
 
 ## Technology stack
 
@@ -28,14 +28,12 @@ docs/       Project docs, module specs, tickets
 
 `backend/src/modules/health` and `frontend/src/slices/healthSlice.js` show the full path and are the example to copy.
 
-## Auth contract the auth module must meet
+## Auth
 
-The foundation assumes the following. The endpoint does not exist yet.
+The contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces).
 
-- `POST /api/auth/refresh` reads the httpOnly `refresh_token` cookie and returns `{ success: true, data: { user, accessToken } }`.
-- `user` has `id` and `roles` (an array of role names). The access token carries the user id (`sub`) and `roles`.
-
-**Will change (DEC-002, not built yet):** the access token will carry the user ID and the active organization ID without roles, and routes will check permissions in the database. The new contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces). The code above still works with global roles until the auth APIs are built.
+- Built: log in and log out (API), and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
+- Not built yet: `POST /api/auth/refresh` (AUTH-003), which the Axios client already calls, and `authorize(permission)` (AUTH-008).
 
 ## Module boundaries and ownership
 
@@ -49,8 +47,8 @@ Shared foundations and their owner: `DEPENDENCIES.md` and `.claude/rules/paralle
 - `CORS_ORIGINS`: allowed web origins, separated by commas
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 - `DB_NAME_TEST`: must end with `_test`
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`: two different values, at least 32 characters
-- `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`
+- `JWT_ACCESS_SECRET`: at least 32 characters
+- `JWT_ACCESS_EXPIRES_IN`
 - `BCRYPT_ROUNDS`
 - `UPLOAD_DIR`: folder for uploaded files, never served directly
 - `MAIL_DRIVER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: email (DEC-005). Not read by the code yet; `env.js` will validate them with the first email ticket

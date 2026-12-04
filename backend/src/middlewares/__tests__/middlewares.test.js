@@ -15,10 +15,13 @@ import {
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { env } from '../../config/env.js';
-import { signAccessToken, signRefreshToken } from '../../utils/jwt.js';
+import { sequelize, User } from '../../models/index.js';
+import { createCommittedUsers } from '../../test/committedUsers.js';
+import { createUser } from '../../test/factories.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
+import { signAccessToken } from '../../utils/jwt.js';
 import { sendSuccess } from '../../utils/responseHandler.js';
-import { authenticate, authorize } from '../authenticate.js';
+import { authenticate } from '../authenticate.js';
 import { createRateLimiter } from '../rateLimiter.js';
 import { createUpload } from '../upload.js';
 import { validate } from '../validate.js';
@@ -32,8 +35,7 @@ routes.get(
 routes.post('/body', validate({ body: paginationQuerySchema }), (req, res) =>
   sendSuccess(res, req.validated.body),
 );
-routes.get('/me', authenticate, (req, res) => sendSuccess(res, req.user));
-routes.get('/admin', authenticate, authorize('admin'), (req, res) => sendSuccess(res, 'ok'));
+routes.get('/me', authenticate, (req, res) => sendSuccess(res, req.auth.user));
 const failures = {
   crash: new Error('secret detail'),
   duplicate: new UniqueConstraintError({ message: 'secret detail' }),
@@ -62,7 +64,13 @@ const errorBody = (code, fields) => ({
 });
 const bearer = (token) => ({ Authorization: `Bearer ${token}` });
 
-afterAll(() => rmSync(env.UPLOAD_DIR, { recursive: true, force: true }));
+const users = createCommittedUsers();
+
+afterAll(async () => {
+  rmSync(env.UPLOAD_DIR, { recursive: true, force: true });
+  await users.cleanUp();
+  await sequelize.close();
+});
 
 describe('validate', () => {
   test('puts converted data on req.validated', async () => {
@@ -129,42 +137,47 @@ describe('errors', () => {
   });
 });
 
-describe('authenticate and authorize', () => {
-  test('a valid access token sets req.user', async () => {
-    const token = signAccessToken({ userId: 5, roles: ['staff'] });
-    const res = await request(app).get('/api/me').set(bearer(token));
-    expect(res.body.data).toEqual({ id: 5, roles: ['staff'] });
+describe('authenticate', () => {
+  const call = (headers) => request(app).get('/api/me').set(headers);
+  const addUser = () =>
+    createUser(undefined, { email: users.email(), passwordHash: 'x'.repeat(60) });
+
+  test('a valid access token sets req.auth.user, without the password hash', async () => {
+    const user = await addUser();
+    const res = await call(bearer(signAccessToken({ userId: user.id })));
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ id: user.id, email: user.email, status: 'active' });
+    expect(res.body.data).not.toHaveProperty('passwordHash');
   });
 
   test.each([
     ['no header', () => ({})],
     ['another scheme', () => ({ Authorization: 'Basic abc' })],
     ['a malformed token', () => bearer('abc')],
-    ['a refresh token', () => bearer(signRefreshToken({ userId: 5 }).token)],
+    ['another secret', (subject) => bearer(jwt.sign({}, 'x'.repeat(32), { subject }))],
     [
       'an expired token',
-      () => bearer(jwt.sign({}, env.JWT_ACCESS_SECRET, { subject: '5', expiresIn: -1 })),
+      (subject) => bearer(jwt.sign({}, env.JWT_ACCESS_SECRET, { subject, expiresIn: -1 })),
     ],
-    ['an unsigned token', () => bearer(jwt.sign({ sub: '5' }, '', { algorithm: 'none' }))],
+    ['an unsigned token', (sub) => bearer(jwt.sign({ sub }, '', { algorithm: 'none' }))],
   ])('%s returns 401', async (_name, headers) => {
-    const res = await request(app).get('/api/me').set(headers());
+    const user = await addUser();
+    const res = await call(headers(String(user.id)));
     expect(res.status).toBe(401);
     expect(res.body).toEqual(errorBody('UNAUTHORIZED'));
   });
 
-  test('the wrong role returns 403 and the right role passes', async () => {
-    const call = (roles) =>
-      request(app)
-        .get('/api/admin')
-        .set(bearer(signAccessToken({ userId: 5, roles })));
-    const denied = await call(['staff']);
-    expect(denied.status).toBe(403);
-    expect(denied.body).toEqual(errorBody('FORBIDDEN'));
-    expect((await call(['staff', 'admin'])).status).toBe(200);
-  });
-
-  test('authorize refuses to be created without roles', () => {
-    expect(() => authorize()).toThrow(TypeError);
+  test.each([
+    ['blocked', (id) => User.update({ status: 'blocked' }, { where: { id } })],
+    ['deleted', (id) => User.destroy({ where: { id } })],
+  ])('a user who was %s gets 401 on the next request', async (_name, change) => {
+    const { id } = await addUser();
+    const headers = bearer(signAccessToken({ userId: id }));
+    expect((await call(headers)).status).toBe(200);
+    await change(id);
+    const res = await call(headers);
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual(errorBody('UNAUTHORIZED'));
   });
 });
 
