@@ -120,7 +120,7 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 
 ## DEC-012: API and authorization contract of auth
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-04
 - Context: Every module needs the same login, organization and permission checks. The details are in `docs/modules/auth/README.md`, under "Interfaces".
 - Decision:

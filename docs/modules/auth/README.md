@@ -1,6 +1,6 @@
 # Auth (authentication, authorization and onboarding)
 
-Status: Stage 1 (Align) approved by the product owner on 2026-12-04. Decisions that affect other modules are in [DECISIONS.md](../../DECISIONS.md) (DEC-002 to DEC-012). Terms are in [GLOSSARY.md](../../../GLOSSARY.md).
+Status: scope, database and API contract (stages 1 to 4) approved by the product owner on 2026-12-04. Decisions that affect other modules are in [DECISIONS.md](../../DECISIONS.md) (DEC-002 to DEC-012). Terms are in [GLOSSARY.md](../../../GLOSSARY.md).
 
 ## Purpose and users
 
@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract proposed on 2026-12-04, waiting for approval.** Schemas, messages, lists and limits are in `shared/` and tested there. The endpoints do not exist yet.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. The endpoints do not exist yet.
 
 ### Endpoints
 
@@ -288,7 +288,7 @@ Listed in `docs/execution/auth/TEST-CASES.md`. Tests never send real email.
 
 - Design gaps and their approved answers are in [figma.md](figma.md).
 
-Choices in the contract that the spec did not decide (Stage 4, waiting for approval):
+Choices in the contract, approved by the product owner on 2026-12-04:
 
 1. The numbers under [rate limits](#rate-limits).
 2. A user can create one organization for now.

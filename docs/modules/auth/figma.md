@@ -71,6 +71,7 @@ No Figma, build our own.
 - No "Verified Enterprise" badge.
 - Default country is India (+91) instead of the United States.
 - Project codes look like `PRJ-001` everywhere, also on the dashboard.
+- The "Cloud region" tile on the ready screen is hidden until the product owner supplies the text (Stage 4).
 
 ## Answers to the design gaps
 
