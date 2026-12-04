@@ -1,0 +1,88 @@
+# Auth: Figma pages
+
+Figma file `TKk31QpP5IXexPwBUrNs8v` (read-only). Used by `/figma-to-module`. Status: `todo` | `in-progress` | `matches-figma` | `needs-design-answer`.
+
+Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
+
+## Pages with a Figma frame
+
+| Page | Figma frame | Route | Status | Notes |
+| ---- | ----------- | ----- | ------ | ----- |
+| Log in | [2019:120234](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120234) | `/login` | todo | Work email, password (show/hide), remember this device, forgot password, dummy Google and Apple buttons |
+| Sign up | [2019:120356](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120356) | `/signup` | todo | Full name, work email, country code and phone, password, confirm password, dummy Google and Apple buttons |
+| Verify email | [2019:120515](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120515) | `/verify-email` | todo | Six code boxes, resend, "Change" opens change email |
+| Complete your profile | [2019:120595](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120595) | `/onboarding/profile` | todo | Step 3 of 4. The email is locked and marked verified |
+| Create your organization | [2019:120779](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120779) | `/onboarding/organization` | todo | Step 4 of 4. Frame is named "Profile" in Figma |
+| Your organization is ready | [2019:120991](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120991) | `/onboarding/ready` | todo | Summary, copy organization ID, "Back to home" (project list), "Create Project". Frame is named "Profile" in Figma |
+| Create project | [2019:121120](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121120) | `/projects/new` | todo | Description counter "0 / 500 characters" |
+| Select project (login flow) | [2027:79712](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2027-79712) | `/projects` | todo | Three cards |
+| Select project (onboarding) | [2019:121236](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121236) | `/projects` | todo | Same page as the row above, with one card. Built once |
+| Dashboard | [2019:34151](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-34151) | `/projects/:projectId/dashboard` | todo | Static screen, no API of its own. Only the project name and code, the user's name and log out are real |
+
+The Dashboard section also has frames for the sidebar (`2019:34277`, collapsed `2019:34278`) and the project switcher (`2019:34279`, empty `2019:34352`). They belong to the dashboard module and are not built here.
+
+## Screens without a Figma frame
+
+No Figma, build our own: made in code from the colors, type, components and layout of the frames above.
+
+| Screen | Route | Based on | Content |
+| ------ | ----- | -------- | ------- |
+| Forgot password | `/forgot-password` | Log in | Work email, "Send reset link", back to sign in |
+| Forgot password, sent | `/forgot-password` (state) | Verify email | "Check your email". Same text whether or not the account exists. Resend after 60 seconds |
+| Reset password | `/reset-password?token=` | Log in | New password, confirm password |
+| Reset link invalid or expired | `/reset-password` (state) | Log in | Message and "Request a new link" |
+| Reset success | `/reset-password/success` | Log in | Message and "Sign in" |
+| Change email during verification | `/verify-email/change` | Verify email | New work email, "Send code", cancel |
+
+## States without a Figma frame
+
+No Figma, build our own.
+
+| State | Where |
+| ----- | ----- |
+| Field error: message under the field | Every form |
+| Form error: alert above the form (wrong login, blocked user, too many requests, no connection) | Every form |
+| Submitting: button disabled, with a spinner | Every form |
+| Wrong code, expired code, no attempts left | Verify email |
+| Resend countdown and "code sent" message | Verify email |
+| Uploading, wrong type, too large; preview of the chosen image | Profile photo, organization logo |
+| Initials when there is no image | Profile, organization, dashboard |
+| Loading placeholder | Select project, organization is ready, dashboard |
+| No projects yet, with "Create Project" | Select project |
+| Could not load, with "Try again" | Select project, organization is ready, dashboard |
+| Page of results, when there are more than 20 projects | Select project |
+| "Create Project" hidden without permission | Select project |
+| App start: checking the session | Whole app |
+| Session ended: back to log in with a message | Whole app |
+| "Not available yet" message | Google and Apple buttons |
+
+## Shared components seen on these pages
+
+- Split layout with the blue brand panel: log in, sign up, verify email, and every screen without a frame
+- Top bar with logo, avatar and "X": onboarding and project pages
+- Four-step progress bar: profile, organization
+- Text field with icon, password field with show/hide, select, phone field with country code, six-box code input, date field, money field, text area with counter
+- Image picker with preview (round for the photo, square for the logo)
+- Buttons (primary, secondary, outline), badge, project card, info tile
+
+## Differences from Figma (agreed in Stage 1)
+
+- Logo help text says JPG, PNG or WebP instead of PNG, JPG or SVG.
+- No "Verified Enterprise" badge.
+- Default country is India (+91) instead of the United States.
+- Project codes look like `PRJ-001` everywhere, also on the dashboard.
+
+## Answers to the design gaps
+
+Approved by the product owner on 2026-12-04.
+
+1. **Tokens:** the log in and profile frames return no Figma variables. Tokens are created in `styles/tokens.css` from the values used in the frames, for example `#002270` for the primary button.
+2. **Small screens:** below 1024 px the blue brand panel is hidden and the form fills the width. Two-column forms become one column below 640 px. Project cards stack their parts, and the dashboard sidebar collapses behind a button.
+3. **"⋮" on a project card:** hidden until the projects module gives it actions.
+4. **Avatar in the top bar:** not clickable. "X" logs out, after a confirmation.
+5. **"Back" buttons:** on profile it is hidden, because the steps before it are finished. On organization it goes to profile. On create project it goes to the project list.
+6. **Privacy Policy, Terms of Service, Security and Help Center:** shown as in Figma but with no page behind them until you supply the text or links.
+7. **Organization page subtitle:** Figma repeats the profile text ("Tell us a little about yourself..."). Use "Tell us about your organization to set up your workspace."
+8. **"Invite team members anytime" on the ready screen:** invitations do not exist yet. Use "You can create your first project now or come back to it later."
+9. **Claims on the brand panel ("10K+ customers", "4.8/5", "06+ applications") and "256-bit Encrypted Connection":** kept as in Figma. Please confirm they are true before the product goes public.
+10. **Dashboard sidebar and search:** shown as in Figma, but only Dashboard and log out work.

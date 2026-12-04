@@ -19,3 +19,101 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Decision: The developer chose Node.js with route, controller, service and repository layers, Joi, bcrypt, JWT, Sequelize with sequelize-cli and MySQL; and React with Redux Toolkit, Axios, react-hook-form with reusable Controller components, Tailwind CSS, and the folders services, slices, pages, components, constants and routes. Areas the developer did not mention keep the template default: JavaScript, Express 5, npm workspaces, Vite, React Router, Jest, Playwright, ESLint and Prettier.
 - Alternatives considered: Zod and RTK Query (template defaults; the developer asked for Joi and Axios).
 - Consequences/trade-offs: Joi makes the browser bundle larger than Zod would. Loading, error and caching state is written by hand in each slice, which RTK Query would have done.
+
+## DEC-002: Organizations and authorization
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: The foundation puts global role names in the access token and checks them with `authorize(...roles)`. A user can belong to several organizations, with a different role in each.
+- Decision: A membership links a user to an organization and holds one role. The access token carries the user ID and the active organization ID, and no roles. Every request checks the user's status, the membership and its permissions in the database. Routes ask for a permission such as `projects.create`, not a role. Every query for organization data filters by the active organization.
+- Alternatives considered: Roles in the token (a block or role change would wait up to 15 minutes). An organization ID in a header or URL (every route would have to handle it).
+- Consequences/trade-offs: One more indexed query per request. `authenticate`, `authorize`, `signAccessToken`, the frontend `ProtectedRoute` and their tests change when the auth APIs are built. Switching organization needs a new access token.
+
+## DEC-003: Sessions
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Figma has "Remember this device". The foundation has one refresh lifetime.
+- Decision: A session lasts 30 days with "Remember this device". Without it, it lasts until the browser closes, and at most 24 hours. Both are counted from login and never extended. Refresh tokens rotate on every use and are stored only as hashes. Reuse of an old token ends that session, except within 10 seconds of its rotation. IP address and browser are not stored.
+- Alternatives considered: Sliding expiry (a stolen session could live forever). No reuse allowance (two tabs refreshing together would log the user out).
+- Consequences/trade-offs: `JWT_REFRESH_EXPIRES_IN` is replaced by two lifetimes when login is built. After "log out from all devices", an issued access token can work for up to 15 more minutes.
+
+## DEC-004: Built-in roles
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Figma names only Super Administrator.
+- Decision: Four built-in roles shared by all organizations: Super Administrator, Administrator, Project Manager and Member. The schema allows custom roles per organization later. Each later module adds its own permissions and says which built-in roles get them.
+- Alternatives considered: Copying the roles into each organization (every new permission would have to be added to every copy).
+- Consequences/trade-offs: An organization cannot change a built-in role; it will need a custom one.
+
+## DEC-005: Email over SMTP
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Verification codes and reset links are sent by email. No library or provider was configured.
+- Decision: Nodemailer over SMTP, with the server and credentials in `backend/.env`. Development sends through the SMTP account the product owner supplied. Tests capture messages in memory and never send. The package is installed with the first email ticket.
+- Alternatives considered: A provider's own API (ties the code to one provider). Saving development emails to a folder (the product owner chose a real SMTP account).
+- Consequences/trade-offs: Development sends real email, so use only addresses you own. A personal mailbox has sending limits, so production needs its own provider; changing it only changes the environment variables.
+
+## DEC-006: Fixed lists and money
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Types, statuses, departments and countries could be lookup tables. `.claude/rules/database.md` sets money to `DECIMAL(12,2)`, which stops just below ₹1,000 crore.
+- Decision: These lists are constants in `shared/`, matched by the database columns. Project value is `DECIMAL(15,2)` with a currency column that accepts only INR for now.
+- Alternatives considered: Lookup tables (no screen edits them). `DECIMAL(12,2)` (too small for large projects).
+- Consequences/trade-offs: Adding a value needs a migration and a release. Project value is an approved exception to the money rule.
+
+## DEC-007: Brands and user ownership
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Figma shows "Fyinders" on sign-in and onboarding and "Real Construction" on the dashboard.
+- Decision: Both are correct. Fyinders is the company brand and Real Construction is this product. This project owns its users and shares no login with other Fyinders applications.
+- Alternatives considered: One brand everywhere (Figma uses both on purpose). A shared Fyinders login (no such service is in scope).
+- Consequences/trade-offs: A shared login later would need a migration of users.
+
+## DEC-008: Deletion and retention
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Later modules will link to users, organizations and projects.
+- Decision: Verified users, organizations and projects cannot be deleted in the app, and there is no soft delete. Users are active or blocked; organizations are active or suspended. The database refuses to delete a user or organization that still has business records. A daily script deletes codes, reset links and sessions 30 days after they expired or were revoked (whichever came first), never counted from their creation, so an active session is never deleted. Expired items are refused at once, whether or not the script has run. An account is deleted by the app in one case only: it was never verified, and someone signs up with its email or changes theirs to it. Its password, codes, links and sessions then stop working. A verified account is never replaced.
+- Alternatives considered: Soft delete (no confirmed need, and every query would have to filter it). Updating the unverified account in place (an access token of the first person would work on the new account).
+- Consequences/trade-offs: A column that says who did something, such as `projects.created_by_user_id`, is a foreign key to `users` with ON DELETE RESTRICT. A request to erase personal data needs a separate, agreed process.
+
+## DEC-009: Uploaded images
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: Figma allows SVG logos. SVG can carry scripts, and the upload middleware does not accept it.
+- Decision: Profile photos and logos are JPG, PNG or WebP, up to 5 MB.
+- Alternatives considered: Accepting SVG and cleaning it (another dependency and a lasting risk).
+- Consequences/trade-offs: The logo help text differs from Figma.
+
+## DEC-010: Who created a project
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: No approved screen shows who created a project, and Audit Trail does not exist yet. The creator cannot be filled in later for projects that already exist.
+- Decision: `projects.created_by_user_id` is required and points to `users`. The server sets it from the logged-in user, never from the request body, and it never changes. Deleting that user is refused, as for every user with business records (DEC-008).
+- Alternatives considered: Leaving it to Audit Trail (lost for every project created before it). SET NULL on delete (loses the answer, and users with business records cannot be deleted anyway).
+- Consequences/trade-offs: Audit Trail can still record the full history later.
+
+## DEC-011: Database conventions from the auth design
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: The auth tables are the first ones, and later modules will follow them. Reasons and details are in `docs/modules/auth/db.md`.
+- Decision:
+  - ENUM columns store slugs such as `in_progress`. The labels are in `shared/`.
+  - Times that a rule compares, such as an expiry, are `DATETIME(3)` and are compared with a time passed by the API. Other times are `DATETIME`. A Date never goes through Sequelize `replacements`, which use the local time zone.
+  - Transactions that lock rows run at READ COMMITTED and are repeated after a deadlock, at most 3 times in total. In the default level, unrelated inserts can deadlock.
+  - Numbered codes are stored as a number and formatted by the API: `ORG-000124` from the organization's id, `PRJ-001` from a number per organization.
+  - A phone number is stored as an ISO country and the digits after the dial code.
+  - A session is one row per login, separate from its refresh tokens.
+  - A membership repeats the scope of its role, so the database refuses another organization's custom role.
+  - Database tests run in a transaction that is rolled back. `npm test -w backend` first migrates and seeds the `_test` database.
+- Alternatives considered: Labels in ENUMs (a new label would need a migration). Formatted codes as text (`PRJ-1000` sorts before `PRJ-999`). One E.164 phone column (the country cannot be told from `+1`).
+- Consequences/trade-offs: Backend tests need MySQL and a `backend/.env` with database settings. Without them they stop with a clear message, because skipped constraint tests would look like a pass.

@@ -1,5 +1,29 @@
 import { sequelize } from '../config/sequelize.js';
+import { defineEmailVerificationCode } from './emailVerificationCode.model.js';
+import { defineOrganization } from './organization.model.js';
+import { defineOrganizationMember } from './organizationMember.model.js';
+import { definePasswordReset } from './passwordReset.model.js';
+import { definePermission } from './permission.model.js';
+import { defineProject } from './project.model.js';
+import { defineRefreshToken } from './refreshToken.model.js';
+import { defineRole } from './role.model.js';
+import { defineRolePermission } from './rolePermission.model.js';
+import { defineSession } from './session.model.js';
+import { defineUser } from './user.model.js';
 
-// Register each model here, one line per table, then its associations:
-//   export const User = defineUser(sequelize);
+// One line per table. Associations are set below, once every model exists.
+export const User = defineUser(sequelize);
+export const Organization = defineOrganization(sequelize);
+export const Role = defineRole(sequelize);
+export const Permission = definePermission(sequelize);
+export const RolePermission = defineRolePermission(sequelize);
+export const OrganizationMember = defineOrganizationMember(sequelize);
+export const Session = defineSession(sequelize);
+export const RefreshToken = defineRefreshToken(sequelize);
+export const EmailVerificationCode = defineEmailVerificationCode(sequelize);
+export const PasswordReset = definePasswordReset(sequelize);
+export const Project = defineProject(sequelize);
+
+for (const model of Object.values(sequelize.models)) model.associate?.(sequelize.models);
+
 export { sequelize };

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Project foundation only: tooling, shared validation, API skeleton, React skeleton and tests. No tables and no feature yet. The first module is `auth`.
+Project foundation only: tooling, shared validation, API skeleton, React skeleton and tests, plus the tables and models of the first module, `auth` ([SCHEMA.md](database/SCHEMA.md)). No feature yet.
 
 ## Technology stack
 
@@ -35,6 +35,8 @@ The foundation assumes the following. The endpoint does not exist yet.
 - `POST /api/auth/refresh` reads the httpOnly `refresh_token` cookie and returns `{ success: true, data: { user, accessToken } }`.
 - `user` has `id` and `roles` (an array of role names). The access token carries the user id (`sub`) and `roles`.
 
+**Will change (DEC-002, not built yet):** the access token will carry the user ID and the active organization ID without roles, and routes will check permissions in the database. The code above still works with global roles until the auth APIs are built.
+
 ## Module boundaries and ownership
 
 Shared foundations and their owner: `DEPENDENCIES.md` and `.claude/rules/parallel-work.md`.
@@ -51,6 +53,7 @@ Shared foundations and their owner: `DEPENDENCIES.md` and `.claude/rules/paralle
 - `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`
 - `BCRYPT_ROUNDS`
 - `UPLOAD_DIR`: folder for uploaded files, never served directly
+- `MAIL_DRIVER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`: email (DEC-005). Not read by the code yet; `env.js` will validate them with the first email ticket
 
 Frontend (optional): `VITE_API_BASE_URL`, default `/api`. Per worktree: `.env.worktree`, see [execution/README.md](execution/README.md).
 

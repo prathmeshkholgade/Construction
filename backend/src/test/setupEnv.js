@@ -13,8 +13,3 @@ Object.assign(process.env, {
   CORS_ORIGINS: 'http://localhost:5173',
   UPLOAD_DIR: path.join(os.tmpdir(), 'construction-test-uploads'),
 });
-
-// Without a backend/.env (fresh clone, CI) tests that mock the database still run.
-process.env.DB_USER ||= 'test';
-process.env.DB_NAME ||= 'construction';
-process.env.DB_NAME_TEST ||= 'construction_test';

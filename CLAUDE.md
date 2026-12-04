@@ -2,7 +2,7 @@
 
 ## Purpose
 
-[Project name and one-line purpose: fill in from `docs/PROJECT.md`.] This file is the entry point for project-wide instructions. Read the relevant files under `.claude/rules/` and `docs/` before making substantial changes.
+Real Construction, by Fyinders: a web app where construction organizations manage projects from setup to handover (`docs/PROJECT.md`). This file is the entry point for project-wide instructions. Read the relevant files under `.claude/rules/` and `docs/` before making substantial changes.
 
 ## Project setup
 
