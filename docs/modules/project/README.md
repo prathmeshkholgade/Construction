@@ -1,6 +1,6 @@
 # Project (project detail, partners and milestones)
 
-Status: scope (stage 1) approved by the product owner on 2026-12-05. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-014 to DEC-016. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md). Tables: [db.md](db.md) (stage 3).
+Status: scope (stage 1) approved by the product owner on 2026-12-05, including its assumptions. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-014 to DEC-016. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md). Tables: [db.md](db.md) (stage 3).
 
 ## Purpose and users
 
@@ -76,8 +76,9 @@ Users: anyone in the organization with `projects.view` reads everything. Super A
 - A **partner contact** is a person at a partner: full name (required), email (required), direct phone (optional), designation (optional). Contacts have no login and are not users (DEC-014).
 - A contact's email is unique within its partner, not across partners.
 - Each partner has exactly one **primary contact**, given in the Add Organization form. Editing the partner can change the primary contact's details or choose another of its contacts as primary.
-- An **assigned person** is a contact working on one project partner, with a **project role** (free text, at most 100 characters, required, such as "Site Engineer") and a status, active or inactive. A contact is assigned to a project partner at most once.
-- When a partner is added to a project, its primary contact is assigned with the project role entered in the dialog.
+- An **assigned person** is a contact working on one project partner, with a **project role** (free text, at most 100 characters, such as "Site Engineer") and a status, active or inactive. A contact is assigned to a project partner at most once.
+- When a partner is added to a project, its primary contact is assigned automatically. The Add Organization form has an extra field (no Figma) for that contact's project role, and it is **optional** there. An assigned person without a project role shows "—".
+- "Add Member" and editing an assigned person require the project role.
 - "Add Member" either picks a contact of that partner who is not yet assigned here, or creates a new contact for the partner, and then sets the project role.
 - "Allocated headcount" and "Assigned personnel" count the active assigned people.
 - The Organization Detail table shows the assigned people of this project. The primary contact is marked with a star. "Platform access" shows "No access", and the "USR-001" line is not shown.
@@ -175,8 +176,10 @@ Listed in `docs/execution/project/TEST-CASES.md`.
 
 Approved answers, 2026-12-05 (stage 1, questions 1 to 11): all as recommended. The picker for an existing partner is built in this module.
 
-Assumptions, to check in later stages:
+Approved with the spec on 2026-12-05:
 
+- The primary contact is assigned when its partner is added to a project, with an optional project role.
+- Milestones are listed by planned date, then gate code.
 - A partner that is inactive on one project can still be chosen for another project, where it starts active.
 - Changing which contact is primary does not change any assignment.
 - Deactivating a project partner does not deactivate its assigned people; they simply cannot be added to while it is inactive.
