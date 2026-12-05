@@ -4,7 +4,43 @@ Every test written for this module, how it was tested and the latest result. Upd
 
 | ID | Ticket | What is tested | Type | How it was tested (steps / input) | Expected result | Test file | Result (date) |
 | -- | ------ | -------------- | ---- | --------------------------------- | --------------- | --------- | ------------- |
-| PSTR-TC-001 | PSTR-NNN | <behaviour, rule or error case> | unit / integration / e2e / manual | <the input sent or the steps clicked> | <status code, exact shared message, what the UI shows> | `<path>` | pass / fail (YYYY-MM-DD) |
+| PSTR-TC-001 | Stage 3 | A new structure is a draft with counter 0 | integration | Create a structure for a new project | status draft, no publisher, last_child_number 0 | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-002 | Stage 3 | One structure per project | integration | Create a second structure for the same project | Unique key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-003 | Stage 3 | Publishing with date and user is accepted | integration | status published, published_at, published_by_user_id | Saved | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-004 | Stage 3 | Inconsistent publish fields are refused | integration | published without date and user; published without user; draft with a date; draft with a user | `chk_project_structures_published` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-005 | Stage 3 | A project with a structure cannot be deleted | integration | Delete the project | Foreign key error (RESTRICT) | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-006 | Stage 3 | The publisher cannot be deleted | integration | Delete the user who published | Foreign key error (RESTRICT) | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-007 | Stage 3 | MySQL fills scope_id and parent_level | integration | Level 1 and level 2 items | Level 1: scope 0, parent_level 0. Level 2: scope = parent id, parent_level 1 | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-008 | Stage 3 | A value for a generated column is refused | integration | INSERT naming scope_id | `ER_NON_DEFAULT_VALUE_FOR_GENERATED_COLUMN` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-009 | Stage 3 | A fourth level is refused | integration | Item under a level 3 item | `chk_structure_items_level` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-010 | Stage 3 | Level 0 is refused | integration | Item with level 0 | ER_DATA_OUT_OF_RANGE: parent_level (level - 1) cannot be computed, so the row is refused before chk_structure_items_level | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-011 | Stage 3 | Level 1 with a parent is refused | integration | Level 1 item under Tower A | Error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-012 | Stage 3 | Level 2 without a parent is refused | integration | Level 2 item, no parent | `chk_structure_items_root` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-013 | Stage 3 | A child is exactly one level below its parent | integration | Level 3 item directly under a level 1 item | Foreign key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-014 | Stage 3 | A parent from another structure is refused | integration | Parent from another project's structure | Foreign key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-015 | Stage 3 | A parent that does not exist is refused | integration | parent_id 4294967295 | Foreign key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-016 | Stage 3 | Sequence number and position start at 1 | integration | sequence_number 0; position 0 | `chk_structure_items_sequence_number`; `chk_structure_items_position` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-017 | Stage 3 | Level 1 codes are unique ignoring case, accents and trailing spaces | integration | "T-A" then "T-A", "t-a", "T-Á", "T-A " | Unique key error each time | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-018 | Stage 3 | The same code under another parent or structure is accepted | integration | FL-01 under Tower A and Tower B; T-A in another structure | Saved | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-019 | Stage 3 | Siblings cannot share a sequence number | integration | Two level 1 items with number 7 | Unique key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-020 | Stage 3 | Different parents may reuse a sequence number | integration | Number 1 under Tower A and under Tower B | Saved | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-021 | Stage 3 | Positions are not unique, so siblings swap in one statement | integration | UPDATE ... CASE swapping positions 1 and 2; load in tree order | Swapped order returned | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-022 | Stage 3 | A parent with children cannot be deleted alone | integration | Delete Tower A only | Foreign key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-023 | Stage 3 | Branch delete, deepest level first, removes items and specifications | integration | DELETE ... ORDER BY level DESC on Tower A, Floor, Unit (Unit has a specification) | Branch and its specification gone; other item kept | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-024 | Stage 3 | Branch delete in the wrong order is refused | integration | Same DELETE with ORDER BY level ASC | `ER_ROW_IS_REFERENCED_2` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-025 | Stage 3 | A structure with items cannot be deleted | integration | Delete the structure row | Foreign key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-026 | Stage 3 | Specification positions 1 to 20 only | integration | Positions 20, 0, 21 | 20 saved; 0 and 21 refused by `chk_structure_item_specifications_position` | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-027 | Stage 3 | Specification positions are unique per item | integration | Two rows at position 1 | Unique key error | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-028 | Stage 3 | Specification names are unique per item ignoring case and accents | integration | "Total Area" then "Total Area", "total area", "Totál Area" | Unique key error each time | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-029 | Stage 3 | The same specification name on another item is accepted | integration | "Total Area" on two items | Saved | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-030 | Stage 3 | An item loads its parent, children, specifications and structure | integration | findByPk with includes | All four associations load | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-031 | Stage 3 | The parent key pairs the right columns | integration | information_schema for `fk_structure_items_parent` | (parent_id, project_structure_id, parent_level) to (id, project_structure_id, level) | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-032 | Stage 3 | The seeder grants project_structure.manage to three built-in roles | integration | Query role_permissions | Administrator, Project Manager, Super Administrator | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-033 | Stage 3 | Models match the migrated tables (columns, indexes, keys) | integration | Existing schema tests, with the two generated columns excluded and composite keys compared by their first column | Pass | `backend/src/models/__tests__/schema.test.js` | pass (2026-12-05) |
+| PSTR-TC-034 | Stage 3 | Built-in roles get exactly their permissions, including project_structure.manage | integration | Existing authorize and seeded-roles tests, updated grant lists | SA, Admin, PM have it; Member does not | `backend/src/middlewares/__tests__/authorize.test.js`, `backend/src/models/__tests__/constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-035 | Stage 3 | Migrations up, down, up and seed | manual | On construction_pstr_test: db:migrate; db:migrate:undo three times; db:migrate; db:seed:all; seeder undo and seed again; SHOW CREATE TABLE | All succeed; tables as in db.md, no unnamed indexes; 1 permission, 3 grants | sequelize-cli output | pass (2026-12-05) |
+| PSTR-TC-036 | Stage 3 | Generated columns keep their definition | integration | information_schema.columns for scope_id and parent_level | Both STORED GENERATED; scope_id int unsigned = ifnull(parent_id,0); parent_level tinyint unsigned = level - 1 | `backend/src/models/__tests__/projectStructure.constraints.test.js` | pass (2026-12-05) |
+| PSTR-TC-037 | Stage 3 | A Project Manager's session lists project_structure.manage | integration | Existing auth login test, permission list updated | Sorted list includes project_structure.manage | `backend/src/modules/auth/__tests__/login.routes.test.js` | pass (2026-12-05) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -19,6 +55,9 @@ For every form field rule: the same invalid input, the message from `shared/`, a
 | Field | Invalid input | Shared message key | Schema test (shared) | API test (`error.fields`) | UI test (on screen) |
 | ----- | ------------- | ------------------ | -------------------- | ------------------------- | ------------------- |
 
+No schemas yet: they are written in stage 4.
+
 ## Not tested
 
-<What could not be tested and why, so nobody assumes it was.>
+- No API, service or UI yet (stages 4 to 8). The rules the service keeps (never reuse a number, 500 per Generate, 2,000 per project, no empty publish, the lock order) are tested with the service.
+- Generate reading new ids back after a multi-row insert (DEC-033 risk) is tested with the repository.

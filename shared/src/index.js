@@ -15,3 +15,5 @@ export * from './schemas/common.schema.js';
 export * from './schemas/organization.schema.js';
 export * from './schemas/project.schema.js';
 export * from './validateSchema.js';
+// Project Structure module
+export * from './constants/projectStructure.constants.js';

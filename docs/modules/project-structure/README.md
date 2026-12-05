@@ -50,7 +50,7 @@ Users: anyone in the organization with `projects.view` sees a published structur
 
 - Each project has at most one **project structure**. It is created with the project's first item and is a **draft** until someone publishes it.
 - Every add, edit, generate, reorder and delete is saved at once. "Save as draft" saves nothing extra; it only leaves the editor.
-- **Publish** happens once, records who published and when, and cannot be undone. A published structure can still be changed in every way below (DEC-035).
+- **Publish** needs at least one item. It happens once, records who published and when, and cannot be undone. A published structure can still be changed in every way below (DEC-035).
 - Users without `project_structure.manage` see only a published structure. Before it is published they see the empty state without the create button.
 - The project root card shows the project's name and the structure's WBS ID. It is not an item and cannot be edited or deleted here.
 - Everything is read and changed only inside the active organization. A project of another organization is a 404 (DEC-002, DEC-012).
@@ -61,7 +61,7 @@ Users: anyone in the organization with `projects.view` sees a published structur
 - A **structure item** has an **item type** (a singular word such as "Floor", Figma's "Level Name"), a **name** (the title in the tree, such as "Floor 01") and an **item code** (the chip, such as "FL-01", Figma's "Level prefix"). All three are required, at most 60 characters each (DEC-030).
 - The **level** of an item is its depth: an item under the root is level 1, its children level 2, theirs level 3. **There are at most 3 levels.** The server refuses an item below level 3 (DEC-031).
 - Items of different types can sit at the same level, for example Tower A and Clubhouse at level 1.
-- An item code is unique among its siblings, ignoring case. The same code can appear under different parents (FL-01 under Tower A and under Tower B). Names do not have to be unique.
+- An item code is unique among its siblings, ignoring case and accents ("É-01" counts as "E-01"). The same code can appear under different parents (FL-01 under Tower A and under Tower B). Names do not have to be unique.
 - A new item is placed last among its siblings.
 - The labels "ROOT CONTAINER", "SUB-CONTAINER" and "TERMINAL NODES" in Figma describe levels 1, 2 and 3. They are not stored.
 - Counts in the tree ("3 Floors · 8 Units", "2 Levels") count the items below by item type and level. "3 Levels · 9 Nodes Total" is the number of levels used and the number of items.
@@ -78,7 +78,7 @@ Users: anyone in the organization with `projects.view` sees a published structur
 ### Generate
 
 - "Generate" on the root creates up to levels 1, 2 and 3. "Generate" on an item creates only the levels below it, down to level 3 (so nothing on a level 3 item).
-- Each level block has: item type, quantity (1 to 100), prefix, number format and starting point.
+- Each level block has: item type (at most 54 characters), quantity (1 to 100), prefix (at most 54 characters), number format and starting point. 54 leaves room for a space or dash and a number of up to 5 characters, so every generated name and code fits in 60.
 - **The quantity is per parent.** Figma's example of 4, 3 and 5 creates 4 + 12 + 60 = 76 items.
 - **One Generate creates at most 500 items**, and the project's total stays within 2,000. A larger request is refused before anything is created (DEC-033).
 - Number formats: "01, 02, 03…" (at least two digits, then 100 and up) and "A, B, C…" (A to Z, then AA, AB and so on). The starting point is a whole number from 0 to 9999 for numbers, or one letter A to Z for letters.
@@ -91,7 +91,7 @@ Users: anyone in the organization with `projects.view` sees a published structur
 ### Specifications
 
 - A **specification** is a free name and value pair of one item, such as "Total Area: 10,000 sq.ft." or "Type: 2BHK Residential".
-- Name: required, at most 60 characters, unique within the item, ignoring case. Value: required, free text, at most 100 characters.
+- Name: required, at most 60 characters, unique within the item, ignoring case and accents. Value: required, free text, at most 100 characters.
 - At most 20 specifications per item.
 - The Add Specification dialog shows the item's existing specifications and saves the whole list at once: added, changed and removed rows together.
 - The Add Level dialog can include specifications for the new item.
@@ -131,7 +131,7 @@ Figma's level 3 menu has only "Add specification" and "Delete"; Edit and the mov
 
 ## Data
 
-Designed in stage 3. Expected entities, to be confirmed there: [db.md](db.md).
+Approved and migrated in stage 3 (2026-12-05). Columns, keys, delete behaviour and indexes: [db.md](db.md). Decisions: DEC-036 to DEC-038.
 
 - A **project structure**: one per project, with its status (draft or published), who published it and when, and the "last number used" for level 1 items.
 - **Structure items**: the tree (`parent_id`), with item type, name, code, sequence number, position among siblings and the "last number used" for their children.

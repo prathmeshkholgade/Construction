@@ -101,6 +101,7 @@ describe('POST /api/auth/login', () => {
         },
         permissions: [
           PERMISSIONS.membersView,
+          PERMISSIONS.projectStructureManage,
           PERMISSIONS.projectsCreate,
           PERMISSIONS.projectsEdit,
           PERMISSIONS.projectsView,

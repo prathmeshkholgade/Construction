@@ -10,7 +10,7 @@ const select = (sql) =>
   });
 
 // Columns that MySQL fills itself, so the model leaves them out.
-const GENERATED = { roles: ['scope_id'] };
+const GENERATED = { roles: ['scope_id'], structure_items: ['scope_id', 'parent_level'] };
 
 const normalizeType = (type) => type.toLowerCase().replace('integer', 'int').replace(/,\s+/g, ',');
 
@@ -82,7 +82,7 @@ test('foreign keys and their delete rules match the associations', async () => {
      JOIN information_schema.referential_constraints r
        ON r.constraint_schema = k.constraint_schema AND r.constraint_name = k.constraint_name
      WHERE k.table_schema = :schema AND k.referenced_table_name IS NOT NULL
-       AND k.column_name <> 'role_scope_id'`, // second half of the composite key to roles
+       AND k.ordinal_position = 1`, // a composite key is compared by its first column
   );
   const actual = rows.map(
     (row) => `${row.tableName}.${row.columnName} > ${row.target} ${row.onDelete} ${row.onUpdate}`,

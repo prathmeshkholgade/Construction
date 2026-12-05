@@ -5,10 +5,13 @@ import { defineOrganizationMember } from './organizationMember.model.js';
 import { definePasswordReset } from './passwordReset.model.js';
 import { definePermission } from './permission.model.js';
 import { defineProject } from './project.model.js';
+import { defineProjectStructure } from './projectStructure.model.js';
 import { defineRefreshToken } from './refreshToken.model.js';
 import { defineRole } from './role.model.js';
 import { defineRolePermission } from './rolePermission.model.js';
 import { defineSession } from './session.model.js';
+import { defineStructureItem } from './structureItem.model.js';
+import { defineStructureItemSpecification } from './structureItemSpecification.model.js';
 import { defineUser } from './user.model.js';
 
 // One line per table. Associations are set below, once every model exists.
@@ -23,6 +26,10 @@ export const RefreshToken = defineRefreshToken(sequelize);
 export const EmailVerificationCode = defineEmailVerificationCode(sequelize);
 export const PasswordReset = definePasswordReset(sequelize);
 export const Project = defineProject(sequelize);
+// Project Structure module
+export const ProjectStructure = defineProjectStructure(sequelize);
+export const StructureItem = defineStructureItem(sequelize);
+export const StructureItemSpecification = defineStructureItemSpecification(sequelize);
 
 for (const model of Object.values(sequelize.models)) model.associate?.(sequelize.models);
 

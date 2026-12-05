@@ -198,3 +198,37 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Decision: A project structure is a draft until it is published. Every change is saved at once; "Save as draft" only leaves the editor. Publishing happens once, records who and when, and cannot be undone; a published structure can still be changed. A new permission, `project_structure.manage`, held by Super Administrator, Administrator and Project Manager, allows seeing a draft and every change, including publishing. Anyone with `projects.view` sees a published structure. Baseline locking is out of scope.
 - Alternatives considered: Keeping draft changes apart from the published tree until the next publish (two copies of the tree to keep in step). Everyone seeing drafts (later modules and members would see an unfinished structure).
 - Consequences/trade-offs: After publishing, changes are visible at once, without review. Locking a baseline later needs its own design.
+
+## DEC-036: Siblings share a generated scope, and the service deletes a branch
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: Codes must be unique among siblings, also for level 1 items, whose `parent_id` is NULL, and a UNIQUE key treats every NULL as different. Deleting an item must remove everything below it (DEC-034). Details: `docs/modules/project-structure/db.md`.
+- Decision:
+  - `structure_items.scope_id` is a stored generated column, `IFNULL(parent_id, 0)`, and the unique keys are (structure, scope, code) and (structure, scope, sequence number), as auth does with `roles.scope_id`.
+  - The key to the parent is `ON DELETE RESTRICT`. The service deletes a branch in one transaction, children before parents (`ORDER BY level DESC`). MySQL refuses CASCADE there, because `parent_id` is the base of a generated column and is used in a CHECK.
+  - Specifications are deleted with their item by `ON DELETE CASCADE`.
+  - Order among siblings is a `position` with a non-unique index; a reorder rewrites the positions of one sibling group in one statement.
+- Alternatives considered: CASCADE on the parent key (illegal with the generated scope, and the service needs the branch anyway for the "1 Tower · 3 Floors" counts). A unique `position` (a swap would collide halfway through the statement).
+- Consequences/trade-offs: Every delete of an item goes through the service. Positions keep gaps after deletes.
+
+## DEC-037: The tree's shape is guarded by the database, and every write locks the structure
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: An item must be on level 1 to 3, exactly one level below its parent, in the same structure. Sequence numbers must never be reused, and a project has at most 2,000 items. DEC-017 already guards scope with composite foreign keys.
+- Decision:
+  - `parent_level` is a stored generated column, `level - 1`, and the key to the parent is (parent_id, project_structure_id, parent_level) to (id, project_structure_id, level). With the CHECKs "level 1 to 3" and "no parent exactly on level 1", the database refuses a wrong level, a parent of another structure and any cycle.
+  - Every write to a tree first locks its `project_structures` row (`SELECT ... FOR UPDATE`, READ COMMITTED, up to 3 tries, DEC-011). Under that lock the service reads and raises the "last number used" counters, counts the items against 2,000 and checks Generate's 500.
+  - This module never locks `projects` itself. Only the INSERT that creates the structure briefly waits on a project-module lock of that row (the foreign key check takes a shared lock); no deadlock is possible, because the project module never waits on a structure lock.
+- Alternatives considered: Checking the level only in the service (one missed check breaks the tree for every later module). Triggers (harder to read and test). Locking the `projects` row (would make this module wait on the project module).
+- Consequences/trade-offs: Two extra columns and one extra unique index. Writes to one project's structure run one at a time.
+
+## DEC-038: Specifications are saved as a whole list, at most 20 per item
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The Add Specification dialog adds, changes and removes rows in one save. An item has at most 20 specifications, with names unique ignoring case.
+- Decision: Saving deletes the item's specifications and inserts the new list with positions 1 to n, in one transaction. `position` is 1 to 20 (CHECK) and unique per item, so the database itself refuses a 21st. Names are unique per item through the collation, which ignores case and accents.
+- Alternatives considered: Updating rows one by one (a rename or reorder could collide with the unique keys halfway). A count check in the service only (a bug could store more).
+- Consequences/trade-offs: A specification's id changes on every save, so no later module may link to a specification.
