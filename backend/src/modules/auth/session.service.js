@@ -11,7 +11,7 @@ const REUSE_GRACE_MS = 10 * 1000;
 const REMEMBERED_SESSION_MS = 30 * 24 * HOUR_MS;
 
 // The version in the address changes with the image, so the browser never shows an old one.
-const imagePath = (path, file) => (file ? `${path}?v=${file}` : null);
+export const imagePath = (path, file) => (file ? `${path}?v=${file}` : null);
 
 function presentUser(user) {
   return {

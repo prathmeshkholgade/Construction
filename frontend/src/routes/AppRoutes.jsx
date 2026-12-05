@@ -4,6 +4,7 @@ import { MainLayout } from '../components/layout/MainLayout.jsx';
 import { SignedInLayout } from '../components/layout/SignedInLayout.jsx';
 import { ROUTE_PATHS } from '../constants/routePaths.js';
 import { ChangeEmail } from '../pages/auth/ChangeEmail/ChangeEmail.jsx';
+import { CreateOrganization } from '../pages/auth/CreateOrganization/CreateOrganization.jsx';
 import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
@@ -36,10 +37,9 @@ export function AppRoutes() {
           <Route element={<OnboardingRoute step={ONBOARDING_STEPS.profile} />}>
             <Route path={ROUTE_PATHS.profile} element={<Profile />} />
           </Route>
-          <Route
-            path={ROUTE_PATHS.organization}
-            element={<Placeholder title="Create your organization" />}
-          />
+          <Route element={<OnboardingRoute step={ONBOARDING_STEPS.organization} />}>
+            <Route path={ROUTE_PATHS.organization} element={<CreateOrganization />} />
+          </Route>
           <Route path={ROUTE_PATHS.projects} element={<Placeholder title="Projects" />} />
         </Route>
       </Route>

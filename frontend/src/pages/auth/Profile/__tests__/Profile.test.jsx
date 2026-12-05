@@ -1,5 +1,5 @@
 import { authMessages, commonMessages, ERROR_CODES, ONBOARDING_STEPS } from '@construction/shared';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { ImagePicker } from '../../../../components/form/ImagePicker.jsx';
@@ -103,7 +103,7 @@ test('saving sends the form and leads to the organization step', async () => {
   await submit();
 
   expect(
-    await screen.findByRole('heading', { name: 'Create your organization' }),
+    await screen.findByRole('heading', { name: 'Create Your Organization' }),
   ).toBeInTheDocument();
   expect(Object.fromEntries(sent.body)).toEqual({
     firstName: 'Shivam',
@@ -138,9 +138,9 @@ describe('validation: the shared messages under the field', () => {
     open();
     const input = textbox(name);
     await userEvent.clear(input);
-    if (value) await userEvent.type(input, value);
+    if (value) await userEvent.paste(value);
     await submit();
-    expect(input).toHaveAccessibleDescription(message);
+    await waitFor(() => expect(input).toHaveAccessibleDescription(message));
     expect(input).toBeInvalid();
     expect(sent.body).toBeUndefined();
   });
@@ -188,7 +188,7 @@ describe('photo', () => {
       'blob:image-1',
     );
     await submit();
-    await screen.findByRole('heading', { name: 'Create your organization' });
+    await screen.findByRole('heading', { name: 'Create Your Organization' });
     // jsdom sends a file only as text: its bytes are checked in the API tests and E2E.
     expect(sent.body.has('photo')).toBe(true);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:image-1');
@@ -211,7 +211,7 @@ describe('photo', () => {
     expect(screen.getByText('SG')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upload Photo' })).toHaveFocus();
     await submit();
-    await screen.findByRole('heading', { name: 'Create your organization' });
+    await screen.findByRole('heading', { name: 'Create Your Organization' });
     expect(sent.body.get('removePhoto')).toBe('true');
     expect(sent.body.get('photo')).toBeNull();
   });

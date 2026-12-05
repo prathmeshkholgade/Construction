@@ -10,3 +10,10 @@ export function requireVerifiedEmail(req, _res, next) {
   assertVerifiedEmail(req.auth.user);
   next();
 }
+
+/** After authenticate: a verified user who completed the profile, else 403 PROFILE_INCOMPLETE. */
+export function requireCompleteProfile(req, _res, next) {
+  assertVerifiedEmail(req.auth.user);
+  if (!req.auth.user.profileCompletedAt) throw new ExpressError('PROFILE_INCOMPLETE');
+  next();
+}

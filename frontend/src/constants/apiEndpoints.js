@@ -11,6 +11,9 @@ export const API_ENDPOINTS = {
     checkResetLink: '/auth/password/check-link',
     resetPassword: '/auth/password/reset',
   },
+  organizations: {
+    create: '/organizations',
+  },
   account: {
     verifyEmail: '/account/email/verify',
     resendCode: '/account/email/resend',

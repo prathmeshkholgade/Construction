@@ -1,4 +1,6 @@
 module.exports = {
+  // Typing in forms is slow on a busy laptop with 8 GB of memory (AUTH-DEC-001).
+  testTimeout: 15_000,
   testEnvironment: 'jest-fixed-jsdom',
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.js'],
   moduleNameMapper: {

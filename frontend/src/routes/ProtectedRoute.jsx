@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { ROUTE_PATHS } from '../constants/routePaths.js';
 import { selectExit, selectNextStep, selectUser } from '../slices/authSlice.js';
-import { startPath } from '../utils/startPath.js';
+import { openStepPaths, startPath } from '../utils/startPath.js';
 
 const isWithin = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
 
@@ -16,8 +16,10 @@ export function ProtectedRoute() {
   const exit = useSelector(selectExit);
   const { pathname, search } = useLocation();
   if (user) {
-    const stepPath = nextStep && startPath(nextStep);
-    if (stepPath && !isWithin(pathname, stepPath)) return <Navigate to={stepPath} replace />;
+    const stepPaths = openStepPaths(nextStep);
+    if (stepPaths.length > 0 && !stepPaths.some((path) => isWithin(pathname, path))) {
+      return <Navigate to={startPath(nextStep)} replace />;
+    }
     return <Outlet />;
   }
   // After logging out, the next person to log in should not land on this page.

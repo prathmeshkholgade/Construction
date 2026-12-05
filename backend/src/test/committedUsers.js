@@ -7,6 +7,7 @@ import {
   Project,
   User,
 } from '../models/index.js';
+import { inTransaction } from '../utils/inTransaction.js';
 import { deleteMails } from './mail.js';
 
 /**
@@ -19,19 +20,24 @@ export function createCommittedUsers() {
     email: (name = randomUUID()) => `${name}@${domain}`,
     /** Deletes the users of this file with everything that belongs to them. */
     async cleanUp() {
-      const ofThisFile = { email: { [Op.like]: `%@${domain}` } };
-      const users = await User.findAll({ where: ofThisFile });
-      const ownerId = users.map(({ id }) => id);
-      const organizations = await Organization.findAll({ where: { ownerId } });
-      const organizationId = organizations.map(({ id }) => id);
-      await Project.destroy({ where: { organizationId } });
-      await OrganizationMember.destroy({
-        where: { [Op.or]: [{ organizationId }, { userId: ownerId }] },
+      // READ COMMITTED takes no gap locks, so this does not block or deadlock the inserts of
+      // test files that run at the same time; inTransaction retries after a deadlock.
+      await inTransaction(async (transaction) => {
+        const ofThisFile = { email: { [Op.like]: `%@${domain}` } };
+        const users = await User.findAll({ where: ofThisFile, transaction });
+        const ownerId = users.map(({ id }) => id);
+        const organizations = await Organization.findAll({ where: { ownerId }, transaction });
+        const organizationId = organizations.map(({ id }) => id);
+        await Project.destroy({ where: { organizationId }, transaction });
+        await OrganizationMember.destroy({
+          where: { [Op.or]: [{ organizationId }, { userId: ownerId }] },
+          transaction,
+        });
+        await Organization.destroy({ where: { id: organizationId }, transaction });
+        await User.destroy({ where: { id: ownerId }, transaction });
+        // Codes outlive a replaced account.
+        await EmailVerificationCode.destroy({ where: ofThisFile, transaction });
       });
-      await Organization.destroy({ where: { id: organizationId } });
-      await User.destroy({ where: { id: ownerId } });
-      // Codes outlive a replaced account.
-      await EmailVerificationCode.destroy({ where: ofThisFile });
       await deleteMails(domain);
     },
   };

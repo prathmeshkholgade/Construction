@@ -72,19 +72,42 @@ export async function resetPassword(values) {
 }
 
 /**
- * Sends the profile form as multipart, with the new photo if there is one. Empty optional fields
- * go as '' and are stored as null. onProgress gets the percentage of the upload.
+ * A form with an image as multipart: empty optional fields go as '' and are stored as null.
+ * onProgress gets the percentage of the upload.
  */
-export async function saveProfile({ values, photo, onProgress }) {
+function sendWithImage(method, url, { values, imageName, image, onProgress }) {
   const body = new FormData();
   for (const [name, value] of Object.entries(values)) body.append(name, String(value ?? ''));
-  if (photo) body.append('photo', photo);
-  const response = await axiosClient.put(API_ENDPOINTS.account.profile, body, {
+  if (image) body.append(imageName, image);
+  return axiosClient[method](url, body, {
     onUploadProgress: ({ loaded, total }) => {
       if (onProgress && total) onProgress(Math.round((loaded / total) * 100));
     },
   });
-  return readSession(response);
+}
+
+/** The profile form, with the new photo if there is one. */
+export async function saveProfile({ values, photo, onProgress }) {
+  return readSession(
+    await sendWithImage('put', API_ENDPOINTS.account.profile, {
+      values,
+      imageName: 'photo',
+      image: photo,
+      onProgress,
+    }),
+  );
+}
+
+/** Resolves to { organization, session }: the session works for the new organization. */
+export async function createOrganization({ values, logo, onProgress }) {
+  const response = await sendWithImage('post', API_ENDPOINTS.organizations.create, {
+    values,
+    imageName: 'logo',
+    image: logo,
+    onProgress,
+  });
+  const { organization, session } = response.data.data;
+  return { organization, session: readSession({ data: { data: session } }) };
 }
 
 /**

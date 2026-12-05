@@ -89,7 +89,12 @@ export const checkResetLink = callService('auth/checkResetLink', authService.che
 export const resetPassword = callService('auth/resetPassword', authService.resetPassword);
 /** { values, photo, onProgress }. Resolves to the session, with the next step. */
 export const saveProfile = callService('auth/saveProfile', authService.saveProfile);
-/** Resolves to an object URL of the image: see usePhotoUrl. */
+/** { values, logo, onProgress }. Resolves to { organization, session }. */
+export const createOrganization = callService(
+  'auth/createOrganization',
+  authService.createOrganization,
+);
+/** Resolves to an object URL of the image: see useImageUrl. */
 export const loadImage = callService('auth/loadImage', authService.loadImage);
 
 // The session object of the API. In memory only: never copy the access token to localStorage or
@@ -135,6 +140,9 @@ const authSlice = createSlice({
       })
       .addCase(changeEmail.fulfilled, setSession)
       .addCase(saveProfile.fulfilled, setSession)
+      .addCase(createOrganization.fulfilled, (state, { payload }) =>
+        setSession(state, { payload: payload.session }),
+      )
       .addCase(resetPassword.fulfilled, removeSession('loggedOut'))
       .addCase(logout.fulfilled, removeSession('loggedOut'))
       .addCase(restoreSession.pending, (state) => {

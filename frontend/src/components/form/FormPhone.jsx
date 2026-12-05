@@ -2,14 +2,26 @@ import { COUNTRIES } from '@construction/shared';
 import { useId } from 'react';
 import { useController } from 'react-hook-form';
 import chevronIcon from '../../assets/icons/chevron-down.svg';
+import tinyChevronIcon from '../../assets/icons/chevron-down-tiny.svg';
 import { ControlIcon } from './ControlIcon.jsx';
 import { FieldLayout } from './FieldLayout.jsx';
 import { useFormLook } from './formLooks.js';
 
 const DIAL_CODES = new Map(COUNTRIES.map(({ code, dialCode }) => [code, dialCode]));
 
-/** Country code and number: two fields of the form under one label. */
-export function FormPhone({ countryName, numberName, control, label, icon, placeholder }) {
+/**
+ * Country code and number: two fields of the form under one label.
+ * compact: the narrow country code with small text of the organization form.
+ */
+export function FormPhone({
+  countryName,
+  numberName,
+  control,
+  label,
+  icon,
+  placeholder,
+  compact = false,
+}) {
   const look = useFormLook();
   const id = useId();
   const errorId = `${id}-error`;
@@ -23,8 +35,8 @@ export function FormPhone({ countryName, numberName, control, label, icon, place
 
   return (
     <FieldLayout id={id} label={label} errorId={errorId} error={error}>
-      <div className="flex gap-2">
-        <div className="relative w-32 shrink-0">
+      <div className={`flex ${compact ? 'gap-1' : 'gap-2'}`}>
+        <div className={`relative shrink-0 ${compact ? 'w-[86px]' : 'w-32'}`}>
           {/* The list shows full names. Closed, the text over it is short, as in Figma. */}
           <select
             className={`${look.control} appearance-none text-transparent!`}
@@ -42,13 +54,13 @@ export function FormPhone({ countryName, numberName, control, label, icon, place
           </select>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-body"
+            className={`pointer-events-none absolute inset-y-0 flex items-center ${compact ? 'left-2 text-caption' : 'left-3 text-body'}`}
           >
             {DIAL_CODES.has(code) && `${DIAL_CODES.get(code)} (${code})`}
           </span>
           <img
             className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2"
-            src={chevronIcon}
+            src={compact ? tinyChevronIcon : chevronIcon}
             alt=""
           />
         </div>

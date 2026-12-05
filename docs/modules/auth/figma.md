@@ -12,7 +12,7 @@ Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
 | Sign up | [2019:120356](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120356) | `/signup` | matches-figma | Full name, work email, country code and phone, password, confirm password, dummy Google and Apple buttons |
 | Verify email | [2019:120515](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120515) | `/verify-email` | matches-figma | Six code boxes, resend. "Change" opens change email (AUTH-006) |
 | Complete your profile | [2019:120595](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120595) | `/onboarding/profile` | matches-figma | Step 3 of 4. The email is locked and marked verified |
-| Create your organization | [2019:120779](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120779) | `/onboarding/organization` | todo | Step 4 of 4. Frame is named "Profile" in Figma |
+| Create your organization | [2019:120779](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120779) | `/onboarding/organization` | matches-figma | Step 4 of 4. Frame is named "Profile" in Figma |
 | Your organization is ready | [2019:120991](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120991) | `/onboarding/ready` | todo | Summary, copy organization ID, "Back to home" (project list), "Create Project". Frame is named "Profile" in Figma |
 | Create project | [2019:121120](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121120) | `/projects/new` | todo | Description counter "0 / 500 characters" |
 | Select project (login flow) | [2027:79712](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2027-79712) | `/projects` | todo | Three cards |
@@ -95,6 +95,13 @@ No Figma, build our own.
 - "Remove" is shown only when there is a photo to remove.
 - The phone shows the stored digits, as on sign up, and the country code has no flag.
 - Uploading shows a bar with the percentage under the help text; a refused photo shows the message there.
+
+## Differences on create your organization (AUTH-010)
+
+- The subtitle of answer 7, and the logo help text says "PNG, JPG or WebP" (no SVG, module spec "Images").
+- "Remove" is shown only when there is a logo to remove.
+- Every required mark has the accent colour of the profile page; Figma mixes red and orange.
+- The country code shows the code, not a flag, as on the other phone fields.
 
 ## Screens built without a frame (AUTH-006, AUTH-007)
 

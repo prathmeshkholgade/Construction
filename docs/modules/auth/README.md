@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, verify email, resend the code, change email, the profile with a photo, forgot and reset password, the permission check, log in, log out, refresh and log out from all devices.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, verify email, resend the code, change email, the profile with a photo, the organization with a logo, forgot and reset password, the permission check, log in, log out, refresh and log out from all devices.
 
 ### Endpoints
 
@@ -222,6 +222,7 @@ The access token carries the user ID and the active organization ID, without rol
 
 | Middleware | Lets through | Sets |
 | --- | --- | --- |
+| `requireVerifiedEmail`, `requireCompleteProfile` (after `authenticate`) | A verified user; with the second, one who also completed the profile (else 403 `PROFILE_INCOMPLETE`) | nothing |
 | `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user`, `req.auth.tokenExpiresAt`, and `req.auth.tokenOrganizationId` for `authorize` only |
 | `requireVerifiedEmail` (after `authenticate`) | A verified user | |
 | `authorize('projects.create')` (after `authenticate`) | A verified user whose role in the active organization has this permission | `req.auth.organizationId`, `req.auth.permissions` |

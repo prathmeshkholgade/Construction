@@ -26,7 +26,7 @@ async function logIn(page, email) {
 const reload = ({ id }) => User.findByPk(id);
 const topBarPhoto = (page) => page.locator('header img[src^="blob:"]');
 
-test('complete the profile without a photo; the next login goes to the organization step', async ({
+test('complete the profile without a photo; the next login goes to the organization step, and the profile shows the saved values', async ({
   page,
   addUser,
 }) => {
@@ -59,8 +59,10 @@ test('complete the profile without a photo; the next login goes to the organizat
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await logIn(page, user.email);
   await expect(page).toHaveURL(ORGANIZATION_PATH);
+  // "Back" on the organization step may open the saved profile (AUTH-010).
   await page.goto('/onboarding/profile');
-  await expect(page).toHaveURL(ORGANIZATION_PATH);
+  await expect(profile.jobTitle).toHaveValue('Site Engineer');
+  await expect(profile.displayName).toHaveValue('');
 });
 
 test('complete the profile with a photo; it is shown again after a new login', async ({

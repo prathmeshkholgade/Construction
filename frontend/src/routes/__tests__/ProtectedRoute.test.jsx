@@ -26,7 +26,7 @@ test.each([
 test.each([
   [ONBOARDING_STEPS.verifyEmail, 'Verify Your Email'],
   [ONBOARDING_STEPS.profile, 'Complete Your Profile'],
-  [ONBOARDING_STEPS.organization, 'Create your organization'],
+  [ONBOARDING_STEPS.organization, 'Create Your Organization'],
   [null, 'Projects'],
 ])('a logged-in user with the next step %s is led away from the login page', (nextStep, title) => {
   open(ROUTE_PATHS.login, makeSession({ nextStep }));
@@ -74,7 +74,7 @@ describe('an unfinished onboarding step', () => {
   test.each([
     [ONBOARDING_STEPS.verifyEmail, ROUTE_PATHS.projects, 'Verify Your Email'],
     [ONBOARDING_STEPS.profile, ROUTE_PATHS.organization, 'Complete Your Profile'],
-    [ONBOARDING_STEPS.organization, ROUTE_PATHS.projects, 'Create your organization'],
+    [ONBOARDING_STEPS.organization, ROUTE_PATHS.projects, 'Create Your Organization'],
   ])('%s: %s leads to the step', (nextStep, path, title) => {
     open(path, makeSession({ nextStep }));
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('an unfinished onboarding step', () => {
     const { store } = open(ROUTE_PATHS.projects, makeSession());
     expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument();
     act(() => store.dispatch(sessionSet(makeSession({ nextStep: ONBOARDING_STEPS.organization }))));
-    expect(screen.getByRole('heading', { name: 'Create your organization' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Create Your Organization' })).toBeInTheDocument();
   });
 
   test.each([

@@ -7,6 +7,22 @@ const STEP_PATHS = {
   [ONBOARDING_STEPS.organization]: ROUTE_PATHS.organization,
 };
 
+/** Finished steps that may still be opened during a step: "Back" on organization (figma.md, answer 5). */
+const OPEN_BEFORE = {
+  [ONBOARDING_STEPS.organization]: [ONBOARDING_STEPS.profile],
+};
+
+/** True when the page of `step` may be shown while `nextStep` is the next step. */
+export function canOpenStep(step, nextStep) {
+  return step === nextStep || Boolean(OPEN_BEFORE[nextStep]?.includes(step));
+}
+
+/** The page paths of the steps that may be opened during `nextStep`, its own first. */
+export function openStepPaths(nextStep) {
+  if (!STEP_PATHS[nextStep]) return [];
+  return [nextStep, ...(OPEN_BEFORE[nextStep] ?? [])].map((step) => STEP_PATHS[step]);
+}
+
 // One slash: a browser reads "//example.com" as another website.
 const isInsideApp = (path) => typeof path === 'string' && /^\/(?![/\\])/.test(path);
 
