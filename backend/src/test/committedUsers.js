@@ -20,23 +20,30 @@ export function createCommittedUsers() {
     email: (name = randomUUID()) => `${name}@${domain}`,
     /** Deletes the users of this file with everything that belongs to them. */
     async cleanUp() {
-      // READ COMMITTED takes no gap locks, so this does not block or deadlock the inserts of
-      // test files that run at the same time; inTransaction retries after a deadlock.
+      // READ COMMITTED takes no gap locks, and inTransaction retries after a deadlock. The rows
+      // are found with plain reads, which lock nothing, and deleted one by one by primary key:
+      // with the few rows the statistics of a test database count, MySQL scans the whole table
+      // for `id IN (...)` or a LIKE, locking the fresh rows of test files running at the same
+      // time, whose own transactions then deadlock and fail.
       await inTransaction(async (transaction) => {
+        const ids = async (Model, where) =>
+          (await Model.findAll({ attributes: ['id'], where, transaction })).map(({ id }) => id);
+        const deleteEach = async (Model, rowIds) => {
+          for (const id of rowIds) await Model.destroy({ where: { id }, transaction });
+        };
+
         const ofThisFile = { email: { [Op.like]: `%@${domain}` } };
-        const users = await User.findAll({ where: ofThisFile, transaction });
-        const ownerId = users.map(({ id }) => id);
-        const organizations = await Organization.findAll({ where: { ownerId }, transaction });
-        const organizationId = organizations.map(({ id }) => id);
-        await Project.destroy({ where: { organizationId }, transaction });
-        await OrganizationMember.destroy({
-          where: { [Op.or]: [{ organizationId }, { userId: ownerId }] },
-          transaction,
-        });
-        await Organization.destroy({ where: { id: organizationId }, transaction });
-        await User.destroy({ where: { id: ownerId }, transaction });
+        const userId = await ids(User, ofThisFile);
+        const organizationId = await ids(Organization, { ownerId: userId });
+        await deleteEach(Project, await ids(Project, { organizationId }));
+        await deleteEach(
+          OrganizationMember,
+          await ids(OrganizationMember, { [Op.or]: [{ organizationId }, { userId }] }),
+        );
+        await deleteEach(Organization, organizationId);
+        await deleteEach(User, userId);
         // Codes outlive a replaced account.
-        await EmailVerificationCode.destroy({ where: ofThisFile, transaction });
+        await deleteEach(EmailVerificationCode, await ids(EmailVerificationCode, ofThisFile));
       });
       await deleteMails(domain);
     },
