@@ -6,7 +6,7 @@ Last updated: 2026-12-05
 
 - Started on 2026-12-05 in `construction-project` on `feature/project`, from `testing` with auth merged. This run covers stages 1 to 3 only.
 - Stage 1 (Align): approved on 2026-12-05, with its assumptions. Change at approval: the primary contact's project role in the Add Organization form is optional. Recorded in the [module README](../../modules/project/README.md), [GLOSSARY.md](../../../GLOSSARY.md) and DEC-014 to DEC-016.
-- Stage 2 (Pages): written on 2026-12-05, waiting for approval. 5 frames, 10 screens and 13 states without a frame, 12 design questions with recommended answers, in [figma.md](../../modules/project/figma.md).
+- Stage 2 (Pages): approved on 2026-12-05 with all 12 design answers. 5 frames, 10 screens and 13 states without a frame, in [figma.md](../../modules/project/figma.md).
 
 ## Next actions
 
@@ -14,7 +14,11 @@ Last updated: 2026-12-05
 
 ## Blockers
 
-- None
+- None now.
+
+## Dependencies
+
+- **Shared app layout (`feature/app-layout`)**, product owner, 2026-12-05: the sidebar and top bar move into `components/layout/` in a separate shared change merged into `testing`, because project-structure needs them too. This module does not move or copy them. Before any frontend work: `git merge origin/testing` and use those components. If the frontend stage starts before `feature/app-layout` is in `testing`, stop and tell the product owner.
 
 ## Notes
 

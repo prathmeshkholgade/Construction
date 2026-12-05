@@ -53,7 +53,7 @@ No Figma, build our own.
 
 ## Shared components seen on these pages
 
-- **Project layout:** the sidebar and the top bar of the auth dashboard (`frontend/src/pages/auth/Dashboard/Sidebar.jsx`, `DashboardHeader.jsx`) move to `components/layout/` so every project page uses them. The "Project" sidebar entry becomes a working link to the project detail. Same frames, same behaviour as decided for the dashboard (auth figma.md, "Differences on dashboard").
+- **Project layout (not built here):** the sidebar and top bar of the auth dashboard (`frontend/src/pages/auth/Dashboard/Sidebar.jsx`, `DashboardHeader.jsx`) are moved into `components/layout/` once, by the separate shared change `feature/app-layout`, which is merged into `testing` because project-structure needs them too (product owner, 2026-12-05). This module takes them with `git merge origin/testing` and does not move or copy them. The "Project" sidebar entry must link to the project detail; if `feature/app-layout` does not do that, this module adds only the link.
 - Page title with a back arrow (Add Organization, Organization Detail)
 - Section card with an icon, title, subtitle and right-hand buttons; numbered form card ("PART 01")
 - Info tile (label and value) and key-value row
