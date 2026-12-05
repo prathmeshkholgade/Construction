@@ -7,10 +7,11 @@ Last updated: 2026-12-05
 - Started on 2026-12-05 in `construction-project` on `feature/project`, from `testing` with auth merged. This run covers stages 1 to 3 only.
 - Stage 1 (Align): approved on 2026-12-05, with its assumptions. Change at approval: the primary contact's project role in the Add Organization form is optional. Recorded in the [module README](../../modules/project/README.md), [GLOSSARY.md](../../../GLOSSARY.md) and DEC-014 to DEC-016.
 - Stage 2 (Pages): approved on 2026-12-05 with all 12 design answers. 5 frames, 10 screens and 13 states without a frame, in [figma.md](../../modules/project/figma.md).
+- Stage 3 (Database): design proposed on 2026-12-05 in [db.md](../../modules/project/db.md), waiting for approval. No migration written yet.
 
 ## Next actions
 
-- After approval of stage 2, stage 3: `db-architect` with `/db-design project`, stopping for approval before any migration.
+- After approval of the design: migrations, models and the permissions seeder; db.md and SCHEMA.md; `/db-design-review project` and a `qa-reviewer` review; migrate `construction_project_test` up, down, up and seed, then `construction_project`; tests, TEST-CASES.md, `npm run check`; commit and push.
 
 ## Blockers
 
