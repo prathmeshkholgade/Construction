@@ -52,6 +52,18 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PROJ-TC-046 | PROJ-002 | Permissions | integration | Administrator, Project Manager, Member | 200, 200, 403 `FORBIDDEN` and nothing saved | `backend/src/modules/project/__tests__/editProject.routes.test.js` | pass (2026-12-05) |
 | PROJ-TC-047 | PROJ-002 | Organization scoping | integration | PUT a project of another organization; a missing id | Same 404 `NOT_FOUND`, nothing saved | `backend/src/modules/project/__tests__/editProject.routes.test.js` | pass (2026-12-05) |
 | PROJ-TC-048 | PROJ-002 | List and create return the new fields | integration | GET list, POST create (moved auth tests) | Project includes client, manager and stage | `backend/src/modules/project/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-049 | PROJ-009 | Add a milestone | integration | POST the form | 201, GATE-01, actual date null | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-050 | PROJ-009 | Gate codes under concurrency | integration | 10 POSTs at once; then another project | GATE-01 to GATE-10 without a gap, counter 10; other project starts at GATE-01 | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-051 | PROJ-009 | Deleted gate code never reused | integration | Add 2, delete GATE-02, add | GATE-03 | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-052 | PROJ-009 | Counter does not touch updated_at | integration | Add after 1.1 s | Project updated_at unchanged | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-053 | PROJ-009 | Refused milestone leaves the counter | integration | POST with empty name | Counter stays 0 | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-054 | PROJ-009 | Actual date today in India time | integration | Completed with today's India date | 201 | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-055 | PROJ-009 | Validation parity (API) | integration | name, description, planned date, status, actual date (required, invalid, not allowed, after today), critical path gate, gate number sent | 422 with the shared message on the field | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-056 | PROJ-009 | List order and meta | integration | Gates with planned dates; Member reads | By planned date then gate code, meta.total; 200 for Member | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-057 | PROJ-009 | Edit and delete | integration | PUT every field; PUT back from Completed; DELETE | Gate code unchanged; actual date cleared; 200 null and row gone | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-058 | PROJ-009 | Scoping of milestones | integration | Milestone of another project in the URL; another organization | 404, nothing changed | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-059 | PROJ-009 | Permissions | integration | Administrator, Project Manager, Member | 201, 201, 403 on POST, PUT and DELETE | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-060 | PROJ-009 | Project scoping | integration | Project of another organization; missing id; no login | Same 404; 401 | `backend/src/modules/project/__tests__/milestones.routes.test.js` | pass (2026-12-05) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

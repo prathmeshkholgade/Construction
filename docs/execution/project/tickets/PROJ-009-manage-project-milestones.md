@@ -1,6 +1,6 @@
 # PROJ-009: Add, edit, list and delete milestones
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-05)
 - **Module:** project
 - **Blocked by:** PROJ-001 (may run right after PROJ-001)
 - **Cites:** README "Milestones", "Interfaces"; DEC-015; db.md rules 1 and 5
@@ -18,10 +18,10 @@ After deleting the highest gate, the next milestone gets a new number, not the d
 Adding a milestone does not change the project's `updated_at`
 PUT saves every field but never the gate code; DELETE returns 200 `null`
 Actual date: required when Completed, empty otherwise, not after today in India time (`todayIn()`)
-- [ ] Permissions: anyone with `projects.view` may read; Super Administrator, Administrator and Project Manager may change (`milestones.manage`); a user without it gets 403 `FORBIDDEN`
-- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
-- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Permissions: anyone with `projects.view` may read; Super Administrator, Administrator and Project Manager may change (`milestones.manage`); a user without it gets 403 `FORBIDDEN`
+- [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -29,4 +29,10 @@ Actual date: required when Completed, empty otherwise, not after today in India 
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-05. Tests: PROJ-TC-049 to PROJ-TC-060.
+
+- Routes in `milestone.routes.js`, mounted by the project router at `/:projectId/milestones` (`mergeParams`). Reading needs `projects.view`, changes `milestones.manage`.
+- Add: one transaction locks the project row (by id and organization), sets `last_gate_number` + 1 with `silent: true` (no `updated_at` change), and inserts the milestone. A refused insert rolls the counter back.
+- Edit writes an explicit field list (never the gate number). Delete is a hard delete (DEC-015).
+- The committed-test cleanup now deletes the module's rows (assigned people, project partners, milestones, then partners after clearing the primary pointer) before projects.
+- `npm run check` passes.

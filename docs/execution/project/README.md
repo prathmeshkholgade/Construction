@@ -16,7 +16,7 @@ Approved by the product owner on 2026-12-05. API tickets first (each complete on
 | [PROJ-006](tickets/PROJ-006-edit-partner-and-primary-contact.md) | Edit a partner and switch its primary contact | ready-for-agent | PROJ-003 |
 | [PROJ-007](tickets/PROJ-007-deactivate-activate-project-partner.md) | Deactivate and activate a partner on a project | ready-for-agent | PROJ-003 |
 | [PROJ-008](tickets/PROJ-008-add-edit-and-status-of-members.md) | Add, edit, deactivate and activate members | ready-for-agent | PROJ-003 |
-| [PROJ-009](tickets/PROJ-009-manage-project-milestones.md) | Add, edit, list and delete milestones | ready-for-agent | PROJ-001 |
+| [PROJ-009](tickets/PROJ-009-manage-project-milestones.md) | Add, edit, list and delete milestones | done (2026-12-05) | PROJ-001 |
 | [PROJ-010](tickets/PROJ-010-build-module-only-screen-parts.md) | Build the screen parts used only by this module | blocked | PROJ-001, app-layout in `testing`, see STATUS) |
 | [PROJ-011](tickets/PROJ-011-show-project-detail-page.md) | Show the project detail page | blocked | PROJ-002, PROJ-003, PROJ-009, PROJ-010 |
 | [PROJ-012](tickets/PROJ-012-edit-project-page.md) | Edit a project | blocked | PROJ-002, PROJ-011 |
