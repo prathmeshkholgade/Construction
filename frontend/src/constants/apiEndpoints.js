@@ -7,9 +7,13 @@ export const API_ENDPOINTS = {
     login: '/auth/login',
     logout: '/auth/logout',
     refresh: '/auth/refresh',
+    forgotPassword: '/auth/password/forgot',
+    checkResetLink: '/auth/password/check-link',
+    resetPassword: '/auth/password/reset',
   },
   account: {
     verifyEmail: '/account/email/verify',
     resendCode: '/account/email/resend',
+    changeEmail: '/account/email',
   },
 };

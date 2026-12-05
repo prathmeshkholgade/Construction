@@ -33,6 +33,7 @@ export default defineConfig({
         PORT: new URL(apiUrl).port,
         CORS_ORIGINS: webUrl,
         MAIL_DRIVER: 'file',
+        APP_URL: webUrl,
         MAIL_DIR: path.join(os.tmpdir(), 'construction-test-mail'),
       },
     },

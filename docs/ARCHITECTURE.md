@@ -51,6 +51,7 @@ Shared foundations and their owner: `DEPENDENCIES.md` and `.claude/rules/paralle
 - `JWT_ACCESS_EXPIRES_IN`
 - `BCRYPT_ROUNDS`
 - `UPLOAD_DIR`: folder for uploaded files, never served directly
+- `APP_URL`: the address of the web app, for the links in emails. Required in production
 - `VERIFICATION_CODE_SECRET`: at least 32 characters, the key for the hashes of email codes
 - `MAIL_DRIVER` (`smtp`, or `file` to write emails to `MAIL_DIR`), `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`: email (DEC-005)
 

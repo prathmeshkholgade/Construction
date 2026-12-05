@@ -66,6 +66,28 @@ export const resendCode = createAsyncThunk('auth/resendCode', async (_arg, thunk
   }
 });
 
+export const changeEmail = createAsyncThunk('auth/changeEmail', async (values, thunkApi) => {
+  try {
+    return await authService.changeEmail(values);
+  } catch (error) {
+    return rejectOnVerifyPage(error, thunkApi);
+  }
+});
+
+const callService = (name, call) =>
+  createAsyncThunk(name, async (values, { rejectWithValue }) => {
+    try {
+      return await call(values);
+    } catch (error) {
+      return rejectWithValue(toApiError(error));
+    }
+  });
+
+export const forgotPassword = callService('auth/forgotPassword', authService.forgotPassword);
+export const checkResetLink = callService('auth/checkResetLink', authService.checkResetLink);
+/** Every session of the user ends on the server, so this browser forgets its session too. */
+export const resetPassword = callService('auth/resetPassword', authService.resetPassword);
+
 // The session object of the API. In memory only: never copy the access token to localStorage or
 // sessionStorage.
 const NO_SESSION = {
@@ -107,6 +129,8 @@ const authSlice = createSlice({
       .addCase(resendCode.fulfilled, (state, { payload }) => {
         state.resendAt = payload;
       })
+      .addCase(changeEmail.fulfilled, setSession)
+      .addCase(resetPassword.fulfilled, removeSession('loggedOut'))
       .addCase(logout.fulfilled, removeSession('loggedOut'))
       .addCase(restoreSession.pending, (state) => {
         state.startup = { status: REQUEST_STATUS.loading, error: null };
@@ -127,6 +151,10 @@ export const authReducer = authSlice.reducer;
 export const selectUser = (state) => state.auth.user;
 export const selectAccessToken = (state) => state.auth.accessToken;
 export const selectNextStep = (state) => state.auth.nextStep;
+export const selectPermissions = (state) => state.auth.permissions;
+/** Only to show or hide parts of a page: the API checks every request again. */
+export const selectHasPermission = (permission) => (state) =>
+  state.auth.permissions.includes(permission);
 export const selectResendAt = (state) => state.auth.resendAt;
 export const selectExit = (state) => state.auth.exit;
 export const selectStartup = (state) => state.auth.startup;

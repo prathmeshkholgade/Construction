@@ -25,7 +25,7 @@ function splitFullName(fullName) {
   return { firstName: words.join(' '), lastName };
 }
 
-const emailTaken = () =>
+export const emailTaken = () =>
   new ExpressError('VALIDATION_ERROR', { fields: { email: [authMessages.email.taken] } });
 
 /** Replaces an account with this address that was never verified (db.md, rule 9). */
@@ -88,7 +88,7 @@ export async function logout(token) {
 }
 
 /** Checks again after waiting for the lock: the user may have been verified, blocked or replaced. */
-async function lockUnverifiedUser(id, transaction) {
+export async function lockUnverifiedUser(id, transaction) {
   const user = await authRepository.lockUser(id, transaction);
   if (user?.status !== 'active') throw new ExpressError('UNAUTHORIZED');
   if (user.emailVerifiedAt) throw new ExpressError('EMAIL_ALREADY_VERIFIED');

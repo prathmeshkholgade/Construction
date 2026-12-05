@@ -44,6 +44,14 @@ const envSchema = Joi.object({
   SMTP_PASS: smtpSetting(Joi.string()),
   BCRYPT_ROUNDS: Joi.number().integer().min(4).max(15).default(12),
   UPLOAD_DIR: Joi.string().default('uploads'),
+  // The address of the web app, for links in emails.
+  APP_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.string().default('http://localhost:5173'),
+    }),
 });
 
 export function parseEnv(source) {

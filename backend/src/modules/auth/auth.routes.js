@@ -1,10 +1,17 @@
-import { loginSchema, signUpSchema } from '@construction/shared';
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  resetLinkSchema,
+  resetPasswordSchema,
+  signUpSchema,
+} from '@construction/shared';
 import { ipKeyGenerator } from 'express-rate-limit';
 import { Router } from 'express';
 import { createRateLimiter } from '../../middlewares/rateLimiter.js';
 import { validate } from '../../middlewares/validate.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
 import * as authController from './auth.controller.js';
+import * as passwordController from './password.controller.js';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -22,6 +29,9 @@ const limitLoginsPerAccount = createRateLimiter({
 });
 
 const limitSignUps = createRateLimiter({ windowMs: 60 * MINUTE_MS, limit: 20 });
+const limitResetRequests = createRateLimiter({ windowMs: 60 * MINUTE_MS, limit: 20 });
+// Checking a link and setting the password count together.
+const limitResetLinks = createRateLimiter({ windowMs: 15 * MINUTE_MS, limit: 20 });
 
 export const authRoutes = Router();
 
@@ -40,3 +50,21 @@ authRoutes.post(
 );
 authRoutes.post('/refresh', asyncWrap(authController.refresh));
 authRoutes.post('/logout', asyncWrap(authController.logout));
+authRoutes.post(
+  '/password/forgot',
+  validate({ body: forgotPasswordSchema }),
+  limitResetRequests,
+  asyncWrap(passwordController.forgotPassword),
+);
+authRoutes.post(
+  '/password/check-link',
+  validate({ body: resetLinkSchema }),
+  limitResetLinks,
+  asyncWrap(passwordController.checkResetLink),
+);
+authRoutes.post(
+  '/password/reset',
+  validate({ body: resetPasswordSchema }),
+  limitResetLinks,
+  asyncWrap(passwordController.resetPassword),
+);

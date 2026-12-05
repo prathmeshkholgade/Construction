@@ -40,12 +40,20 @@ describe('email settings', () => {
     );
   });
 
+  const production = { NODE_ENV: 'production', APP_URL: 'https://app.example.test' };
+
   test('a test never sends real email, and production always does', () => {
     expect(parseEnv({ ...valid, ...test_ }).MAIL_DRIVER).toBe('file');
     expect(() => parseEnv({ ...valid, ...test_, ...smtp })).toThrow(/MAIL_DRIVER/);
     expect(() => parseEnv({ ...valid, ...test_, MAIL_DRIVER: undefined })).toThrow(/MAIL_DRIVER/);
-    expect(parseEnv({ ...valid, ...smtp, NODE_ENV: 'production' }).MAIL_DRIVER).toBe('smtp');
-    expect(() => parseEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/MAIL_DRIVER/);
+    expect(parseEnv({ ...valid, ...smtp, ...production }).MAIL_DRIVER).toBe('smtp');
+    expect(() => parseEnv({ ...valid, ...production })).toThrow(/MAIL_DRIVER/);
+  });
+
+  test('production needs the address of the web app for links; elsewhere it has a default', () => {
+    expect(() => parseEnv({ ...valid, ...smtp, NODE_ENV: 'production' })).toThrow(/APP_URL/);
+    expect(() => parseEnv({ ...valid, APP_URL: 'javascript:alert(1)' })).toThrow(/APP_URL/);
+    expect(parseEnv(valid).APP_URL).toBe('http://localhost:5173');
   });
 
   test('the key for email codes is required', () => {

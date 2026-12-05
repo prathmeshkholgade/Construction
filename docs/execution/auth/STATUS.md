@@ -17,7 +17,7 @@ Last updated: 2026-12-04
 
 ## Next actions
 
-- AUTH-006 (change email), AUTH-007 (reset password) and AUTH-008 (permissions), together as in AUTH-DEC-001.
+- AUTH-006 (change email), AUTH-007 (reset password) and AUTH-008 (permissions), together as in AUTH-DEC-001. Started on 2026-12-05. Their shared parts are committed first: routes, endpoint lists, store thunks, empty pages and controllers, and the `APP_URL` setting.
 
 ## Blockers
 

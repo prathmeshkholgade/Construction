@@ -12,5 +12,6 @@ Object.assign(process.env, {
   MAIL_DIR: path.join(os.tmpdir(), 'construction-test-mail'),
   BCRYPT_ROUNDS: '4',
   CORS_ORIGINS: 'http://localhost:5173',
+  APP_URL: 'http://localhost:5173',
   UPLOAD_DIR: path.join(os.tmpdir(), 'construction-test-uploads'),
 });

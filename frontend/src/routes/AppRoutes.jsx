@@ -3,7 +3,11 @@ import { Route, Routes } from 'react-router';
 import { MainLayout } from '../components/layout/MainLayout.jsx';
 import { SignedInLayout } from '../components/layout/SignedInLayout.jsx';
 import { ROUTE_PATHS } from '../constants/routePaths.js';
+import { ChangeEmail } from '../pages/auth/ChangeEmail/ChangeEmail.jsx';
+import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
+import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
+import { ResetSuccess } from '../pages/auth/ResetPassword/ResetSuccess.jsx';
 import { SignUp } from '../pages/auth/SignUp/SignUp.jsx';
 import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
@@ -20,16 +24,12 @@ export function AppRoutes() {
       <Route element={<GuestRoute />}>
         <Route path={ROUTE_PATHS.login} element={<Login />} />
         <Route path={ROUTE_PATHS.signUp} element={<SignUp />} />
-        <Route element={<MainLayout />}>
-          <Route
-            path={ROUTE_PATHS.forgotPassword}
-            element={<Placeholder title="Forgot password" />}
-          />
-        </Route>
+        <Route path={ROUTE_PATHS.forgotPassword} element={<ForgotPassword />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<OnboardingRoute step={ONBOARDING_STEPS.verifyEmail} />}>
           <Route path={ROUTE_PATHS.verifyEmail} element={<VerifyEmail />} />
+          <Route path={ROUTE_PATHS.changeEmail} element={<ChangeEmail />} />
         </Route>
         <Route element={<SignedInLayout />}>
           <Route
@@ -43,6 +43,9 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.projects} element={<Placeholder title="Projects" />} />
         </Route>
       </Route>
+      {/* For anyone: the link in the email may be opened while someone is logged in. */}
+      <Route path={ROUTE_PATHS.resetPassword} element={<ResetPassword />} />
+      <Route path={ROUTE_PATHS.resetSuccess} element={<ResetSuccess />} />
       <Route element={<MainLayout />}>
         <Route path={ROUTE_PATHS.home} element={<Home />} />
         <Route path="*" element={<NotFound />} />

@@ -51,3 +51,22 @@ export async function resendCode() {
   const { data } = await axiosClient.post(API_ENDPOINTS.account.resendCode);
   return resendTime(data.data.resendInSeconds);
 }
+
+/** Like signUp: the session with the new address, and a code is sent to it. */
+export async function changeEmail(values) {
+  return readSession(await axiosClient.patch(API_ENDPOINTS.account.changeEmail, values));
+}
+
+/** The answer is the same whether or not the account exists. */
+export async function forgotPassword(values) {
+  await axiosClient.post(API_ENDPOINTS.auth.forgotPassword, values);
+}
+
+export async function checkResetLink(values) {
+  await axiosClient.post(API_ENDPOINTS.auth.checkResetLink, values);
+}
+
+/** Every session of the user ends. */
+export async function resetPassword(values) {
+  await axiosClient.post(API_ENDPOINTS.auth.resetPassword, values);
+}
