@@ -1,6 +1,6 @@
 # PROJ-008: Add, edit, deactivate and activate members
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-05)
 - **Module:** project
 - **Blocked by:** PROJ-003
 - **Cites:** README "Partner contacts and assigned people", "Interfaces"; db.md rule 4
@@ -20,10 +20,10 @@ Adding while the partner is inactive here is a 409 `PROJECT_PARTNER_INACTIVE` wi
 PUT `.../members/:memberId` saves the contact details and project role; the details change on every project of the partner
 PATCH `.../members/:memberId/status` sets active or inactive; editing and status changes still work while the partner is inactive
 A member of another project partner is a 404
-- [ ] Permissions: Super Administrator, Administrator and Project Manager may do all of this (`partners.manage`); a user without it gets 403 `FORBIDDEN`
-- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
-- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Permissions: Super Administrator, Administrator and Project Manager may do all of this (`partners.manage`); a user without it gets 403 `FORBIDDEN`
+- [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -31,4 +31,6 @@ A member of another project partner is a 404
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-05. Tests: PROJ-TC-115 to PROJ-TC-133.
+
+Tests: `backend/src/modules/project/__tests__/members.routes.test.js` (29 tests, pass). `npm run check` passes.

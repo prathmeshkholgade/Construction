@@ -12,6 +12,7 @@ import { Router } from 'express';
 import { authorize } from '../../middlewares/authorize.js';
 import { validate } from '../../middlewares/validate.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
+import { memberRoutes } from './member.routes.js';
 import * as partnerController from './partner.controller.js';
 
 // Mounted by projectRoutes at /:projectId/partners, after authenticate. Fixed paths such as
@@ -63,3 +64,4 @@ partnerRoutes.patch(
   validate({ params: projectPartnerParamsSchema, body: projectPartnerStatusSchema }),
   asyncWrap(partnerController.setPartnerStatus),
 );
+partnerRoutes.use('/:partnerId', memberRoutes);
