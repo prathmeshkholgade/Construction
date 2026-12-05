@@ -10,4 +10,4 @@ Start a module with `/new-module <name>`.
 
 | Module        | Folder         | Status                                          | Owner   | Dependencies   | Figma      |
 | ------------- | -------------- | ----------------------------------------------- | ------- | -------------- | ---------- |
-| [Module name] | [module-name/] | Discovery/Ready/In progress/Review/Done/Blocked | [Owner] | [Dependencies] | [figma.md] |
+| auth | [auth/](auth/) | In progress | Auth session | None | [figma.md](auth/figma.md) |

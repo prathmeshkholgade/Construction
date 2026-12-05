@@ -6,15 +6,16 @@ import '../config/loadEnv.cjs';
 Object.assign(process.env, {
   NODE_ENV: 'test',
   JWT_ACCESS_SECRET: 'test-access-secret-test-access-secret',
-  JWT_REFRESH_SECRET: 'test-refresh-secret-test-refresh-secret',
   JWT_ACCESS_EXPIRES_IN: '15m',
-  JWT_REFRESH_EXPIRES_IN: '7d',
+  VERIFICATION_CODE_SECRET: 'test-code-secret-test-code-secret-test',
+  MAIL_DRIVER: 'file',
+  MAIL_DIR: path.join(os.tmpdir(), 'construction-test-mail'),
   BCRYPT_ROUNDS: '4',
   CORS_ORIGINS: 'http://localhost:5173',
-  UPLOAD_DIR: path.join(os.tmpdir(), 'construction-test-uploads'),
+  APP_URL: 'http://localhost:5173',
+  // One folder per Jest worker: test files run at the same time, and some empty the folder.
+  UPLOAD_DIR: path.join(
+    os.tmpdir(),
+    `construction-test-uploads-${process.env.JEST_WORKER_ID ?? 0}`,
+  ),
 });
-
-// Without a backend/.env (fresh clone, CI) tests that mock the database still run.
-process.env.DB_USER ||= 'test';
-process.env.DB_NAME ||= 'construction';
-process.env.DB_NAME_TEST ||= 'construction_test';

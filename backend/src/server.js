@@ -27,6 +27,14 @@ async function start() {
   process.once('SIGTERM', shutdown);
 }
 
+// Errors outside a request: the process state is unknown, so log and stop (the host restarts it).
+for (const event of ['uncaughtException', 'unhandledRejection']) {
+  process.on(event, (error) => {
+    logger.fatal({ err: error }, event);
+    process.exit(1);
+  });
+}
+
 start().catch((error) => {
   logger.fatal({ err: error }, 'Startup failed');
   process.exitCode = 1;

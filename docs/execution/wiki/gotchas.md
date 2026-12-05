@@ -34,3 +34,10 @@ Traps already hit, as dated lines. These first ones were learned on an earlier p
 ## Permissions
 
 - 2026-10-29: the auto-mode classifier blocks `sequelize-cli db:migrate:undo:all`, even on a test database. Make a migration round-trip test opt-in, for the user to run.
+
+## Sequelize
+
+- 2026-12-04: a Date in `replacements` is sent in the local time zone without milliseconds, whatever `timezone` says, and a `$nested.column$` key drops the milliseconds. Use a model `where`, the `where` of an include, or `bind`.
+- 2026-12-04: when the two sides of an association have different `onDelete` rules, Sequelize silently keeps the first. `backend/src/models/__tests__/schema.test.js` checks both.
+- 2026-12-04: undoing migrations does not undo seeders. Undo the seeder first, or `db:seed` skips it the next time.
+- 2026-12-04: in the default isolation level, `SELECT ... FOR UPDATE` that finds no row locks a gap, and unrelated inserts deadlock. Use READ COMMITTED and a retry (`docs/modules/auth/db.md`, "How the rules work").

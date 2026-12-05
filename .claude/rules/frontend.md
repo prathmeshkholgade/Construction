@@ -3,13 +3,13 @@
 ## Layout
 ```
 frontend/src/
-  app/store.js            # makeStore(): one line per slice
+  app/                    # store.js (makeStore(): one line per slice), App.jsx (checks the session, then shows the pages)
   config/env.js           # the only place that reads import.meta.env
   constants/              # apiEndpoints.js, routePaths.js, requestStatus.js
   services/               # axiosClient.js, setupInterceptors.js, <module>Service.js (one function per endpoint)
   slices/<module>Slice.js # state, createAsyncThunk calls, selectors
   hooks/                  # useAppForm.js and other shared hooks
-  routes/                 # AppRoutes.jsx, ProtectedRoute.jsx (roles)
+  routes/                 # AppRoutes.jsx, ProtectedRoute.jsx (logged-in users), GuestRoute.jsx (visitors), OnboardingRoute.jsx (one onboarding step)
   components/form/        # FormController.jsx (reusable Controller), FormInput, FormSelect, FormTextarea
   components/ui/          # shared design-system components (Button, ...)
   components/layout/      # page layouts

@@ -1,5 +1,5 @@
-import { AppError } from '../utils/AppError.js';
+import { ExpressError } from '../utils/ExpressError.js';
 
 export function notFound(_req, _res, next) {
-  next(new AppError('NOT_FOUND'));
+  next(new ExpressError('NOT_FOUND'));
 }

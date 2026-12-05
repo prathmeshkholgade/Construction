@@ -44,5 +44,7 @@ export default [
     files: ['**/__tests__/**', '**/src/test/**'],
     languageOptions: { globals: { ...globals.jest, ...globals.node } },
   },
+  // Functions for page.evaluate run in the browser.
+  { files: ['e2e/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   prettier,
 ];

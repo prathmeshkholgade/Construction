@@ -4,6 +4,9 @@ import './loadEnv.cjs';
 // Developer-facing configuration, not user input: default Joi messages are fine here.
 const duration = Joi.string().pattern(/^\d+[smhd]$/, 'duration such as 15m or 7d');
 
+// Only with real email. Tests and development without SMTP write emails to files instead.
+const smtpSetting = (schema) => schema.when('MAIL_DRIVER', { is: 'smtp', then: Joi.required() });
+
 const envSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
   PORT: Joi.number().port().default(5000),
@@ -20,11 +23,35 @@ const envSchema = Joi.object({
     .pattern(/_test$/, 'name ending with _test')
     .when('NODE_ENV', { is: 'test', then: Joi.required() }),
   JWT_ACCESS_SECRET: Joi.string().min(32).required(),
-  JWT_REFRESH_SECRET: Joi.string().min(32).invalid(Joi.ref('JWT_ACCESS_SECRET')).required(),
   JWT_ACCESS_EXPIRES_IN: duration.default('15m'),
-  JWT_REFRESH_EXPIRES_IN: duration.default('7d'),
+  VERIFICATION_CODE_SECRET: Joi.string().min(32).required(),
+  MAIL_DRIVER: Joi.string()
+    .valid('smtp', 'file')
+    .default('smtp')
+    // A test can never send real email, and production never only writes files.
+    .when('NODE_ENV', {
+      switch: [
+        { is: 'test', then: Joi.valid(Joi.override, 'file').required() },
+        { is: 'production', then: Joi.invalid('file') },
+      ],
+    }),
+  MAIL_DIR: Joi.string().default('mail'),
+  MAIL_FROM: smtpSetting(Joi.string()),
+  SMTP_HOST: smtpSetting(Joi.string()),
+  SMTP_PORT: Joi.number().port().default(465),
+  SMTP_SECURE: Joi.boolean().default(true),
+  SMTP_USER: smtpSetting(Joi.string()),
+  SMTP_PASS: smtpSetting(Joi.string()),
   BCRYPT_ROUNDS: Joi.number().integer().min(4).max(15).default(12),
   UPLOAD_DIR: Joi.string().default('uploads'),
+  // The address of the web app, for links in emails.
+  APP_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.string().default('http://localhost:5173'),
+    }),
 });
 
 export function parseEnv(source) {

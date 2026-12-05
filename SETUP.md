@@ -104,7 +104,7 @@ Work in this folder (the main checkout) on the main branch. Check `git status` f
    - Dev/test: jest, supertest, cross-env (and node --watch for dev).
    - config/env.js (all env vars validated with Joi, fail fast on startup), config/database.cjs (shared by app and sequelize-cli), .sequelizerc, MySQL 8.0.16+ version check at startup.
    - middlewares: validate({ body, params, query }), errorHandler (the exact 422 shape from validation.md), notFound, authenticate + authorize(...roles), rateLimiter, upload (multer: size limit, allowed MIME types, safe file names, files outside the web root).
-   - utils: AppError, jwt (sign/verify access and refresh, hashToken), password (bcrypt), cookies (refreshCookieOptions), response, logger.
+   - utils: ExpressError, jwt (sign/verify access and refresh, hashToken), password (bcrypt), cookies (refreshCookieOptions), asyncWrap, responseHandler, logger.
    - app.js (createApp, no listen), server.js (connect DB, listen, graceful shutdown), routes/index.js mounting /api, GET /api/health.
    - backend/env.example with every variable name and no real values. Test DB name must end with _test and test setup must refuse otherwise.
    - Tests: supertest for /api/health, the 404 shape and the 422 validation shape (using a test-only route or schema).
@@ -139,7 +139,7 @@ Send the report to your lead.
 
 Authentication and authorization are built **first**, as one module called `auth`, before any other module. Every other module needs its users, roles, permissions, tokens and the `authenticate`/`authorize` middleware. Once `auth` is in `testing`, modules can be built in parallel, each one on top of the same login and permissions.
 
-- `auth` is built **one stage and one ticket at a time** in the auth chat. No parallel sub-agents and no task worktrees for `auth`.
+- `auth` is built **one stage and one ticket at a time** in the auth chat. No parallel sub-agents and no task worktrees for `auth`. The product owner allowed an exception for some later tickets (`docs/execution/auth/decisions/AUTH-DEC-001-run-ticket-groups-together.md`).
 - No other module starts until `auth` is merged into `testing`.
 
 ---
@@ -254,8 +254,8 @@ Claude ticks these as each step is done.
 - [x] Step 1: Claude setup moved into the project root, chat restarted, skills visible
 - [x] Step 2a: backend and frontend stack chosen by the developer, recorded, rules and skills updated
 - [x] Step 2b: foundation on `main` (shared, backend, frontend, e2e, tests), `testing` branch created
-- [ ] Step 3: `feature/auth` worktree created from `testing`
-- [ ] Step 4: whole-project ERD and auth database designed, reviewed (db-architect + qa-reviewer) and migrations tested
+- [x] Step 3: `feature/auth` worktree created from `testing`
+- [x] Step 4: whole-project ERD and auth database designed, reviewed (db-architect + qa-reviewer) and migrations tested
 - [ ] Step 5: authentication and authorization built and reviewed, one ticket at a time
-- [ ] Step 6a: auth ready to merge (all checks pass, `feature/auth` pushed)
+- [x] Step 6a: auth ready to merge (all checks pass, `feature/auth` pushed)
 - [ ] Step 6b: auth merged into `testing` and tested; parallel modules can start
