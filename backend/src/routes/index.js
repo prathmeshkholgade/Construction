@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { accountRoutes } from '../modules/auth/account.routes.js';
 import { authRoutes } from '../modules/auth/auth.routes.js';
 import { organizationRoutes } from '../modules/auth/organization.routes.js';
-import { projectRoutes } from '../modules/auth/project.routes.js';
 import { healthRoutes } from '../modules/health/health.routes.js';
+import { projectRoutes } from '../modules/project/project.routes.js';
 
 export const apiRoutes = Router();
 

@@ -1,6 +1,6 @@
 # PROJ-001: Move the project API into the project module
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-05)
 - **Module:** project
 - **Blocked by:** None (can start immediately)
 - **Cites:** Product owner instruction of 2026-12-05 (stage 5 approval, change 1 and 2), README "Interfaces"
@@ -18,7 +18,7 @@ Every existing test, including the moved project tests, passes unchanged in what
 Partner codes format as `PTR-001` (`PTR-1000` past 999) and gate codes as `GATE-01` (`GATE-100` past 99), with unit tests
 An error can carry `details` (used by PROJ-004 and PROJ-006); answers without it are byte-for-byte as before
 Duplicates on `uq_partners_organization_id_name`, `uq_partner_contacts_partner_id_email`, `uq_project_partners_project_id_partner_id` and `uq_assigned_people_project_partner_id_partner_contact_id` map to the field errors in the contract, with unit tests
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -27,4 +27,10 @@ Duplicates on `uq_partners_organization_id_name`, `uq_partner_contacts_partner_i
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-05. Tests: PROJ-TC-032 to PROJ-TC-038.
+
+- The project routes, controller, service, repository and their route test moved from the auth module to `backend/src/modules/project/` as pure renames (git shows 100% similarity, no line changed). The route index imports the one `/projects` router from the project module.
+- `formatPartnerCode` and `formatGateCode` sit next to `formatProjectCode` in the public id helpers.
+- `ExpressError` and `sendError` take an optional `details`; an error without it has no `details` key, so every existing answer is unchanged.
+- `modules/project/duplicates.js` maps the four unique keys to the contract's field errors, with a per-endpoint field rename and optional details. Tested with real duplicates from the test database.
+- Backend: 494 tests pass (480 before, 14 new). `npm run check` passes.

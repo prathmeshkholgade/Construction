@@ -8,7 +8,7 @@ Approved by the product owner on 2026-12-05. API tickets first (each complete on
 
 | ID  | Title | Status | Blocked by |
 | --- | ----- | ------ | ---------- |
-| [PROJ-001](tickets/PROJ-001-move-project-api-into-module.md) | Move the project API into the project module | ready-for-agent | None (can start immediately) |
+| [PROJ-001](tickets/PROJ-001-move-project-api-into-module.md) | Move the project API into the project module | done (2026-12-05) | None (can start immediately) |
 | [PROJ-002](tickets/PROJ-002-show-and-edit-project-details.md) | Show and edit a project's details | ready-for-agent | PROJ-001 |
 | [PROJ-003](tickets/PROJ-003-list-and-show-project-partners.md) | List a project's partners and show one | ready-for-agent | PROJ-001 |
 | [PROJ-004](tickets/PROJ-004-add-new-partner-to-project.md) | Add a new partner to a project | ready-for-agent | PROJ-003 |
