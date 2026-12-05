@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@construction/shared';
+import { ERROR_CODES, ONBOARDING_STEPS } from '@construction/shared';
 import { delay, http, HttpResponse } from 'msw';
 import { makeStore } from '../../app/store.js';
 import { sessionEnded, sessionSet } from '../../slices/authSlice.js';
@@ -110,4 +110,81 @@ test('a request that still gets 401 after the refresh is not repeated forever', 
   server.use(http.get(apiUrl('/items'), () => errorResponse(ERROR_CODES.UNAUTHORIZED)));
   await expect(axiosClient.get('/items')).rejects.toMatchObject({ response: { status: 401 } });
   expect(refreshCalls).toBe(1);
+});
+
+describe('a 403 that names an onboarding step', () => {
+  let guardedCalls;
+  // Answers with `code` until a request carries the renewed token, then with `then`.
+  const answerGuarded = (
+    code,
+    then = () => HttpResponse.json({ success: true, data: 'guarded' }),
+  ) =>
+    server.use(
+      http.get(apiUrl('/guarded'), ({ request }) => {
+        guardedCalls += 1;
+        return request.headers.get('authorization') === 'Bearer new'
+          ? then()
+          : errorResponse(ERROR_CODES[code]);
+      }),
+    );
+  const refreshTo = (changes) =>
+    answerRefresh(() =>
+      HttpResponse.json({ success: true, data: makeSession({ accessToken: 'new', ...changes }) }),
+    );
+
+  beforeEach(() => {
+    guardedCalls = 0;
+  });
+
+  test.each([
+    ['EMAIL_NOT_VERIFIED', ONBOARDING_STEPS.verifyEmail],
+    ['ORGANIZATION_REQUIRED', ONBOARDING_STEPS.organization],
+  ])('%s refreshes the session once, so the routes lead to the step', async (code, nextStep) => {
+    answerGuarded(code);
+    refreshTo({ nextStep, organization: null, permissions: [] });
+    await expect(axiosClient.get('/guarded')).rejects.toMatchObject({
+      response: { status: 403, data: { error: { code } } },
+    });
+    expect(refreshCalls).toBe(1);
+    expect(guardedCalls).toBe(1); // not repeated: it would fail again
+    expect(auth()).toMatchObject({ accessToken: 'new', nextStep });
+  });
+
+  test('ORGANIZATION_REQUIRED is repeated once when the refresh opened another organization', async () => {
+    answerGuarded('ORGANIZATION_REQUIRED');
+    refreshTo({ nextStep: null });
+    expect((await axiosClient.get('/guarded')).data.data).toBe('guarded');
+    expect(refreshCalls).toBe(1);
+    expect(guardedCalls).toBe(2);
+  });
+
+  test('a repeated request that is refused again is not repeated forever', async () => {
+    answerGuarded('ORGANIZATION_REQUIRED', () => errorResponse(ERROR_CODES.ORGANIZATION_REQUIRED));
+    refreshTo({ nextStep: null });
+    await expect(axiosClient.get('/guarded')).rejects.toMatchObject({ response: { status: 403 } });
+    expect(refreshCalls).toBe(1);
+    expect(guardedCalls).toBe(2);
+  });
+
+  test('when the refresh cannot be done, the 403 is reported', async () => {
+    answerGuarded('EMAIL_NOT_VERIFIED');
+    answerRefresh(() => HttpResponse.error());
+    await expect(axiosClient.get('/guarded')).rejects.toMatchObject({
+      response: { status: 403 },
+      config: { url: '/guarded' },
+    });
+    expect(auth().accessToken).toBe('old');
+  });
+
+  test.each(['ORGANIZATION_SUSPENDED', 'FORBIDDEN', 'PROFILE_INCOMPLETE'])(
+    '%s goes to the page as it is, without a refresh',
+    async (code) => {
+      answerGuarded(code);
+      await expect(axiosClient.get('/guarded')).rejects.toMatchObject({
+        response: { status: 403, data: { error: { code } } },
+      });
+      expect(refreshCalls).toBe(0);
+      expect(guardedCalls).toBe(1);
+    },
+  );
 });

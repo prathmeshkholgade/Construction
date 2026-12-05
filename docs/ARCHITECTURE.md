@@ -24,7 +24,7 @@ docs/       Project docs, module specs, tickets
 2. Vite proxies `/api` to the backend in development.
 3. Express: logging, helmet, CORS, JSON and cookie parsing, then route -> `authenticate`/`authorize` -> `validate` -> controller -> service -> repository -> MySQL.
 4. Errors go through one error handler, in the shape defined in `.claude/rules/validation.md`. The service layer of the frontend turns them into `{ status, code, message, fields }` with `toApiError`.
-5. On a 401 the Axios client calls `POST /api/auth/refresh` once, shared by all waiting requests, and retries.
+5. On a 401 the Axios client calls `POST /api/auth/refresh` once, shared by all waiting requests, and retries. On a 403 `EMAIL_NOT_VERIFIED` or `ORGANIZATION_REQUIRED` it also refreshes once, because the `nextStep` in the store may be out of date (see [Auth](#auth)).
 
 `backend/src/modules/health` and `frontend/src/slices/healthSlice.js` show the full path and are the example to copy.
 
@@ -32,8 +32,29 @@ docs/       Project docs, module specs, tickets
 
 The contract, with the session object and the middlewares, is in [modules/auth/README.md](modules/auth/README.md#interfaces).
 
-- Built: sign up with an email code, log in, refresh, log out and log out from all devices, and `authenticate`, which reads the user on every request. The access token carries the user ID and the active organization ID, without roles (DEC-002).
-- Not built yet: `POST /api/auth/refresh` (AUTH-003), which the Axios client already calls, and `authorize(permission)` (AUTH-008).
+- Built: sign up with an email code, log in, refresh, log out and log out from all devices, and the checks below. The access token carries the user ID and the active organization ID, without roles (DEC-002).
+
+### Checks on every request (AUTH-008)
+
+Routes ask for a permission name from `PERMISSIONS` in `shared/`, never for a role (DEC-012).
+
+```js
+router.post('/', authenticate, authorize(PERMISSIONS.projectsCreate), validate(...), asyncWrap(...));
+router.get('/current', authenticate, authorize(), asyncWrap(...)); // any role
+router.post('/verify', authenticate, requireVerifiedEmail, asyncWrap(...)); // no organization needed
+```
+
+- `authenticate` (`middlewares/authenticate.js`): reads the user, one query. A missing, bad or expired token, or a deleted or blocked user, is a 401 `UNAUTHORIZED`. It also keeps the token's organization as `req.auth.tokenOrganizationId`, which only `authorize` reads.
+- `requireVerifiedEmail` (`middlewares/requireVerifiedEmail.js`): 403 `EMAIL_NOT_VERIFIED` for a user who has not verified the email.
+- `authorize(permission)` and `authorize()` (`middlewares/authorize.js`): one more query (`modules/auth/authorization.repository.js`) reads every membership of the user with its organization's status, and the permission names of the role in the token's organization. Nothing is cached, so a changed role, a removed membership, a suspended organization or a blocked user counts on the next request with the same token. It sets `req.auth.organizationId` and `req.auth.permissions`. Services use `req.auth.organizationId` in every query, never an ID from the request.
+- An unknown permission name throws when the route is defined, so the API does not start.
+- The first problem decides the answer: 401 `UNAUTHORIZED`, 403 `EMAIL_NOT_VERIFIED`, 403 `ORGANIZATION_REQUIRED` (no membership in the token's organization, or none at all), 403 `ORGANIZATION_SUSPENDED` (the token's organization is suspended, or the token has none and all of the user's are), 403 `FORBIDDEN` (the role lacks the permission).
+
+In the frontend:
+
+- `usePermission(name)` (`hooks/usePermission.js`) and `<Can permission={name} fallback={...}>` (`components/auth/Can.jsx`) show or hide a part of a page with the `permissions` of the session. This is only for the screen: the API checks again.
+- `setupInterceptors`: a 403 `EMAIL_NOT_VERIFIED` or `ORGANIZATION_REQUIRED` refreshes the session once. If the new session has a `nextStep`, the request fails and `ProtectedRoute` leads the user to `startPath(nextStep)`. If it has none (another organization was opened), the request is repeated once. `ORGANIZATION_SUSPENDED` and `FORBIDDEN` go to the page, which shows the message of the error.
+- `ProtectedRoute` leads a logged-in user with an unfinished onboarding step to that step's page.
 
 ## Module boundaries and ownership
 
