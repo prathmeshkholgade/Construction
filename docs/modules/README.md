@@ -11,3 +11,4 @@ Start a module with `/new-module <name>`.
 | Module        | Folder         | Status                                          | Owner   | Dependencies   | Figma      |
 | ------------- | -------------- | ----------------------------------------------- | ------- | -------------- | ---------- |
 | auth | [auth/](auth/) | In progress | Auth session | None | [figma.md](auth/figma.md) |
+| project | [project/](project/) | Stage 1 (Align) | Project session | auth | [figma.md](project/figma.md) |
