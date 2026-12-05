@@ -91,7 +91,7 @@ Onboarding is finished once the user has an organization. Creating a project is 
 - Login opens the organization used last.
 - Required: name, type, business email, contact number, country, state, city, street address. Optional: logo, website.
 - Name, business email and contact number do not have to be unique.
-- Each organization has a public ID such as `ORG-000124`, and is active or suspended. Members of a suspended organization can log in, but every request for it is refused with a clear message.
+- Each organization has a public ID such as `ORG-000124`, and is active or suspended. Members of a suspended organization can log in, but every request for it is refused with a clear message. A refresh keeps the suspended organization: it never switches by itself (DEC-013).
 - "Cloud region" on the "organization is ready" screen is display text from configuration. It is not stored.
 - The "Verified Enterprise" badge is not shown, because nothing verifies an organization.
 

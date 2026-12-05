@@ -18,6 +18,7 @@ After creating the organization, the user sees a summary of it, can copy its ID,
 - [ ] The "Verified Enterprise" badge and the "Cloud region" tile are not shown
 - [ ] Permissions: any member can read it; a user without an organization is sent to the right step; a suspended organization gives 403 ORGANIZATION_SUSPENDED
 - [ ] Loading, and "Could not load" with "Try again"
+- [ ] A 403 ORGANIZATION_SUSPENDED on any organization page shows one clear screen that the organization is suspended, with the shared message and "Log out", instead of a page that fails part by part (DEC-013). Choosing another organization waits for the open question in STATUS
 - [ ] E2E: create an organization, see the summary, reload, copy the ID
 - [ ] UI: matches the Figma frame, with the agreed differences, and works at 1366x768 and 375x812
 

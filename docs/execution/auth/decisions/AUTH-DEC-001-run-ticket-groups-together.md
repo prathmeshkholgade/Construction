@@ -27,6 +27,10 @@ Auth was to be built one ticket at a time, without parallel sub-agents or task w
 
 Group 2 (AUTH-006, 007 and 008) ran at the same time and worked, but the laptop has 8 GB of memory, and three copies of the API, the web server and the test browsers filled it. The product owner chose to build the rest one ticket at a time, in the module folder, without task folders: AUTH-009, 015, 010, 012, 011, 013, 014, then 016. Browser tests run in one browser. While a ticket is built, only its own tests run; all tests run before each commit.
 
+## Change on 2026-12-05, after AUTH-009
+
+The product owner asked why AUTH-015 came before AUTH-010. There was no dependency reason: AUTH-015 has no blockers and kept its early place from the plan for groups. Without groups, the user's journey decides: AUTH-010, 011, 012, 013, 014, then 015 and 016. AUTH-011 needs AUTH-010; AUTH-013 and 014 need AUTH-012.
+
 ## Why
 
 The core login tickets change the same files, so running them together would cost more than it saves. The later ones mostly touch different parts. 16 rounds become 11.

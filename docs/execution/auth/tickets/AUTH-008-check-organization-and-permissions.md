@@ -39,7 +39,7 @@ Built on 2026-12-05. Tests: AUTH-TC-109 to 120. Backend tests run against the ti
 - `ProtectedRoute` now leads a logged-in user with an unfinished step to that step's page (the verify email step keeps its "change email" page). Before, only the verify email pages checked the step.
 - `PROFILE_INCOMPLETE` exists in `shared/` but is not in the contract's order. `authorize` never answers it, and the frontend passes it to the page like any other 403.
 
-Assumptions (the contract does not say):
+Assumptions (the contract does not say). 1 and 2 were confirmed by the product owner on 2026-12-05 (DEC-013):
 
 1. A token without an organization, or for an organization the user does not belong to (or that does not exist), gives 403 `ORGANIZATION_REQUIRED`, even when the user has another active membership. It never falls back to another organization: a new organization needs a new token from the refresh, which opens the last used one. The frontend's refresh on this code does exactly that.
 2. In that case, if the user has memberships and all of them are suspended, the answer is 403 `ORGANIZATION_SUSPENDED` ("or all of the user's are" in the contract), so they are never sent to "create organization".

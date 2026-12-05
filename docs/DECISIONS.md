@@ -131,3 +131,16 @@ Use one entry per meaningful decision that changes more than one module. Decisio
   - A form with an image is one multipart request.
 - Alternatives considered: Uploading the image in a separate request (leaves files that no record uses). Roles in routes (custom roles would need code changes).
 - Consequences/trade-offs: Rate limits are counted in memory, so the API must run as one process until they move to a shared store.
+
+## DEC-013: A suspended organization stays active until the user chooses
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: After AUTH-008 the refresh kept a suspended organization as the active one. The product owner was asked whether it should switch to a working organization by itself.
+- Decision:
+  - The refresh never switches organization by itself. It keeps the current organization, and every request for it gets 403 `ORGANIZATION_SUSPENDED`.
+  - The frontend shows this clearly: a screen that says the organization is suspended, with the shared message, instead of a page that fails part by part.
+  - The user chooses another organization. Open: there is no organization switcher in this module (module spec, "Out of scope"), so how the user chooses is a question for the product owner (see `docs/execution/auth/STATUS.md`).
+  - Also confirmed: a token without an organization, or for one the user does not belong to, gets 403 `ORGANIZATION_REQUIRED`; if all of the user's organizations are suspended, 403 `ORGANIZATION_SUSPENDED` (AUTH-008, assumptions 1 and 2).
+- Alternatives considered: Switching to the last used working organization on refresh (rejected: the user would land in another organization's data without noticing).
+- Consequences/trade-offs: A member of a suspended organization who has another membership must choose it themselves, which needs a way to choose.

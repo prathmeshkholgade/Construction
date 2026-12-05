@@ -17,8 +17,8 @@ Last updated: 2026-12-05
 
 ## Next actions
 
-- AUTH-015 (cleanup of old data), then AUTH-010, 012, 011, 013, 014 and 016, one at a time (AUTH-DEC-001, change of 2026-12-05).
-- Open for the product owner: whether a refresh should leave a suspended organization for a working one (AUTH-008 report).
+- AUTH-010 (organization), then 011, 012, 013, 014, 015 and 016, one at a time (AUTH-DEC-001, change after AUTH-009) (AUTH-DEC-001, change of 2026-12-05).
+- Open for the product owner: how a member of a suspended organization chooses another one. DEC-013 says the user chooses, but an organization switcher is out of scope, and without invitations a user has at most one organization in this module.
 
 ## Blockers
 
