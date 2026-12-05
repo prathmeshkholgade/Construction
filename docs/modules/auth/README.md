@@ -222,13 +222,14 @@ The access token carries the user ID and the active organization ID, without rol
 
 | Middleware | Lets through | Sets |
 | --- | --- | --- |
-| `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user`, `req.auth.tokenExpiresAt` |
+| `authenticate` | A valid token of a user who exists and is not blocked | `req.auth.user`, `req.auth.tokenExpiresAt`, and `req.auth.tokenOrganizationId` for `authorize` only |
 | `requireVerifiedEmail` (after `authenticate`) | A verified user | |
 | `authorize('projects.create')` (after `authenticate`) | A verified user whose role in the active organization has this permission | `req.auth.organizationId`, `req.auth.permissions` |
 | `authorize()` | The same, for any role | The same |
 
 - Permission names come from `PERMISSIONS` in `shared/`. Routes never check a role name.
 - Services take the organization from `req.auth.organizationId`, never from the request, and use it in every query. Data of another organization is a 404.
+- A token without an organization, or for one the user does not belong to, gets 403 `ORGANIZATION_REQUIRED`, also when the user has another membership. The check never switches organization by itself: the frontend refreshes the session, which opens the last used one. If all of the user's organizations are suspended, the answer is 403 `ORGANIZATION_SUSPENDED` (AUTH-008).
 
 The first problem decides the answer:
 

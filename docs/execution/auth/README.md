@@ -15,7 +15,7 @@ The order, and which tickets may run together, is in [AUTH-DEC-001](decisions/AU
 | [AUTH-005](tickets/AUTH-005-verify-email-with-code.md) | Verify the email with a code | done | AUTH-004 |
 | [AUTH-006](tickets/AUTH-006-change-email-before-verifying.md) | Change the email before verifying it | ready-for-agent | AUTH-005 |
 | [AUTH-007](tickets/AUTH-007-reset-forgotten-password.md) | Reset a forgotten password | ready-for-agent | AUTH-003, AUTH-004 |
-| [AUTH-008](tickets/AUTH-008-check-organization-and-permissions.md) | Check organization and permissions on every request | ready-for-agent | AUTH-002 |
+| [AUTH-008](tickets/AUTH-008-check-organization-and-permissions.md) | Check organization and permissions on every request | done | AUTH-002 |
 | [AUTH-009](tickets/AUTH-009-complete-the-profile.md) | Complete the profile with a photo | ready-for-agent | AUTH-005, AUTH-008 |
 | [AUTH-010](tickets/AUTH-010-create-the-organization.md) | Create the organization with a logo | ready-for-agent | AUTH-009 |
 | [AUTH-011](tickets/AUTH-011-show-organization-is-ready.md) | Show "Your organization is ready" | ready-for-agent | AUTH-008, AUTH-010 |

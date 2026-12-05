@@ -24,6 +24,10 @@ The user enters the details of their organization and can add a logo. They becom
 - [ ] E2E: create an organization with and without a logo
 - [ ] UI: matches the Figma frame, with the agreed differences, and works at 1366x768 and 375x812
 
+## Note from AUTH-008
+
+- Since AUTH-008, `ProtectedRoute` sends a user with an unfinished step to that step. The approved "Back" on this page goes to the profile page, so `ProtectedRoute` must let the profile page open during the organization step.
+
 ## Out of scope
 
 - The summary screen (AUTH-011); the project list or its placeholder is shown until then
