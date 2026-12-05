@@ -1,6 +1,7 @@
 import { authMessages, verifyEmailSchema } from '@construction/shared';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Link, useLocation } from 'react-router';
 import arrowIcon from '../../../assets/icons/arrow-right-outline.svg';
 import mailIcon from '../../../assets/icons/mail-outline.svg';
 import { FormCode, FormLook } from '../../../components/form/index.js';
@@ -8,6 +9,7 @@ import { AuthLayout } from '../../../components/layout/AuthLayout.jsx';
 import { LogoutButton } from '../../../components/layout/LogoutButton.jsx';
 import { Alert } from '../../../components/ui/Alert.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { ROUTE_PATHS } from '../../../constants/routePaths.js';
 import { useAppForm } from '../../../hooks/useAppForm.js';
 import { resendCode, selectResendAt, selectUser, verifyEmail } from '../../../slices/authSlice.js';
 import { applyServerErrors } from '../../../utils/applyServerErrors.js';
@@ -17,7 +19,11 @@ export function VerifyEmail() {
   const dispatch = useDispatch();
   const { email } = useSelector(selectUser);
   const resendAt = useSelector(selectResendAt);
-  const [notice, setNotice] = useState(null);
+  // After "change email" a code was sent to the new address.
+  const { state } = useLocation();
+  const [notice, setNotice] = useState(
+    state?.codeSent ? { tone: 'success', message: authMessages.codeSent } : null,
+  );
   const [isResending, setIsResending] = useState(false);
   const form = useAppForm({
     schema: verifyEmailSchema,
@@ -73,6 +79,12 @@ export function VerifyEmail() {
             </span>
             <span className="text-sm font-semibold wrap-anywhere text-ink">{email}</span>
           </p>
+          <Link
+            to={ROUTE_PATHS.changeEmail}
+            className="ml-auto shrink-0 rounded-sm text-caption font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            Change
+          </Link>
         </div>
         {notice && (
           <div className="mt-5">
