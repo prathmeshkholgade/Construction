@@ -69,3 +69,39 @@ test.each(['//example.com', '/\\example.com', 'https://example.com', undefined, 
   'the address %j is ignored after the login',
   (path) => expect(startPath(null, path)).toBe(ROUTE_PATHS.projects),
 );
+
+describe('an unfinished onboarding step', () => {
+  test.each([
+    [ONBOARDING_STEPS.verifyEmail, ROUTE_PATHS.projects, 'Verify Your Email'],
+    [ONBOARDING_STEPS.profile, ROUTE_PATHS.organization, 'Complete your profile'],
+    [ONBOARDING_STEPS.organization, ROUTE_PATHS.projects, 'Create your organization'],
+  ])('%s: %s leads to the step', (nextStep, path, title) => {
+    open(path, makeSession({ nextStep }));
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+
+  test('a new session with a step, after a 403, moves the user from the page to the step', () => {
+    const { store } = open(ROUTE_PATHS.projects, makeSession());
+    expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument();
+    act(() => store.dispatch(sessionSet(makeSession({ nextStep: ONBOARDING_STEPS.organization }))));
+    expect(screen.getByRole('heading', { name: 'Create your organization' })).toBeInTheDocument();
+  });
+
+  test.each([
+    [ONBOARDING_STEPS.verifyEmail, ROUTE_PATHS.changeEmail],
+    [ONBOARDING_STEPS.profile, ROUTE_PATHS.profile],
+  ])('%s: the pages of the step stay open (%s)', (nextStep, path) => {
+    function ShowPath() {
+      return `at ${useLocation().pathname}`;
+    }
+    renderWithProviders(
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route path="*" element={<ShowPath />} />
+        </Route>
+      </Routes>,
+      { path, preloadedState: { auth: makeSession({ nextStep }) } },
+    );
+    expect(screen.getByText(`at ${path}`)).toBeInTheDocument();
+  });
+});
