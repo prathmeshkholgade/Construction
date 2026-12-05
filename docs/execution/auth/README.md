@@ -23,7 +23,7 @@ The order, and which tickets may run together, is in [AUTH-DEC-001](decisions/AU
 | [AUTH-013](tickets/AUTH-013-create-a-project.md) | Create a project | done | AUTH-012 |
 | [AUTH-014](tickets/AUTH-014-open-the-dashboard.md) | Open the dashboard of a project | done | AUTH-012 |
 | [AUTH-015](tickets/AUTH-015-delete-expired-login-data.md) | Delete old codes, reset links and sessions | done | - |
-| [AUTH-016](tickets/AUTH-016-test-the-whole-journey.md) | Test the whole journey in a real browser | ready-for-agent | AUTH-001 to AUTH-015 |
+| [AUTH-016](tickets/AUTH-016-test-the-whole-journey.md) | Test the whole journey in a real browser | done | AUTH-001 to AUTH-015 |
 
 ## Open questions
 

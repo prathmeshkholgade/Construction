@@ -243,6 +243,12 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-235 | Logs only numbers | unit | `runCleanup` with a log spy | One info log with only the counts per table; exit code 0 | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
 | AUTH-TC-236 | A failure | unit | `runCleanup` whose cleanup throws | One error log; exit code 1 | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
 | AUTH-TC-237 | The script | integration | `node src/scripts/cleanupLoginData.js` with `NODE_ENV=test`; then with an unreachable database port | Exit code 0 on the test database; exit code 1 when it cannot connect | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-238 | New user from sign up to the dashboard, leaving at every step | e2e | Sign up; close the browser and log in; verify; close and log in; profile; log out and in; organization; log out and in; create a project from the ready screen; log out, log in, open it from the list. At each step the later addresses are opened | Each login resumes at the open step and every later address leads back to it; finished steps lead on; the dashboard shows the project, PRJ-001 and the user; one organization and one project saved | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
+| AUTH-TC-239 | Two organizations | e2e | Alpha's user opens the list, the ready screen, its dashboard and Bravo's dashboard address; with Alpha's token: Bravo's project, the list, the list with `organizationId`, the current organization, a create with `organizationId` | No page and no API answer contains Bravo's name, ID, email, project or location; 404, 200, 422, 200, 422; nothing created for Bravo | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
+| AUTH-TC-240 | Blocked on the next request | e2e | The list is on screen, the user is blocked, then "Open Project"; log in again | The login page with the "session ended" message; then the shared `ACCOUNT_BLOCKED` message | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
+| AUTH-TC-241 | Role changed on the next request | e2e | A second Super Administrator fills the create form, becomes a Member, then submits; then opens the list | The shared `FORBIDDEN` message and nothing saved; the list without "Create Project" | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
+| AUTH-TC-242 | Suspended organization at every size | e2e | The list is on screen, the organization is suspended, then "Open Project"; six sizes; "Log out" | The suspended screen with the shared message, no scroll, same as the stored screenshots; the login page | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
+| AUTH-TC-243 | Keyboard only | e2e | At 1366x768 with Tab, typing and Enter only: log in, "Create Project", every field (the date fields in the order of the computer's language), create, then the sidebar "Log out" and the question | The dashboard of the new project with the typed values saved; the login page | `e2e/tests/auth/journey.spec.js` | pass (2026-12-05) |
 
 ## Validation parity
 
@@ -260,6 +266,23 @@ Every test written for this module, how it was tested and the latest result. One
 | Project ID in the dashboard address (no form) | `shared/src/schemas/__tests__/` | AUTH-TC-215, 227 | AUTH-TC-219, 227 |
 
 Other forms are added with their tickets.
+
+## Field coverage (AUTH-016)
+
+Every field a user can get wrong shows its shared message under the field in a component test, with at least one wrong value. The e2e parity rows above show the same text on screen and from the API.
+
+| Form | Fields with a message on screen | Tests | Without a wrong value on screen |
+| ---- | ------------------------------- | ----- | -------------------------------- |
+| Log in | email, password | AUTH-TC-051, 055 | "Remember this device" (a checkbox) |
+| Sign up | full name, email, phone number, password, confirm password | AUTH-TC-070, 071 | phone country (a list of valid codes) |
+| Verify email | code | AUTH-TC-079, 082 | |
+| Change email | email | AUTH-TC-084 to 093 | |
+| Forgot password | email | AUTH-TC-104, 107 | |
+| Reset password | password, confirm password | AUTH-TC-105, 107 | the token: an invalid link shows its own screen (AUTH-TC-100, 108) |
+| Profile | first name, last name, display name, phone number, job title, photo | AUTH-TC-134, 135, 140 | phone country, department (lists of valid values) |
+| Create organization | name, type, business email, contact number, website, state, city, street address, logo | AUTH-TC-154, 155, 160 | contact country, country (lists of valid values) |
+| Create project | name, type, location, value, start date, expected completion, description | AUTH-TC-206, 211 | |
+| Project list and dashboard addresses | page, page size, project ID | AUTH-TC-190, 194, 219, 227 | |
 
 ## Not tested
 

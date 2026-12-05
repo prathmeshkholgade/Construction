@@ -275,13 +275,15 @@ Figma file `TKk31QpP5IXexPwBUrNs8v`: login flow `2019:120233`, onboarding `2019:
 
 ## Acceptance criteria
 
-- [ ] A new user can go from sign up to the dashboard, and can leave at any step and resume there.
-- [ ] A returning user can log in, pick a project and reach the dashboard.
-- [ ] Every limit above (code, resend, reset link, sessions) is enforced and tested at its boundary.
-- [ ] A user can never read or change data of an organization they do not belong to.
-- [ ] Blocking a user, or changing their role, takes effect on their next request.
-- [ ] Passwords, codes, reset tokens and refresh tokens are never stored or logged in plain text.
-- [ ] Every validation message is the same in the API response, the form and on screen.
+Ticked by AUTH-016 on 2026-12-05, with the tests that prove each one ([TEST-CASES.md](../../execution/auth/TEST-CASES.md)).
+
+- [x] A new user can go from sign up to the dashboard, and can leave at any step and resume there. AUTH-TC-238, 052, 138
+- [x] A returning user can log in, pick a project and reach the dashboard. AUTH-TC-238, 191, 225
+- [x] Every limit above (code, resend, reset link, sessions) is enforced and tested at its boundary. Codes: AUTH-TC-067, 074, 088; reset links: AUTH-TC-098, 100, 103; sessions: AUTH-TC-039, 057, 058, 059; logins: AUTH-TC-043
+- [x] A user can never read or change data of an organization they do not belong to. AUTH-TC-239, 145, 147, 184, 197, 214, 226
+- [x] Blocking a user, or changing their role, takes effect on their next request. AUTH-TC-240, 241, 044, 109, 165
+- [x] Passwords, codes, reset tokens and refresh tokens are never stored or logged in plain text. AUTH-TC-012, 039, 040, 045, 064, 069, 094
+- [x] Every validation message is the same in the API response, the form and on screen. The "Validation parity" and "Field coverage" tables of TEST-CASES.md
 
 ## Tests and verification
 
