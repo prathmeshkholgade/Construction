@@ -96,6 +96,9 @@ describe('GET /api/projects', () => {
       description: 'Twin towers',
       status: 'in_progress',
       progressPercent: 65,
+      clientName: null,
+      projectManagerName: null,
+      executionStage: 'planning',
       createdAt: expect.any(String),
     });
     expect(res.body.meta).toEqual({ page: 1, pageSize: 20, total: 2, activeCount: 2 });
@@ -240,6 +243,9 @@ describe('POST /api/projects', () => {
       description: 'Two towers of 18 floors',
       status: 'planning',
       progressPercent: 0,
+      clientName: null,
+      projectManagerName: null,
+      executionStage: 'planning',
       createdAt: expect.any(String),
     });
     const saved = await Project.findByPk(res.body.data.id);

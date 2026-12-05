@@ -18,6 +18,10 @@ export function presentProject(project) {
     description: project.description,
     status: project.status,
     progressPercent: project.progressPercent,
+    // Project module (DEC-016). The gate counter is not returned.
+    clientName: project.clientName,
+    projectManagerName: project.projectManagerName,
+    executionStage: project.executionStage,
     createdAt: project.createdAt,
   };
 }
@@ -69,6 +73,19 @@ export async function createProject({ organizationId, user }, fields) {
 /** A project of another organization is a 404, the same as one that does not exist. */
 export async function getProject(organizationId, id) {
   const project = await projectRepository.findInOrganization(organizationId, id);
+  if (!project) throw new ExpressError('NOT_FOUND');
+  return presentProject(project);
+}
+
+/**
+ * Edit Project. Writes only the fields of the form: never the code, currency, progress, creator
+ * or gate counter. Completed and Cancelled projects can still be edited.
+ */
+export async function updateProject(organizationId, id, fields) {
+  const project = await projectRepository.updateInOrganization(organizationId, id, {
+    ...fields,
+    description: fields.description || null,
+  });
   if (!project) throw new ExpressError('NOT_FOUND');
   return presentProject(project);
 }

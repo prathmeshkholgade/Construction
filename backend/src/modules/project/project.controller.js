@@ -21,3 +21,15 @@ export async function getProject(req, res) {
     await projectService.getProject(req.auth.organizationId, req.validated.params.id),
   );
 }
+
+/** Edit Project. Only the fields of updateProjectSchema reach the service. */
+export async function updateProject(req, res) {
+  sendSuccess(
+    res,
+    await projectService.updateProject(
+      req.auth.organizationId,
+      req.validated.params.id,
+      req.validated.body,
+    ),
+  );
+}

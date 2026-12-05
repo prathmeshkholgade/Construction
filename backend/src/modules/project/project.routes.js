@@ -3,6 +3,7 @@ import {
   idParamsSchema,
   listProjectsQuerySchema,
   PERMISSIONS,
+  updateProjectSchema,
 } from '@construction/shared';
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
@@ -31,4 +32,10 @@ projectRoutes.get(
   asyncWrap(authorize(PERMISSIONS.projectsView)),
   validate({ params: idParamsSchema }),
   asyncWrap(projectController.getProject),
+);
+projectRoutes.put(
+  '/:id',
+  asyncWrap(authorize(PERMISSIONS.projectsEdit)),
+  validate({ params: idParamsSchema, body: updateProjectSchema }),
+  asyncWrap(projectController.updateProject),
 );

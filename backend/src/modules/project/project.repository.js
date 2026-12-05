@@ -37,3 +37,26 @@ export async function createProject(project, transaction) {
 export function findInOrganization(organizationId, id) {
   return Project.findOne({ where: { id, organizationId } });
 }
+
+// Every field Edit Project may write (updateProjectSchema). Listed, so nothing else is written.
+const EDITABLE_FIELDS = [
+  'name',
+  'type',
+  'location',
+  'value',
+  'startDate',
+  'expectedCompletionDate',
+  'description',
+  'clientName',
+  'projectManagerName',
+  'executionStage',
+  'status',
+];
+
+/** Null when the project is not in the organization. Read back, so the answer has stored values. */
+export async function updateInOrganization(organizationId, id, fields) {
+  const project = await Project.findOne({ where: { id, organizationId } });
+  if (!project) return null;
+  await project.update(fields, { fields: EDITABLE_FIELDS });
+  return project.reload();
+}
