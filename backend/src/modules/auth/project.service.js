@@ -1,3 +1,5 @@
+import { ExpressError } from '../../utils/ExpressError.js';
+import { inTransaction } from '../../utils/inTransaction.js';
 import { formatProjectCode } from '../../utils/publicIds.js';
 import * as projectRepository from './project.repository.js';
 
@@ -33,4 +35,33 @@ export async function listProjects(organizationId, { page, pageSize }) {
     projects: rows.map(presentProject),
     meta: { page, pageSize, total: count, activeCount },
   };
+}
+
+/**
+ * Saves a project with the next code of the organization (db.md, "Project code"): the
+ * organization row is locked first, so projects created at the same moment wait and get
+ * 1, 2, 3 without a gap. A duplicate code repeats the whole transaction. Status Planning, 0% and
+ * INR come from the table defaults.
+ */
+export async function createProject({ organizationId, user }, fields) {
+  return inTransaction(
+    async (transaction) => {
+      const organization = await projectRepository.lockOrganization(organizationId, transaction);
+      // authorize checked it a moment ago; it can only be gone if it was suspended meanwhile.
+      if (organization?.status !== 'active') throw new ExpressError('ORGANIZATION_SUSPENDED');
+      const last = await projectRepository.findLastCodeNumber(organizationId, transaction);
+      const project = await projectRepository.createProject(
+        {
+          ...fields,
+          description: fields.description || null,
+          organizationId,
+          createdByUserId: user.id,
+          codeNumber: last + 1,
+        },
+        transaction,
+      );
+      return presentProject(project);
+    },
+    { retryDuplicates: true },
+  );
 }

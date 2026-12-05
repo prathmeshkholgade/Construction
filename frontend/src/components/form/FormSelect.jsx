@@ -3,7 +3,7 @@ import { ControlIcon } from './ControlIcon.jsx';
 import { FormController } from './FormController.jsx';
 import { useFormLook } from './formLooks.js';
 
-/** options: [{ value, label }]. placeholder adds an empty first option. */
+/** options: [{ value, label }]. placeholder adds an empty first option. The look may name its chevron. */
 export function FormSelect({
   name,
   control,
@@ -33,8 +33,8 @@ export function FormSelect({
           </select>
           {icon && <ControlIcon src={icon} />}
           <img
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-            src={chevronIcon}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${look.chevron ? 'right-2.5' : 'right-3'}`}
+            src={look.chevron ?? chevronIcon}
             alt=""
           />
         </div>

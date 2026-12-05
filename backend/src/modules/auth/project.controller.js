@@ -8,3 +8,9 @@ export async function listProjects(req, res) {
   );
   sendSuccess(res, projects, { meta });
 }
+
+/** The organization and the creator come from the token, never from the body (DEC-010). */
+export async function createProject(req, res) {
+  const project = await projectService.createProject(req.auth, req.validated.body);
+  sendSuccess(res, project, { status: 201 });
+}

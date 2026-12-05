@@ -133,3 +133,9 @@ export async function listProjects(query = {}) {
   const { data } = await axiosClient.get(API_ENDPOINTS.projects.list, { params: query });
   return { projects: data.data, meta: data.meta };
 }
+
+/** Resolves to the new Project. */
+export async function createProject(values) {
+  const { data } = await axiosClient.post(API_ENDPOINTS.projects.create, values);
+  return data.data;
+}

@@ -1,7 +1,7 @@
-import { commonMessages, ERROR_CODES } from '@construction/shared';
+import { commonMessages, ERROR_CODES, projectMessages as pm } from '@construction/shared';
 import request from 'supertest';
 import { createApp } from '../../../app.js';
-import { sequelize } from '../../../models/index.js';
+import { Project, sequelize } from '../../../models/index.js';
 import { createCommittedUsers } from '../../../test/committedUsers.js';
 import {
   createMembership,
@@ -203,5 +203,192 @@ describe('GET /api/projects', () => {
 
   test('needs a login', async () => {
     expect((await request(app).get('/api/projects')).status).toBe(401);
+  });
+});
+
+describe('POST /api/projects', () => {
+  const FIELDS = {
+    name: '  ABC Residential Tower ',
+    type: 'residential',
+    location: 'Bhopal, Madhya Pradesh',
+    value: 250000000.5,
+    startDate: '2026-12-10',
+    expectedCompletionDate: '2028-06-30',
+    description: 'Two towers of 18 floors',
+  };
+  const create = (token, body = FIELDS) =>
+    request(app).post('/api/projects').set('Authorization', `Bearer ${token}`).send(body);
+  const projectsOf = (organization) =>
+    Project.findAll({ where: { organizationId: organization.id }, order: [['codeNumber', 'ASC']] });
+
+  test('saves the project with the next code, Planning, 0% and INR, and it is listed first', async () => {
+    const { owner, organization, token } = await addOrganization();
+    await addProjects(organization, owner, [{ codeNumber: 1 }]);
+
+    const res = await create(token);
+    expect(res.status).toBe(201);
+    expect(res.body.data).toEqual({
+      id: expect.any(Number),
+      code: 'PRJ-002',
+      name: 'ABC Residential Tower',
+      type: 'residential',
+      location: 'Bhopal, Madhya Pradesh',
+      value: '250000000.50',
+      currency: 'INR',
+      startDate: '2026-12-10',
+      expectedCompletionDate: '2028-06-30',
+      description: 'Two towers of 18 floors',
+      status: 'planning',
+      progressPercent: 0,
+      createdAt: expect.any(String),
+    });
+    const saved = await Project.findByPk(res.body.data.id);
+    expect(saved).toMatchObject({ organizationId: organization.id, createdByUserId: owner.id });
+    expect((await list(token)).body.data[0]).toEqual(res.body.data);
+  });
+
+  test('ten at the same moment get ten codes without a gap; another organization starts at PRJ-001', async () => {
+    const { organization, token } = await addOrganization();
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => create(token, { ...FIELDS, name: `Project ${i}` })),
+    );
+    expect(answers.map(({ status }) => status)).toEqual(Array(10).fill(201));
+    expect(answers.map(({ body }) => body.data.code).sort()).toEqual(
+      Array.from({ length: 10 }, (_, i) => `PRJ-${String(i + 1).padStart(3, '0')}`),
+    );
+    expect((await projectsOf(organization)).map(({ codeNumber }) => codeNumber)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+
+    const other = await addOrganization();
+    expect((await create(other.token)).body.data.code).toBe('PRJ-001');
+  });
+
+  test('the description is optional; empty is stored as null', async () => {
+    const { token } = await addOrganization();
+    const withoutDescription = { ...FIELDS };
+    delete withoutDescription.description;
+    expect((await create(token, withoutDescription)).body.data.description).toBeNull();
+    expect((await create(token, { ...FIELDS, description: '' })).body.data.description).toBeNull();
+  });
+
+  test.each([
+    ['the highest value', { value: 9999999999999.99 }, '9999999999999.99'],
+    ['two decimals', { value: 0.01 }, '0.01'],
+    ['a value sent as text', { value: '1250.75' }, '1250.75'],
+  ])('accepts %s', async (_name, changes, value) => {
+    const { token } = await addOrganization();
+    const res = await create(token, { ...FIELDS, ...changes });
+    expect(res.status).toBe(201);
+    expect(res.body.data.value).toBe(value);
+  });
+
+  test('accepts the same start and completion day', async () => {
+    const { token } = await addOrganization();
+    const res = await create(token, {
+      ...FIELDS,
+      startDate: '2027-01-01',
+      expectedCompletionDate: '2027-01-01',
+    });
+    expect(res.status).toBe(201);
+  });
+
+  test.each(['Super Administrator', 'Administrator', 'Project Manager'])(
+    'a %s can create',
+    async (roleName) => {
+      const { organization } = await addOrganization();
+      const user = await addUser();
+      await createMembership(
+        undefined,
+        user,
+        organization,
+        await findBuiltInRole(undefined, roleName),
+      );
+      const res = await create(tokenOf(user, organization.id));
+      expect(res.status).toBe(201);
+      expect((await Project.findByPk(res.body.data.id)).createdByUserId).toBe(user.id);
+    },
+  );
+
+  test('a Member gets 403 FORBIDDEN and nothing is saved', async () => {
+    const { organization } = await addOrganization();
+    const member = await addUser();
+    await createMembership(
+      undefined,
+      member,
+      organization,
+      await findBuiltInRole(undefined, 'Member'),
+    );
+    const res = await create(tokenOf(member, organization.id));
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual(errorBody('FORBIDDEN'));
+    expect(await projectsOf(organization)).toHaveLength(0);
+  });
+
+  test('a token for another organization or a suspended one is refused', async () => {
+    const { organization } = await addOrganization();
+    const stranger = await addOrganization();
+    expect((await create(tokenOf(stranger.owner, organization.id))).body).toEqual(
+      errorBody('ORGANIZATION_REQUIRED'),
+    );
+    const { token } = await addOrganization();
+    const suspended = await addOrganization();
+    await suspended.organization.update({ status: 'suspended' });
+    expect((await create(suspended.token)).body).toEqual(errorBody('ORGANIZATION_SUSPENDED'));
+    expect((await create(token)).status).toBe(201);
+  });
+
+  describe('validation: the same shared messages as the form', () => {
+    const long = (n) => 'a'.repeat(n);
+    test.each([
+      ['name', '', pm.name.required],
+      ['name', '   ', pm.name.required],
+      ['name', long(151), pm.name.max],
+      ['type', '', pm.type.invalid],
+      ['type', 'castle', pm.type.invalid],
+      ['location', '', pm.location.required],
+      ['location', long(256), pm.location.max],
+      ['value', '', pm.value.required],
+      ['value', 'abc', pm.value.required],
+      ['value', 0, pm.value.positive],
+      ['value', -5, pm.value.positive],
+      ['value', 1.234, pm.value.decimals],
+      ['value', 10000000000000, pm.value.max],
+      ['startDate', '', pm.startDate.invalid],
+      ['startDate', '2026-02-30', pm.startDate.invalid],
+      ['startDate', '10/12/2026', pm.startDate.invalid],
+      ['expectedCompletionDate', '', pm.expectedCompletionDate.invalid],
+      ['expectedCompletionDate', '2026-12-09', pm.expectedCompletionDate.beforeStart],
+      ['description', long(501), pm.description.max],
+      ['description', 5, pm.description.invalid],
+      ['organizationId', 1, commonMessages.unknownField],
+      ['createdByUserId', 1, commonMessages.unknownField],
+      ['codeNumber', 7, commonMessages.unknownField],
+      ['status', 'completed', commonMessages.unknownField],
+      ['currency', 'USD', commonMessages.unknownField],
+    ])('%s = %j', async (field, value, message) => {
+      const { organization, token } = await addOrganization();
+      const res = await create(token, { ...FIELDS, [field]: value });
+      expect(res.status).toBe(422);
+      expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message] }));
+      expect(await projectsOf(organization)).toHaveLength(0);
+    });
+
+    test('missing fields each get their message', async () => {
+      const { token } = await addOrganization();
+      const res = await create(token, {});
+      expect(res.body.error.fields).toEqual({
+        name: [pm.name.required],
+        type: [pm.type.invalid],
+        location: [pm.location.required],
+        value: [pm.value.required],
+        startDate: [pm.startDate.invalid],
+        expectedCompletionDate: [pm.expectedCompletionDate.invalid],
+      });
+    });
+  });
+
+  test('needs a login', async () => {
+    expect((await request(app).post('/api/projects').send(FIELDS)).status).toBe(401);
   });
 });

@@ -1,6 +1,6 @@
 import { CLOSED_PROJECT_STATUSES } from '@construction/shared';
 import { Op } from 'sequelize';
-import { Project } from '../../models/index.js';
+import { Organization, Project } from '../../models/index.js';
 
 /** Newest first: the code number grows with each project (uq_projects_organization_id_code_number). */
 export function findPage(organizationId, { offset, limit }) {
@@ -16,4 +16,20 @@ export function countActive(organizationId) {
   return Project.count({
     where: { organizationId, status: { [Op.notIn]: CLOSED_PROJECT_STATUSES } },
   });
+}
+
+/** Everyone creating a project in this organization waits here. */
+export function lockOrganization(organizationId, transaction) {
+  return Organization.findByPk(organizationId, { transaction, lock: transaction.LOCK.UPDATE });
+}
+
+/** 0 when the organization has no project yet. */
+export async function findLastCodeNumber(organizationId, transaction) {
+  return (await Project.max('codeNumber', { where: { organizationId }, transaction })) ?? 0;
+}
+
+/** Read back after the insert, so value, dates, defaults and createdAt are the stored ones. */
+export async function createProject(project, transaction) {
+  const created = await Project.create(project, { transaction });
+  return created.reload({ transaction });
 }

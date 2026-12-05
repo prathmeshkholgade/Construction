@@ -14,7 +14,7 @@ Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
 | Complete your profile | [2019:120595](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120595) | `/onboarding/profile` | matches-figma | Step 3 of 4. The email is locked and marked verified |
 | Create your organization | [2019:120779](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120779) | `/onboarding/organization` | matches-figma | Step 4 of 4. Frame is named "Profile" in Figma |
 | Your organization is ready | [2019:120991](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-120991) | `/onboarding/ready` | done | Summary, copy organization ID, "Back to home" (project list), "Create Project". Frame is named "Profile" in Figma |
-| Create project | [2019:121120](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121120) | `/projects/new` | todo | Description counter "0 / 500 characters" |
+| Create project | [2019:121120](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121120) | `/projects/new` | done | Description counter "0 / 500 characters" |
 | Select project (login flow) | [2027:79712](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2027-79712) | `/projects` | done | Three cards |
 | Select project (onboarding) | [2019:121236](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121236) | `/projects` | done | Same page as the row above, with one card. Built once |
 | Dashboard | [2019:34151](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-34151) | `/projects/:projectId/dashboard` | todo | Static screen, no API of its own. Only the project name and code, the user's name and log out are real |
@@ -119,6 +119,14 @@ No Figma, build our own.
 - One active project reads "1 Active Project".
 - The empty state ("No projects yet", with "Create Project" when allowed) and the paging under the list (Previous, "Page 1 of 3", Next) have no frame. They use the card and button styles of the page.
 - Below 768 px the three parts of a card stack, and "Create Project" goes under the title when there is no room.
+
+## Differences on create project (AUTH-013)
+
+- The counter counts the real text: the sample of the frame has 143 characters, Figma says 142.
+- Project Type starts empty with "Select a type", so nobody creates a Residential project by accident.
+- The description can be made taller by dragging its corner.
+- Someone without permission to create who opens the address sees the shared "not allowed" message and "Back" instead of the form.
+- Below 640 px the fields are one column.
 
 ## Screen built without a frame (AUTH-011)
 

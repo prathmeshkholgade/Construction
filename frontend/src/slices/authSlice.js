@@ -99,6 +99,7 @@ export const loadCurrentOrganization = callService(
   'auth/loadCurrentOrganization',
   authService.getCurrentOrganization,
 );
+export const createProject = callService('auth/createProject', authService.createProject);
 export const listProjects = callService('auth/listProjects', authService.listProjects);
 export const loadImage = callService('auth/loadImage', authService.loadImage);
 

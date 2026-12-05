@@ -17,6 +17,7 @@ export const API_ENDPOINTS = {
   },
   projects: {
     list: '/projects',
+    create: '/projects',
   },
   account: {
     verifyEmail: '/account/email/verify',

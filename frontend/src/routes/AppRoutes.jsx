@@ -7,6 +7,7 @@ import { ChangeEmail } from '../pages/auth/ChangeEmail/ChangeEmail.jsx';
 import { CreateOrganization } from '../pages/auth/CreateOrganization/CreateOrganization.jsx';
 import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
 import { OrganizationReady } from '../pages/auth/OrganizationReady/OrganizationReady.jsx';
+import { CreateProject } from '../pages/auth/CreateProject/CreateProject.jsx';
 import { SelectProject } from '../pages/auth/SelectProject/SelectProject.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
@@ -51,10 +52,7 @@ export function AppRoutes() {
           </Route>
           <Route path={ROUTE_PATHS.organizationReady} element={<OrganizationReady />} />
           <Route path={ROUTE_PATHS.projects} element={<SelectProject />} />
-          <Route
-            path={ROUTE_PATHS.createProject}
-            element={<Placeholder title="Create Project" />}
-          />
+          <Route path={ROUTE_PATHS.createProject} element={<CreateProject />} />
           <Route path={ROUTE_PATHS.dashboard} element={<Placeholder title="Dashboard" />} />
         </Route>
       </Route>

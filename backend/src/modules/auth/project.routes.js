@@ -1,4 +1,4 @@
-import { listProjectsQuerySchema, PERMISSIONS } from '@construction/shared';
+import { createProjectSchema, listProjectsQuerySchema, PERMISSIONS } from '@construction/shared';
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
 import { authorize } from '../../middlewares/authorize.js';
@@ -14,4 +14,10 @@ projectRoutes.get(
   asyncWrap(authorize(PERMISSIONS.projectsView)),
   validate({ query: listProjectsQuerySchema }),
   asyncWrap(projectController.listProjects),
+);
+projectRoutes.post(
+  '/',
+  asyncWrap(authorize(PERMISSIONS.projectsCreate)),
+  validate({ body: createProjectSchema }),
+  asyncWrap(projectController.createProject),
 );

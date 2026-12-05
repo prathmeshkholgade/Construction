@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import chevronLargeIcon from '../../assets/icons/chevron-down-large.svg';
 
 const control =
   'w-full min-w-0 outline-none placeholder:text-placeholder focus-visible:ring-2 focus-visible:ring-primary aria-invalid:ring-2 aria-invalid:ring-danger';
@@ -37,6 +38,7 @@ const LOOKS = {
     required: 'text-base text-ink',
     optional: 'ml-1 text-caption text-ink',
     optionalText: '(Optional)',
+    chevron: chevronLargeIcon,
   },
 };
 
