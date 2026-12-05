@@ -153,7 +153,7 @@ State and city are free text.
 
 ## Interfaces
 
-**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, verify email, resend the code, log in, log out, refresh and log out from all devices.
+**Contract approved by the product owner on 2026-12-04.** Schemas, messages, lists and limits are in `shared/` and tested there. Built so far: sign up, verify email, resend the code, change email, forgot and reset password, the permission check, log in, log out, refresh and log out from all devices.
 
 ### Endpoints
 

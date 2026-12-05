@@ -89,6 +89,10 @@ No Figma, build our own.
 - An "X" at the top right logs out, after a confirmation. The frame has no way to leave.
 - During the countdown "Resend Code" is grey and says "Resend in 0:45".
 
+## Screens built without a frame (AUTH-006, AUTH-007)
+
+- Change email, forgot password, link sent, new password, link not valid and password changed are built from the parts of log in and verify email. Each was checked at the six sizes with a stored screenshot.
+
 ## Answers to the design gaps
 
 Approved by the product owner on 2026-12-04.

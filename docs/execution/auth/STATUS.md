@@ -13,11 +13,12 @@ Last updated: 2026-12-04
   - Tests: [TEST-CASES.md](TEST-CASES.md).
 - Stage 4 (Contract): approved on 2026-12-04. Constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces).
 - Stage 5 (Tickets): approved on 2026-12-04. 16 tickets, on the [board](README.md).
-- Stage 6, started on 2026-12-04: AUTH-001 (shared screen parts) and AUTH-002 (log in and log out), AUTH-003 (stay logged in), AUTH-004 (sign up with an email code) and AUTH-005 (verify the email) are done and tested.
+- Stage 6, started on 2026-12-04: AUTH-001 to AUTH-008 are done and tested. AUTH-006, 007 and 008 were built at the same time in their own folders (AUTH-DEC-001), then merged and tested together on 2026-12-05.
 
 ## Next actions
 
-- AUTH-006 (change email), AUTH-007 (reset password) and AUTH-008 (permissions), together as in AUTH-DEC-001. Started on 2026-12-05. Their shared parts are committed first: routes, endpoint lists, store thunks, empty pages and controllers, and the `APP_URL` setting.
+- AUTH-009 (profile) and AUTH-015 (cleanup of old data), together.
+- Open for the product owner: whether a refresh should leave a suspended organization for a working one (AUTH-008 report).
 
 ## Blockers
 
