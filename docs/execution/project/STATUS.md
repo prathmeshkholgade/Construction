@@ -10,11 +10,11 @@ Last updated: 2026-12-05
 - Stage 3 (Database): design approved on 2026-12-05 with three changes (composite primary-contact key, unique partner name per organization, `last_gate_number` NOT NULL default 0). Six migrations, five models, the permissions seeder (`partners.manage`, `milestones.manage`), tests and [TEST-CASES.md](TEST-CASES.md) done. Migrated up, down, up and seeded on `construction_project_test`; migrated and seeded on `construction_project`.
 - Found while testing: MySQL fills a missing NOT NULL ENUM with its first value, so `milestones.status` "required" is enforced by the shared Joi schema (db.md).
 - Stage 3 approved by the product owner on 2026-12-05.
-- Stage 4 (Contract): proposed on 2026-12-05, waiting for approval of the API contract ([README, Interfaces](../../modules/project/README.md#interfaces)). Shared schemas and messages for Edit Project, partners, members and milestones, with tests (660 shared tests pass); new error code `PROJECT_PARTNER_INACTIVE`.
+- Stage 4 (Contract): approved on 2026-12-05 with three changes (today in India time from one shared constant; the existing partner's id in the duplicate-name error; at most 50 available partners, by name then code). Contract ([README, Interfaces](../../modules/project/README.md#interfaces)). Shared schemas and messages for Edit Project, partners, members and milestones, with tests (660 shared tests pass); new error code `PROJECT_PARTNER_INACTIVE`.
 
 ## Next actions
 
-- After approval of the contract: stage 5 (Tickets) with `/to-tickets`.
+- Stage 5 (Tickets): `/to-tickets`, then stop for approval of the ticket list.
 
 ## Blockers
 

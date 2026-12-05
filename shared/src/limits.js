@@ -20,6 +20,8 @@ export const LIMITS = {
     projectManagerName: 100,
   },
   partner: { name: 150, city: 100, registeredAddress: 255 },
+  // Most partners the "Choose an organization" list returns for one search.
+  availablePartners: { max: 50 },
   partnerContact: { fullName: 100, designation: 100 },
   assignedPerson: { projectRole: 100 },
   milestone: { name: 150, description: 500 },

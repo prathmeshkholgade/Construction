@@ -4,14 +4,7 @@ import { valuesOf } from '../constants/valuesOf.js';
 import { LIMITS } from '../limits.js';
 import { milestoneMessages as m } from '../messages/milestone.messages.js';
 import { idSchema } from './common.schema.js';
-import {
-  calendarDate,
-  choice,
-  isCalendarDate,
-  latestToday,
-  optional,
-  requiredLine,
-} from './fields.js';
+import { calendarDate, choice, isCalendarDate, optional, requiredLine, todayIn } from './fields.js';
 
 const { milestone } = LIMITS;
 
@@ -23,7 +16,7 @@ const actualDate = Joi.when('status', {
     .required()
     .custom((value, helpers) => {
       if (!isCalendarDate(value)) return helpers.error('date.invalid');
-      return value > latestToday() ? helpers.error('date.future') : value;
+      return value > todayIn() ? helpers.error('date.future') : value;
     })
     .messages({
       '*': m.actualDate.invalid,

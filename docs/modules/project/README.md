@@ -143,7 +143,7 @@ Entities approved in stage 3. Columns, keys and delete behaviour: [db.md](db.md)
 
 ## Interfaces
 
-**Contract proposed on 2026-12-05 (stage 4), waiting for the product owner's approval.** Schemas, messages and limits are in `shared/` and tested there: `project.schema.js`, `partner.schema.js`, `milestone.schema.js` and their messages.
+**Contract approved by the product owner on 2026-12-05 (stage 4), with three changes: today in India time, the existing partner's id with a duplicate name, and at most 50 available partners.** Schemas, messages and limits are in `shared/` and tested there: `project.schema.js`, `partner.schema.js`, `milestone.schema.js` and their messages.
 
 Every route uses `authenticate`, then `authorize(<permission>)`, and every query filters by `req.auth.organizationId` (DEC-012). The project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`. Missing permission is a 403 `FORBIDDEN` ([auth contract](../auth/README.md#authorization-contract-for-every-module)). Success and error bodies are those of `.claude/rules/backend.md` and `.claude/rules/validation.md`.
 
@@ -156,11 +156,11 @@ All paths start with `/api`. Bodies are JSON. `:partnerId` is the partner's id: 
 | GET `/projects/:id` | `projects.view` | Params `idParamsSchema` (auth) | 200 Project, now with the new fields | |
 | PUT `/projects/:id` | `projects.edit` | `updateProjectSchema` | 200 Project | |
 | GET `/projects/:projectId/partners` | `projects.view` | Params `projectParamsSchema` | 200 list of Partner row, in the order added. `meta`: `{ total, activeCount }` | |
-| GET `/projects/:projectId/partners/available` | `partners.manage` | Query `availablePartnersQuerySchema` (`search`) | 200 list of Available partner: the organization's partners not on this project, by name, whose name contains the search | |
+| GET `/projects/:projectId/partners/available` | `partners.manage` | Query `availablePartnersQuerySchema` (`search`) | 200 list of at most 50 Available partners: the organization's partners not on this project whose name contains the search, by name then code. `meta`: `{ total }`, all matches. When `total` is more than the list, the picker shows `partnerMessages.moreResults` ("Showing first 50, refine your search") | |
 | POST `/projects/:projectId/partners` | `partners.manage` | `addPartnerToProjectSchema` | 201 Partner detail | 422 on `partnerId`: `invalid` (not a partner of the organization) or `alreadyOnProject` |
-| POST `/projects/:projectId/partners/new` | `partners.manage` | `createPartnerSchema` | 201 Partner detail. Partner, primary contact, project partner and assignment in one transaction | 422 on `name`: `taken` |
+| POST `/projects/:projectId/partners/new` | `partners.manage` | `createPartnerSchema` | 201 Partner detail. Partner, primary contact, project partner and assignment in one transaction | 422 on `name`: `taken`, with `error.details.existingPartnerId` |
 | GET `/projects/:projectId/partners/:partnerId` | `projects.view` | Params `projectPartnerParamsSchema` | 200 Partner detail | |
-| PUT `/projects/:projectId/partners/:partnerId` | `partners.manage` | `updatePartnerSchema` | 200 Partner detail | 422 on `name`: `taken`; on `primaryContactId`: `invalid` (not a contact of this partner); on `primaryContact.email`: `emailTaken` |
+| PUT `/projects/:projectId/partners/:partnerId` | `partners.manage` | `updatePartnerSchema` | 200 Partner detail | 422 on `name`: `taken`, with `error.details.existingPartnerId`; on `primaryContactId`: `invalid` (not a contact of this partner); on `primaryContact.email`: `emailTaken` |
 | PATCH `/projects/:projectId/partners/:partnerId/status` | `partners.manage` | `projectPartnerStatusSchema` | 200 Partner row. The same status again is a 200 without change | |
 | GET `/projects/:projectId/partners/:partnerId/contacts/available` | `partners.manage` | none | 200 list of Contact: the partner's contacts not assigned on this project, by full name | |
 | POST `/projects/:projectId/partners/:partnerId/members` | `partners.manage` | `addMemberSchema` | 201 Member | 409 `PROJECT_PARTNER_INACTIVE`. 422 on `contactId`: `invalid` or `alreadyAssigned`; on `contact.email`: `emailTaken` |
@@ -174,14 +174,28 @@ All paths start with `/api`. Bodies are JSON. `:partnerId` is the partner's id: 
 The 422 messages named above are `partnerMessages` and `partnerContactMessages` keys. Each is returned in `error.fields` under the field path shown, so the form shows it under that field.
 
 - **Unique keys become field errors:** `uq_partners_organization_id_name` → `name`, `uq_partner_contacts_partner_id_email` → the contact's `email`, `uq_project_partners_project_id_partner_id` → `partnerId`, `uq_assigned_people_project_partner_id_partner_contact_id` → `contactId`. The services check first and keep the key as the safety net for two requests at once.
-- **Name already used:** the form shows `taken` under the name and the link "Choose the existing organization". The frontend calls `/partners/available?search=<name>`: if the partner is listed, the choose dialog opens with it selected; if not, it is already on this project, and the dialog says so. The error body has no extra field.
+- **Name already used:** the 422 also carries the existing partner's id (it is the same organization's data, so nothing leaks):
+
+  ```json
+  {
+    "success": false,
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Please check the highlighted fields and try again",
+      "fields": { "name": ["An organization with this name already exists"] },
+      "details": { "existingPartnerId": 12 }
+    }
+  }
+  ```
+
+  The form shows `taken` under the name and the link "Choose the existing organization", which opens the choose dialog with that partner selected, or says it is already on this project. `details` is a new optional key of the error body: `ExpressError` and `sendError` pass it through (additive; no other answer changes).
 - **Inactive project partner:** only Add Member is refused (409, message `partnerMessages.inactiveOnProject`). Editing, deactivating and activating its members still work.
 - **Choose an organization** also assigns the partner's current primary contact, with the optional `projectRole`.
 - **Edit Organization** sends the partner, its role on this project, the chosen primary contact's id and that contact's details. Switching the primary does not change any assignment.
 - **Phones:** an empty number stores no country either. A number needs a country.
-- **Actual date "not after today":** today is the date in UTC+14, the time zone furthest ahead (`latestToday()` in `shared/`), so the browser and the API agree and nobody is refused their own today.
+- **Actual date "not after today":** today is the date in India (`APP_TIME_ZONE = 'Asia/Kolkata'`, `todayIn()` in `shared/`), used by both the API and the browser. One constant, so it can later become the organization's time zone.
 - **Gate codes** come from `projects.last_gate_number` under a row lock ([db.md, rule 1](db.md#1-partner-codes-and-gate-codes)). A deleted gate's code is never given again.
-- No list is paginated (design answer 10). The available-partner list returns every match.
+- The tables are not paginated (design answer 10). The available-partner list is capped at 50 (`LIMITS.availablePartners.max`).
 
 ### Objects
 

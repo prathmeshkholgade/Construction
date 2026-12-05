@@ -336,7 +336,7 @@ The service fills the copy columns from the parent rows it loaded with the organ
 | Rule | Where |
 | ---- | ----- |
 | Set when status is Completed, empty otherwise | `chk_milestones_actual_date` and Joi |
-| Not after today | Joi and the API only: a CHECK cannot use `CURDATE()` (not deterministic). "Today" is the API's date, decided in stage 4 |
+| Not after today | Joi and the API only: a CHECK cannot use `CURDATE()` (not deterministic). "Today" is the date in India (`APP_TIME_ZONE`, stage 4 approval) |
 | Before or after the planned date | Both allowed, no check |
 
 ## Queries and the indexes they use
@@ -347,7 +347,7 @@ Every query is scoped to the organization: directly (`organization_id = :org`) o
 | ----- | ----- | ----- |
 | Project detail: partners | `project_partners pp WHERE pp.project_id = :p AND pp.organization_id = :org ORDER BY pp.id`, JOIN `partners` by PK, LEFT JOIN `partner_contacts` on `primary_contact_id` (PK), active headcount `COUNT(*) ... WHERE project_partner_id = pp.id AND status = 'active'` | `idx_project_partners_project_id_organization_id`; PKs; `uq_assigned_people_project_partner_id_partner_contact_id` |
 | Organization Detail | One project partner by (`project_id`, `partner_id`) and organization; partner and primary contact by PK; its assigned people JOIN contacts, primary first, then `full_name`, then `id` | `uq_project_partners_project_id_partner_id`; `uq_assigned_people_...` |
-| Picker: partners not on this project | `partners pa WHERE pa.organization_id = :org AND pa.name LIKE :q AND NOT EXISTS (SELECT 1 FROM project_partners pp WHERE pp.project_id = :p AND pp.partner_id = pa.id) ORDER BY pa.name` | `uq_partners_organization_id_name`: one organization, already in name order (names are unique, so no second sort key). `LIKE '%text%'` is checked row by row inside that range; an organization has hundreds of partners. `%` and `_` in the search are escaped. `uq_project_partners_project_id_partner_id` for NOT EXISTS |
+| Picker: partners not on this project | `partners pa WHERE pa.organization_id = :org AND pa.name LIKE :q AND NOT EXISTS (SELECT 1 FROM project_partners pp WHERE pp.project_id = :p AND pp.partner_id = pa.id) ORDER BY pa.name, pa.code_number LIMIT 50`, plus a COUNT of the same filter for `meta.total` | `uq_partners_organization_id_name`: one organization, already in name order (names are unique, so no second sort key). `LIKE '%text%'` is checked row by row inside that range; an organization has hundreds of partners. `%` and `_` in the search are escaped. `uq_project_partners_project_id_partner_id` for NOT EXISTS |
 | Add-member picker | `partner_contacts c WHERE c.partner_id = :partner AND NOT EXISTS (SELECT 1 FROM assigned_people a WHERE a.project_partner_id = :pp AND a.partner_contact_id = c.id) ORDER BY c.full_name` (the project partner was loaded with the organization first) | `uq_partner_contacts_partner_id_email`; `uq_assigned_people_...` |
 | Milestones | `milestones WHERE project_id = :p ORDER BY planned_date, gate_number` (project loaded with the organization first) | `idx_milestones_project_id_planned_date_gate_number` |
 | Next partner code | [Rule 1](#1-partner-codes-and-gate-codes) | `uq_partners_organization_id_code_number` |

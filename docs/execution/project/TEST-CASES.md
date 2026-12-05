@@ -52,7 +52,7 @@ For every form field rule: the same invalid input, the message from `shared/`, a
 | Edit Project: `executionStage`, `status` | missing, not in the list | `projectMessages.executionStage.invalid`, `.status.invalid` | `shared/src/schemas/__tests__/project.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
 | Edit Project: `code`, `currency`, `progressPercent`, `lastGateNumber` | sent | `commonMessages.unknownField` | `shared/src/schemas/__tests__/project.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
 | Partner `name`, `city` | empty, over the limit | `partnerMessages.name.required`/`.max`, `.city.required`/`.max` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
-| Partner `name` (unique) | name of another partner of the organization | `partnerMessages.name.taken` | API only (database key) | stage 5 | stage 6 to 8 |
+| Partner `name` (unique) | name of another partner of the organization | `partnerMessages.name.taken`, with `error.details.existingPartnerId` | API only (database key) | stage 5 | stage 6 to 8 |
 | Partner `type`, `partnerRole`, `country` | missing, not in the list | `partnerMessages.type.invalid`, `.partnerRole.invalid`, `.country.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
 | Partner `registeredAddress` | over the limit, not text | `partnerMessages.registeredAddress.max`/`.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
 | `email` (partner and contact) | empty, invalid | `authMessages.email.required`/`.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |

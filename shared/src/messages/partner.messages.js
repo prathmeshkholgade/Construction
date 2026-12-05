@@ -27,6 +27,8 @@ export const partnerMessages = {
   primaryContact: { required: 'Enter the primary contact' },
   primaryContactId: { invalid: 'Choose a contact of this organization' },
   search: { invalid: `Search must be text of at most ${partner.name} characters` },
+  // Shown in the picker when meta.total is more than the list.
+  moreResults: `Showing first ${LIMITS.availablePartners.max}, refine your search`,
   status: { invalid: 'Status must be active or inactive' },
   inactiveOnProject: 'This organization is inactive on this project. Activate it to add members',
 };

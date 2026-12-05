@@ -1,5 +1,6 @@
 import Joi from 'joi';
 import { COUNTRY_CODES } from '../constants/countries.js';
+import { APP_TIME_ZONE } from '../constants/time.constants.js';
 import { LIMITS } from '../limits.js';
 import { authMessages as m } from '../messages/auth.messages.js';
 
@@ -89,9 +90,12 @@ export const calendarDate = (message) =>
     .required()
     .messages({ '*': message });
 
-/**
- * "Today" for rules such as "not after today": the date in the time zone that is furthest ahead
- * (UTC+14). Browser and API then agree, and no user anywhere is refused their own today.
- */
-export const latestToday = (now = new Date()) =>
-  new Date(now.getTime() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+/** Today's date (YYYY-MM-DD) in a time zone, by default the app's (`APP_TIME_ZONE`). */
+export const todayIn = (timeZone = APP_TIME_ZONE, now = new Date()) =>
+  // en-CA writes dates as YYYY-MM-DD.
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);

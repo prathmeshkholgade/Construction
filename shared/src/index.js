@@ -5,6 +5,7 @@ export * from './constants/milestone.constants.js';
 export * from './constants/organization.constants.js';
 export * from './constants/partner.constants.js';
 export * from './constants/project.constants.js';
+export * from './constants/time.constants.js';
 export * from './constants/valuesOf.js';
 export * from './errors/codes.js';
 export * from './limits.js';

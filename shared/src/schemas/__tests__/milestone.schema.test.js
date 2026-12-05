@@ -1,4 +1,5 @@
 import {
+  APP_TIME_ZONE,
   commonMessages,
   LIMITS,
   MILESTONE_STATUSES,
@@ -7,7 +8,7 @@ import {
   milestoneSchema,
   validateSchema,
 } from '../../index.js';
-import { latestToday } from '../fields.js';
+import { todayIn } from '../fields.js';
 
 const milestone = {
   name: 'Foundation Completion',
@@ -72,11 +73,11 @@ test('a completed milestone needs a valid actual date', () => {
 
 test('the actual date may be before or after the planned date, up to today', () => {
   expect(completed('2020-01-01').fields).toBeNull();
-  expect(completed(latestToday()).fields).toBeNull();
+  expect(completed(todayIn()).fields).toBeNull();
 });
 
 test('the actual date cannot be after today', () => {
-  const tomorrow = new Date(`${latestToday()}T00:00:00Z`);
+  const tomorrow = new Date(`${todayIn()}T00:00:00Z`);
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   expect(completed(tomorrow.toISOString().slice(0, 10)).fields).toEqual({
     actualDate: [m.actualDate.future],
@@ -102,9 +103,12 @@ test('the gate code is given by the server, never sent', () => {
   expect(validate({ gateNumber: 3 }).fields).toEqual({ gateNumber: [commonMessages.unknownField] });
 });
 
-test('latestToday is the date in UTC+14', () => {
-  expect(latestToday(new Date('2026-12-05T09:59:59Z'))).toBe('2026-12-05');
-  expect(latestToday(new Date('2026-12-05T10:00:00Z'))).toBe('2026-12-06');
+test('today is the date in India (APP_TIME_ZONE)', () => {
+  expect(APP_TIME_ZONE).toBe('Asia/Kolkata');
+  // India is UTC+5:30: the day changes at 18:30 UTC.
+  expect(todayIn(undefined, new Date('2026-12-05T18:29:59Z'))).toBe('2026-12-05');
+  expect(todayIn(undefined, new Date('2026-12-05T18:30:00Z'))).toBe('2026-12-06');
+  expect(todayIn('UTC', new Date('2026-12-05T18:30:00Z'))).toBe('2026-12-05');
 });
 
 test('route params are positive ids', () => {

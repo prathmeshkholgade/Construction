@@ -246,6 +246,11 @@ describe('statuses', () => {
 });
 
 describe('availablePartnersQuerySchema', () => {
+  test('the list returns at most 50, and the picker says so', () => {
+    expect(LIMITS.availablePartners.max).toBe(50);
+    expect(m.moreResults).toBe('Showing first 50, refine your search');
+  });
+
   test('the search is optional, trimmed and limited', () => {
     expect(validateSchema(availablePartnersQuerySchema, {}).value).toEqual({ search: null });
     expect(validateSchema(availablePartnersQuerySchema, { search: ' apex ' }).value).toEqual({
