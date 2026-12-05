@@ -13,6 +13,7 @@ backend/src/migrations/    # sequelize-cli migrations, CommonJS `.cjs` (package 
 backend/src/seeders/       # sequelize-cli seeders, `.cjs`, synthetic data only
 backend/src/middlewares/   # validate, authenticate/authorize, errorHandler, notFound, rateLimiter
 backend/src/config/        # env.js (Joi-validated env), database.cjs (shared by app and sequelize-cli), sequelize.js
+backend/src/scripts/       # jobs run outside the server, such as cleanupLoginData.js (docs/ARCHITECTURE.md, "Scheduled jobs")
 backend/src/utils/         # ExpressError, jwt (access token), tokens (createToken/hashToken), inTransaction (READ COMMITTED + retry), password (bcrypt), cookies, asyncWrap, responseHandler (sendSuccess/sendError), logger
 backend/src/routes/index.js  # mounts module routers under /api
 backend/src/app.js         # createApp(): builds the app (no listen), used by tests

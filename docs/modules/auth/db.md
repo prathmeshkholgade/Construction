@@ -685,7 +685,7 @@ Answers from the product owner, 2026-12-04. There are no open questions about th
 | 6 | Who created a project | Stored in `projects.created_by_user_id`, set by the server from the logged-in user. Audit Trail can still record the full history later |
 | 7 | Members of a suspended organization | They can log in, but every request for that organization is refused with a clear message. Login opens the last used active organization, if there is one. They are never sent to "create organization" |
 | 8 | "Change email" to an address that another account has | That account is replaced only if it was never verified, see [replacing an unverified account](#9-replacing-an-unverified-account). A verified account is never replaced |
-| 9 | Removing old codes, links and sessions | A daily script, built in the last backend ticket, see [expiry and cleanup](#13-expiry-and-cleanup) |
+| 9 | Removing old codes, links and sessions | A daily script (AUTH-015, `npm run cleanup -w backend`), see [expiry and cleanup](#13-expiry-and-cleanup) |
 
 ### Assumptions
 

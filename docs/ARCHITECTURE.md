@@ -87,6 +87,15 @@ Frontend (optional): `VITE_API_BASE_URL`, default `/api`. Per worktree: `.env.wo
 
 Production hosting is not decided.
 
+## Scheduled jobs
+
+| Job | Command | When | What it does |
+| --- | ------- | ---- | ------------ |
+| Delete expired login data (AUTH-015) | `npm run cleanup -w backend` | Once a day | Deletes verification codes, reset links and sessions (with their refresh tokens) 30 days after they expired or were revoked. Never an active session. Logs only the numbers deleted; exit code 1 on failure |
+
+- The hosting has to schedule it (for example cron or the host's scheduled tasks); nothing in the app runs it. Until it runs, nothing is accepted that should not be: expired items are refused at once (`docs/modules/auth/db.md`, "Expiry and cleanup").
+- It uses the database of `NODE_ENV` and the same `backend/.env` as the API: in production set `NODE_ENV=production`. It deletes rows, so do not run it on a development or shared database without asking its owner. Two runs at the same time do no harm.
+
 ## Architecture constraints
 
 - MySQL 8.0.16 or newer, not MariaDB. The API checks this and refuses to start otherwise.

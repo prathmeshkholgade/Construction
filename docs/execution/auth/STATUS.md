@@ -13,11 +13,12 @@ Last updated: 2026-12-05
   - Tests: [TEST-CASES.md](TEST-CASES.md).
 - Stage 4 (Contract): approved on 2026-12-04. Constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces).
 - Stage 5 (Tickets): approved on 2026-12-04. 16 tickets, on the [board](README.md).
-- Stage 6, started on 2026-12-04: AUTH-001 to AUTH-008 are done and tested. AUTH-006, 007 and 008 were built at the same time in their own folders (AUTH-DEC-001), then merged and tested together on 2026-12-05. AUTH-009 (profile with a photo), AUTH-010 (organization with a logo) AUTH-011 (organization is ready, with the suspended screen) AUTH-012 (list and select projects), AUTH-013 (create a project) and AUTH-014 (open the dashboard of a project) are done, built alone on 2026-12-05.
+- Stage 6, started on 2026-12-04: AUTH-001 to AUTH-008 are done and tested. AUTH-006, 007 and 008 were built at the same time in their own folders (AUTH-DEC-001), then merged and tested together on 2026-12-05. AUTH-009 (profile with a photo), AUTH-010 (organization with a logo) AUTH-011 (organization is ready, with the suspended screen) AUTH-012 (list and select projects), AUTH-013 (create a project), AUTH-014 (open the dashboard of a project) and AUTH-015 (delete old codes, reset links and sessions) are done, built alone on 2026-12-05.
 
 ## Next actions
 
-- AUTH-015, then 016, one at a time (AUTH-DEC-001, change of 2026-12-05).
+- AUTH-016 (test the whole journey), then stage 9 (reviews).
+- When hosting is chosen: schedule `npm run cleanup -w backend` once a day (`docs/ARCHITECTURE.md`, "Scheduled jobs").
 - At stage 9: add `uploads/` at the root to `.gitignore` (backend Jest run from the root writes there) and look at the Vite chunk-size warning.
 
 ## Future work (after this module)

@@ -7,6 +7,7 @@
     "dev": "node --watch-path=./src --watch-path=../shared/src src/server.js",
     "start": "cross-env NODE_ENV=production node src/server.js",
     "test": "cross-env NODE_ENV=test jest",
+    "cleanup": "node src/scripts/cleanupLoginData.js",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",

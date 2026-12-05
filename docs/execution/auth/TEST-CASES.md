@@ -235,6 +235,14 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-227 | Same message on screen and from the API | e2e | IDs `abc`, `0` and `1.5` in the address and to the API | The shared ID message on screen and in the 422 | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
 | AUTH-TC-228 | Menu on a small screen | e2e | 375 x 812: "Open menu", screenshot, Escape, then log out from the menu | The sidebar is hidden; the menu opens and closes with Escape, the focus goes back to the button; log out works from it | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
 | AUTH-TC-229 | Looks like Figma at every size | e2e | Six sizes, the project of the frame | No sideways scroll; matches the stored screenshots, checked against the Figma frame | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
+| AUTH-TC-230 | Old sessions are deleted with their tokens | integration | Now 2001-02-01. Sessions expired, ended, and expired then ended, 1 ms before the cutoff (30 days back); one at the cutoff, one ended at it, one younger; an active "remember" session from 2000 with a replaced token | The three old ones and their tokens are gone (3 counted); the cutoff, younger and active ones and the replaced token stay | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-231 | Old reset links | integration | Links expired or used 1 ms before the cutoff; at the cutoff; used at it; not used and valid | Expired and used ones gone (2 counted); the rest stay | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-232 | Old verification codes | integration | Codes expired 1 ms before, at and after the cutoff | Only the first is gone (1 counted) | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-233 | Batches | integration | 5 old codes and 5 old sessions, batch size 2; a second run | 5 and 5 deleted; the second run deletes nothing | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-234 | Two runs at the same moment | integration | 6 old sessions with tokens and 6 old links, two runs at once with batch size 2 | 6 and 6 deleted between them, no error; the valid session stays | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-235 | Logs only numbers | unit | `runCleanup` with a log spy | One info log with only the counts per table; exit code 0 | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-236 | A failure | unit | `runCleanup` whose cleanup throws | One error log; exit code 1 | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
+| AUTH-TC-237 | The script | integration | `node src/scripts/cleanupLoginData.js` with `NODE_ENV=test`; then with an unreachable database port | Exit code 0 on the test database; exit code 1 when it cannot connect | `backend/src/modules/auth/__tests__/cleanup.test.js` | pass (2026-12-05) |
 
 ## Validation parity
 
@@ -257,5 +265,5 @@ Other forms are added with their tickets.
 
 - Rules that live in the service and do not exist yet: transactions and locks, the code and session limits, refusing expired items, and setting the project creator from the logged-in user.
 - Replacing an account through sign up and "change email". AUTH-TC-009 and 010 prove the tables and the statement, not the service, so the backend ticket must test the service too.
-- The cleanup script. It is built in the last backend ticket.
+- The cleanup script on `construction_auth` or any shared database: it deletes rows, so it is only run on the test database (AUTH-015). Its schedule: hosting is not decided.
 - Other MySQL versions than 8.0.45.

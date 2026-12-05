@@ -31,6 +31,7 @@ Do not ask about the stack again; change it only if the user explicitly asks. Re
 - `npm run test:e2e`: Playwright
 - `npm run lint`, `npm run format`, `npm run build`
 - `npm run check`: tests, lint, `prettier --check` and build in one go (run before every commit)
+- Daily job (scheduled by the host): `npm run cleanup -w backend` deletes expired login data (`docs/ARCHITECTURE.md`, "Scheduled jobs"). It deletes rows: never run it on `construction_auth` or another shared database without asking
 - DB: `npm run db:create -w backend`, `npm run db:migrate -w backend`, `npm run db:seed -w backend`, `npm run migration:new -w backend -- <name>` (rename the generated file to `.cjs`)
 
 ## First actions
