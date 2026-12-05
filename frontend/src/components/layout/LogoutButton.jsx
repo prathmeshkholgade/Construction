@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import closeIcon from '../../assets/icons/close.svg';
+import signOutIcon from '../../assets/icons/sign-out.svg';
 import { logout } from '../../slices/authSlice.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.jsx';
 
 const CLOSED = { isOpen: false, isLoading: false, error: null };
 
-/** The "X" of the pages for logged-in users. Asks first. */
-export function LogoutButton() {
+const LOOKS = {
+  /** The "X" of the top bar. */
+  close: { icon: closeIcon, button: 'size-8 rounded-full hover:bg-secondary' },
+  /** The sign-out icon at the bottom of the dashboard sidebar. */
+  signOut: { icon: signOutIcon, button: 'size-7 rounded-md hover:bg-control-soft' },
+};
+
+/** Log out for logged-in users. Asks first. */
+export function LogoutButton({ look = 'close' }) {
+  const { icon, button } = LOOKS[look];
   const dispatch = useDispatch();
   const [dialog, setDialog] = useState(CLOSED);
 
@@ -24,11 +33,11 @@ export function LogoutButton() {
     <>
       <button
         type="button"
-        className="flex size-8 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
+        className={`flex shrink-0 cursor-pointer items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary ${button}`}
         aria-label="Log out"
         onClick={() => setDialog({ ...CLOSED, isOpen: true })}
       >
-        <img src={closeIcon} alt="" />
+        <img src={icon} alt="" />
       </button>
       {dialog.isOpen && (
         <ConfirmDialog

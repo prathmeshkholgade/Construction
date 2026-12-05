@@ -218,6 +218,23 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-210 | A Member opens the form by its address | e2e | Log in as a Member, open `/projects/new`; POST as that Member | The `FORBIDDEN` message on screen and in the API answer | `e2e/tests/auth/createProject.spec.js` | pass (2026-12-05) |
 | AUTH-TC-211 | Same messages on screen and from the API | e2e | Blank name, long location, value 0 and 1.234, completion before start, 501 characters | The same shared message under the field and in the 422; nothing saved | `e2e/tests/auth/createProject.spec.js` | pass (2026-12-05) |
 | AUTH-TC-212 | Looks like Figma at every size | e2e | Six sizes, values of the frame | No sideways scroll; matches the stored screenshots, checked against the Figma frame | `e2e/tests/auth/createProject.spec.js` | pass (2026-12-05) |
+| AUTH-TC-213 | GET `/projects/:id` answers the project | integration | A Super Administrator and a Member open a project of their organization | 200 with the same object as the list | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-214 | Another organization's project and a missing one | integration | A project of another organization, and ID 4294967295 | The same 404 `NOT_FOUND` body for both | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-215 | An ID that is not allowed | integration | `abc`, `0`, `-1`, `1.5`, `4294967296` | 422 `{ id: [commonMessages.id.invalid] }` | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-216 | Without login, and a suspended organization | integration | No token; an organization with status suspended | 401; 403 `ORGANIZATION_SUSPENDED` | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-217 | Real project and user, example content | unit (RTL) | Open `/projects/7/dashboard` | "Loading project…", then the project name (h1) and code, user name, role and initials; only Dashboard is a link and is current; search disabled; four example stages and the hero | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-218 | The photo replaces the initials | unit (RTL) | A user with `photoPath` | The photo in the header and the sidebar, no initials | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-219 | Pages for 404, 422 and 403 | unit (RTL) | 404, 422 for `abc`, 403 `FORBIDDEN` | The API message on screen (422: the shared ID message), no "Try again", "Back to projects" opens the list | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-220 | 404 pages look the same | unit (RTL) | 404 for ID 99 and for 4294967295 | The same content | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-221 | Could not load, try again | unit (RTL) | 500, then "Try again" with a working API | "Could not load.", then the project | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-222 | Menu of small screens | unit (RTL) | "Open menu"; Escape; "Close menu"; Dashboard in the menu | The menu opens; each way closes it; Escape returns the focus to the button | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-223 | Log out from the sidebar | unit (RTL) | The sign-out icon, then "Log out" in the question | The login page, no user in the store | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-224 | Suspended organization | unit (RTL) | 403 `ORGANIZATION_SUSPENDED` with the interceptors | The suspended screen | `frontend/src/pages/auth/Dashboard/__tests__/Dashboard.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-225 | Open, reload, saved link, log out | e2e | Open the project from the list; reload; log out from the sidebar; log in and open the saved address | Project name, PRJ-001, user name, role and initials each time; only Dashboard is a link; log out goes to the login page | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
+| AUTH-TC-226 | The same "not found" page | e2e | Another organization's project and ID 4294967295, on screen and to the API | The same page, the shared `NOT_FOUND` message, no data of the other organization; the same 404 body from the API; "Back to projects" | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
+| AUTH-TC-227 | Same message on screen and from the API | e2e | IDs `abc`, `0` and `1.5` in the address and to the API | The shared ID message on screen and in the 422 | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
+| AUTH-TC-228 | Menu on a small screen | e2e | 375 x 812: "Open menu", screenshot, Escape, then log out from the menu | The sidebar is hidden; the menu opens and closes with Escape, the focus goes back to the button; log out works from it | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
+| AUTH-TC-229 | Looks like Figma at every size | e2e | Six sizes, the project of the frame | No sideways scroll; matches the stored screenshots, checked against the Figma frame | `e2e/tests/auth/dashboard.spec.js` | pass (2026-12-05) |
 
 ## Validation parity
 
@@ -232,6 +249,7 @@ Every test written for this module, how it was tested and the latest result. One
 | Create organization (with `checkImage` for the logo) | `shared/src/schemas/__tests__/`, `shared/src/__tests__/checkImage.test.js` | AUTH-TC-148, 149, 160 | AUTH-TC-154, 155, 160 |
 | Create project | `shared/src/schemas/__tests__/` | AUTH-TC-201, 211 | AUTH-TC-206, 211 |
 | Project list query (page, page size; no form) | `shared/src/schemas/__tests__/` | AUTH-TC-185, 194 | AUTH-TC-190, 194 |
+| Project ID in the dashboard address (no form) | `shared/src/schemas/__tests__/` | AUTH-TC-215, 227 | AUTH-TC-219, 227 |
 
 Other forms are added with their tickets.
 

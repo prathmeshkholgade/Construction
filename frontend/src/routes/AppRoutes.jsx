@@ -8,6 +8,7 @@ import { CreateOrganization } from '../pages/auth/CreateOrganization/CreateOrgan
 import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
 import { OrganizationReady } from '../pages/auth/OrganizationReady/OrganizationReady.jsx';
 import { CreateProject } from '../pages/auth/CreateProject/CreateProject.jsx';
+import { Dashboard } from '../pages/auth/Dashboard/Dashboard.jsx';
 import { SelectProject } from '../pages/auth/SelectProject/SelectProject.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
@@ -17,12 +18,10 @@ import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Profile } from '../pages/auth/Profile/Profile.jsx';
-import { Placeholder } from '../pages/Placeholder/Placeholder.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 
-// Each Placeholder is replaced by the ticket that builds the page.
 export function AppRoutes() {
   return (
     <Routes>
@@ -53,8 +52,9 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.organizationReady} element={<OrganizationReady />} />
           <Route path={ROUTE_PATHS.projects} element={<SelectProject />} />
           <Route path={ROUTE_PATHS.createProject} element={<CreateProject />} />
-          <Route path={ROUTE_PATHS.dashboard} element={<Placeholder title="Dashboard" />} />
         </Route>
+        {/* The dashboard has its own sidebar and top bar. */}
+        <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}
       <Route path={ROUTE_PATHS.resetPassword} element={<ResetPassword />} />

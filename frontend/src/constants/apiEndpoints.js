@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   projects: {
     list: '/projects',
     create: '/projects',
+    one: (id) => `/projects/${encodeURIComponent(id)}`,
   },
   account: {
     verifyEmail: '/account/email/verify',

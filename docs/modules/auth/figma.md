@@ -17,7 +17,7 @@ Every frame is a 1440 px desktop frame. There are no tablet or mobile frames.
 | Create project | [2019:121120](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121120) | `/projects/new` | done | Description counter "0 / 500 characters" |
 | Select project (login flow) | [2027:79712](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2027-79712) | `/projects` | done | Three cards |
 | Select project (onboarding) | [2019:121236](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-121236) | `/projects` | done | Same page as the row above, with one card. Built once |
-| Dashboard | [2019:34151](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-34151) | `/projects/:projectId/dashboard` | todo | Static screen, no API of its own. Only the project name and code, the user's name and log out are real |
+| Dashboard | [2019:34151](https://www.figma.com/design/TKk31QpP5IXexPwBUrNs8v/Construction--Claude-?node-id=2019-34151) | `/projects/:projectId/dashboard` | done | Static screen, no API of its own. Only the project name and code, the user's name and log out are real |
 
 The Dashboard section also has frames for the sidebar (`2019:34277`, collapsed `2019:34278`) and the project switcher (`2019:34279`, empty `2019:34352`). They belong to the dashboard module and are not built here.
 
@@ -127,6 +127,17 @@ No Figma, build our own.
 - The description can be made taller by dragging its corner.
 - Someone without permission to create who opens the address sees the shared "not allowed" message and "Back" instead of the form.
 - Below 640 px the fields are one column.
+
+## Differences on dashboard (AUTH-014)
+
+- The project code reads PRJ-001, as everywhere. The name, role and initials (or photo) are the logged-in user's, the same in the top bar and the sidebar; Figma shows two different people.
+- The stages and the "Start With Project Structure" panel are example content from the frame and do nothing. The other sidebar entries, the sections, the search, help, notifications and the user chevron are shown but do nothing (answer 10).
+- The arrow on the edge of the sidebar that folds it is hidden: the folded sidebar belongs to the dashboard module.
+- The sidebar fills the window height and its menu scrolls; the product name and the user stay in place.
+- The search is shown from 1280 px; below that it would be too narrow to read. Help and notifications are hidden below 640 px, the user's name below 768 px.
+- Below 1024 px the sidebar is hidden. A menu button of our own (three lines, no Figma icon) opens it over the page, with the arrow of the frame to close it.
+- The stages are two columns below 1280 px and one below 640 px; the panel text wraps instead of the fixed lines of the frame.
+- A project that cannot be opened shows "Project not found" or "No access", the message and "Back to projects".
 
 ## Screen built without a frame (AUTH-011)
 

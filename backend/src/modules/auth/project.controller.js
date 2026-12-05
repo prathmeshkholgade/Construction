@@ -14,3 +14,10 @@ export async function createProject(req, res) {
   const project = await projectService.createProject(req.auth, req.validated.body);
   sendSuccess(res, project, { status: 201 });
 }
+
+export async function getProject(req, res) {
+  sendSuccess(
+    res,
+    await projectService.getProject(req.auth.organizationId, req.validated.params.id),
+  );
+}

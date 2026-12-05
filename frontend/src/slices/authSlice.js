@@ -101,6 +101,7 @@ export const loadCurrentOrganization = callService(
 );
 export const createProject = callService('auth/createProject', authService.createProject);
 export const listProjects = callService('auth/listProjects', authService.listProjects);
+export const loadProject = callService('auth/loadProject', authService.getProject);
 export const loadImage = callService('auth/loadImage', authService.loadImage);
 
 // The session object of the API. In memory only: never copy the access token to localStorage or

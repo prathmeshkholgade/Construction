@@ -94,7 +94,9 @@ test('"Open Project" goes to the dashboard address of that project', async () =>
   expect(link).toHaveAccessibleDescription('Tower Seven');
   expect(link).toHaveAttribute('href', '/projects/7/dashboard');
   await userEvent.click(link);
-  expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Example Project' }),
+  ).toBeInTheDocument();
 });
 
 test('"Create Project" is shown only with projects.create', async () => {

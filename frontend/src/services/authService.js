@@ -134,6 +134,12 @@ export async function listProjects(query = {}) {
   return { projects: data.data, meta: data.meta };
 }
 
+/** One project of the organization. The ID is sent as written in the address, so the API checks it. */
+export async function getProject(id) {
+  const { data } = await axiosClient.get(API_ENDPOINTS.projects.one(id));
+  return data.data;
+}
+
 /** Resolves to the new Project. */
 export async function createProject(values) {
   const { data } = await axiosClient.post(API_ENDPOINTS.projects.create, values);

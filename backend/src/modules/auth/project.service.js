@@ -65,3 +65,10 @@ export async function createProject({ organizationId, user }, fields) {
     { retryDuplicates: true },
   );
 }
+
+/** A project of another organization is a 404, the same as one that does not exist. */
+export async function getProject(organizationId, id) {
+  const project = await projectRepository.findInOrganization(organizationId, id);
+  if (!project) throw new ExpressError('NOT_FOUND');
+  return presentProject(project);
+}

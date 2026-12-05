@@ -25,6 +25,7 @@ import { useAppForm } from '../../../hooks/useAppForm.js';
 import { useChosenImage } from '../../../hooks/useChosenImage.js';
 import { createOrganization } from '../../../slices/authSlice.js';
 import { applyServerErrors } from '../../../utils/applyServerErrors.js';
+import { initialsOf } from '../../../utils/initialsOf.js';
 
 // SVG is not accepted, so this differs from Figma (module spec, "Images").
 const LOGO_HINT =
@@ -44,16 +45,6 @@ const DEFAULTS = {
   city: '',
   streetAddress: '',
 };
-
-/** "Acme Technologies Inc." gives "AT". */
-const initialsOf = (name) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0] ?? '')
-    .join('')
-    .toUpperCase();
 
 function SectionTitle({ children, aside }) {
   return (

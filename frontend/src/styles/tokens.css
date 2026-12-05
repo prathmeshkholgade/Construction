@@ -55,6 +55,13 @@
   --color-status-closed-soft: #f1f5f9;
   --color-status-closed-dot: #64748b;
 
+  /* Dashboard (AUTH-014): sidebar text, search, outlines and the hero text. */
+  --color-subtle: #45464d;
+  --color-search-text: #76777d;
+  --color-outline: #c6c6cd;
+  --color-divider: #f1f5f9;
+  --color-neutral: #444444;
+
   --color-brand-from: #002849;
   --color-brand-to: #2d4068;
   --color-brand-glow: #435aa7;
@@ -68,6 +75,7 @@
 
   --font-body: 'Public Sans', system-ui, sans-serif;
   --font-ui: 'Inter', system-ui, sans-serif;
+  --font-brand: 'Contrail One', system-ui, sans-serif;
 
   --text-title: 32px;
   --text-title--line-height: 40px;

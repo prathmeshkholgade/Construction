@@ -33,3 +33,7 @@ export async function createProject(project, transaction) {
   const created = await Project.create(project, { transaction });
   return created.reload({ transaction });
 }
+
+export function findInOrganization(organizationId, id) {
+  return Project.findOne({ where: { id, organizationId } });
+}

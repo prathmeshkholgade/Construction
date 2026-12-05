@@ -82,7 +82,9 @@ test('creating sends the fields and opens the dashboard of the new project', asy
   await fill(screen.getByRole('textbox', { name: /^Description/ }), 'Two towers');
   expect(screen.getByText('10 / 500 characters')).toBeInTheDocument();
   await submit();
-  expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Example Project' }),
+  ).toBeInTheDocument();
   expect(sent.bodies).toHaveLength(1);
   expect(sent.bodies[0]).toMatchObject({
     name: 'ABC Residential Tower',
@@ -101,7 +103,7 @@ test('a double click sends one request', async () => {
   open();
   await fillIn();
   await userEvent.dblClick(screen.getByRole('button', { name: 'Create' }));
-  await screen.findByRole('heading', { name: 'Dashboard' });
+  await screen.findByRole('heading', { level: 1, name: 'Example Project' });
   expect(sent.bodies).toHaveLength(1);
 });
 

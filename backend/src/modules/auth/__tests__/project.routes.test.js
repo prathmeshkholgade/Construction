@@ -392,3 +392,57 @@ describe('POST /api/projects', () => {
     expect((await request(app).post('/api/projects').send(FIELDS)).status).toBe(401);
   });
 });
+
+describe('GET /api/projects/:id', () => {
+  const read = (token, id) =>
+    request(app).get(`/api/projects/${id}`).set('Authorization', `Bearer ${token}`);
+
+  test('returns the project as in the list, for every role', async () => {
+    const { owner, organization, token } = await addOrganization();
+    const [project] = await addProjects(organization, owner, [
+      { codeNumber: 7, name: 'ABC Residential Tower', value: '250000000.50' },
+    ]);
+    const res = await read(token, project.id);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual((await list(token)).body.data[0]);
+    expect(res.body.data).toMatchObject({ code: 'PRJ-007', value: '250000000.50' });
+
+    const member = await addUser();
+    await createMembership(
+      undefined,
+      member,
+      organization,
+      await findBuiltInRole(undefined, 'Member'),
+    );
+    expect((await read(tokenOf(member, organization.id), project.id)).status).toBe(200);
+  });
+
+  test('a project of another organization and one that does not exist give the same 404', async () => {
+    const other = await addOrganization();
+    const [foreign] = await addProjects(other.organization, other.owner, [{ codeNumber: 1 }]);
+    const { token } = await addOrganization();
+    const notOurs = await read(token, foreign.id);
+    const missing = await read(token, 4294967295);
+    expect(notOurs.status).toBe(404);
+    expect(notOurs.body).toEqual(errorBody('NOT_FOUND'));
+    expect(missing.body).toEqual(notOurs.body);
+  });
+
+  test.each(['abc', '0', '-1', '1.5', '4294967296'])(
+    'the ID %s gets the shared message',
+    async (id) => {
+      const { token } = await addOrganization();
+      const res = await read(token, id);
+      expect(res.status).toBe(422);
+      expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { id: [commonMessages.id.invalid] }));
+    },
+  );
+
+  test('a suspended organization and no login are refused', async () => {
+    const { owner, organization, token } = await addOrganization();
+    const [project] = await addProjects(organization, owner, [{ codeNumber: 1 }]);
+    expect((await request(app).get(`/api/projects/${project.id}`)).status).toBe(401);
+    await organization.update({ status: 'suspended' });
+    expect((await read(token, project.id)).body).toEqual(errorBody('ORGANIZATION_SUSPENDED'));
+  });
+});

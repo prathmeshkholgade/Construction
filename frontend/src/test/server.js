@@ -15,6 +15,13 @@ export const server = setupServer(
       meta: { page: 1, pageSize: 20, total: 0, activeCount: 0 },
     }),
   ),
+  // Opening or creating a project ends on its dashboard, which loads the project.
+  http.get(apiUrl('/projects/:id'), ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: { id: Number(params.id), code: 'PRJ-001', name: 'Example Project', status: 'planning' },
+    }),
+  ),
 );
 
 /** A response in the API's standard error shape; pass an entry of ERROR_CODES. */

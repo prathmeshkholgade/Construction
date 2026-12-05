@@ -15,6 +15,7 @@ import { LoadFailed } from '../../../components/ui/LoadFailed.jsx';
 import { ROUTE_PATHS } from '../../../constants/routePaths.js';
 import { useImageUrl } from '../../../hooks/useImageUrl.js';
 import { loadCurrentOrganization } from '../../../slices/authSlice.js';
+import { initialsOf } from '../../../utils/initialsOf.js';
 
 const TYPE_LABELS = Object.fromEntries(
   ORGANIZATION_TYPES.map(({ value, label }) => [value, label]),
@@ -23,15 +24,6 @@ const formatDate = (iso) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
     new Date(iso),
   );
-/** "Acme Technologies Inc." gives "AT". */
-const initialsOf = (name) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0] ?? '')
-    .join('')
-    .toUpperCase();
 
 function Detail({ label, icon, children }) {
   return (
