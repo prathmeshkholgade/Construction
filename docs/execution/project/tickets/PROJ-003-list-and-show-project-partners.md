@@ -1,6 +1,6 @@
 # PROJ-003: List a project's partners and show one
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-05)
 - **Module:** project
 - **Blocked by:** PROJ-001
 - **Cites:** README "Partners", "Interfaces" (Partner row, Partner detail); db.md "Queries"
@@ -16,10 +16,10 @@ GET `/projects/:projectId/partners` returns Partner rows in the order added; `me
 `activeMemberCount` counts active assigned people only, from one grouped query (no query per row)
 GET `/projects/:projectId/partners/:partnerId` returns the Partner detail; members are the primary contact first, then by full name
 A partner of the organization that is not on this project is a 404
-- [ ] Permissions: anyone with `projects.view` may read; a user without it gets 403 `FORBIDDEN`
-- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
-- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Permissions: anyone with `projects.view` may read; a user without it gets 403 `FORBIDDEN`
+- [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -27,4 +27,6 @@ A partner of the organization that is not on this project is a 404
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-05. Tests: PROJ-TC-061 to PROJ-TC-069.
+
+Tests: `backend/src/modules/project/__tests__/partners.routes.test.js` (9 tests, pass). `npm run check` passes.

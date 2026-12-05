@@ -11,6 +11,7 @@ import { authorize } from '../../middlewares/authorize.js';
 import { validate } from '../../middlewares/validate.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
 import { milestoneRoutes } from './milestone.routes.js';
+import { partnerRoutes } from './partner.routes.js';
 import * as projectController from './project.controller.js';
 
 export const projectRoutes = Router();
@@ -43,3 +44,4 @@ projectRoutes.put(
 
 // Below one project. project-structure mounts its own router at /projects/:projectId/structure.
 projectRoutes.use('/:projectId/milestones', milestoneRoutes);
+projectRoutes.use('/:projectId/partners', partnerRoutes);
