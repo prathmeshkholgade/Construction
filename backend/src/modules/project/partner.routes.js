@@ -1,4 +1,9 @@
-import { PERMISSIONS, projectParamsSchema, projectPartnerParamsSchema } from '@construction/shared';
+import {
+  createPartnerSchema,
+  PERMISSIONS,
+  projectParamsSchema,
+  projectPartnerParamsSchema,
+} from '@construction/shared';
 import { Router } from 'express';
 import { authorize } from '../../middlewares/authorize.js';
 import { validate } from '../../middlewares/validate.js';
@@ -10,12 +15,19 @@ import * as partnerController from './partner.controller.js';
 export const partnerRoutes = Router({ mergeParams: true });
 
 const canView = asyncWrap(authorize(PERMISSIONS.projectsView));
+const canManage = asyncWrap(authorize(PERMISSIONS.partnersManage));
 
 partnerRoutes.get(
   '/',
   canView,
   validate({ params: projectParamsSchema }),
   asyncWrap(partnerController.listPartners),
+);
+partnerRoutes.post(
+  '/new',
+  canManage,
+  validate({ params: projectParamsSchema, body: createPartnerSchema }),
+  asyncWrap(partnerController.createPartner),
 );
 partnerRoutes.get(
   '/:partnerId',

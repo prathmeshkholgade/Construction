@@ -14,8 +14,8 @@ Last updated: 2026-12-05
 
 ## Next actions
 
-- Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009 and PROJ-003 done on 2026-12-05.
-- API tickets one at a time: PROJ-004, PROJ-005, PROJ-006, PROJ-007, PROJ-008.
+- Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003 and PROJ-004 done on 2026-12-05.
+- API tickets one at a time: PROJ-005, PROJ-006, PROJ-007, PROJ-008.
 
 
 ## Blockers

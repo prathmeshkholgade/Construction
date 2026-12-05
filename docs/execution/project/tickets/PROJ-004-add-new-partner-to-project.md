@@ -1,6 +1,6 @@
 # PROJ-004: Add a new partner to a project
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-05)
 - **Module:** project
 - **Blocked by:** PROJ-003
 - **Cites:** README "Partners", "Interfaces" (name already used); db.md rules 1, 2 and 4
@@ -17,10 +17,10 @@ Any failure saves nothing (no partner without its primary contact, no contact wi
 Ten requests at the same moment in one organization get ten different codes without a gap; another organization starts at `PTR-001`
 A name already used in the organization (ignoring case and accents) is a 422 on `name` with `partnerMessages.name.taken` and `error.details.existingPartnerId`
 The organization and creator come from the token, never from the body
-- [ ] Permissions: Super Administrator, Administrator and Project Manager may add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
-- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
-- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Permissions: Super Administrator, Administrator and Project Manager may add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
+- [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -29,4 +29,6 @@ The organization and creator come from the token, never from the body
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-05. Tests: PROJ-TC-070 to PROJ-TC-082.
+
+Tests: `backend/src/modules/project/__tests__/createPartner.routes.test.js` (32 tests, pass). `npm run check` passes.

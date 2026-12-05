@@ -13,3 +13,16 @@ export async function getPartner(req, res) {
   const { projectId, partnerId } = req.validated.params;
   sendSuccess(res, await partnerService.getPartner(req.auth.organizationId, projectId, partnerId));
 }
+
+export async function createPartner(req, res) {
+  const { organizationId, user } = req.auth;
+  sendSuccess(
+    res,
+    await partnerService.createPartner(
+      { organizationId, user },
+      req.validated.params.projectId,
+      req.validated.body,
+    ),
+    { status: 201 },
+  );
+}

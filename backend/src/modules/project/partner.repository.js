@@ -1,5 +1,13 @@
 import { fn, col } from 'sequelize';
-import { AssignedPerson, Project, ProjectPartner } from '../../models/index.js';
+import {
+  AssignedPerson,
+  Partner,
+  PartnerContact,
+  Project,
+  ProjectPartner,
+} from '../../models/index.js';
+
+export { lockOrganization } from './project.repository.js';
 
 const primaryContact = { association: 'primaryContact' };
 
@@ -45,4 +53,38 @@ export function findProjectPartnerDetail(organizationId, projectId, partnerId, t
     ],
     transaction,
   });
+}
+
+/** The highest partner code of the organization, 0 when it has none. Call after lockOrganization. */
+export async function findLastPartnerCodeNumber(organizationId, transaction) {
+  return (await Partner.max('codeNumber', { where: { organizationId }, transaction })) ?? 0;
+}
+
+/**
+ * The partner of the organization with this name. The column collation (utf8mb4_unicode_ci)
+ * ignores case and accents, like uq_partners_organization_id_name.
+ */
+export function findPartnerByName(organizationId, name, transaction) {
+  return Partner.findOne({ attributes: ['id'], where: { organizationId, name }, transaction });
+}
+
+export function createPartner(values, transaction) {
+  return Partner.create(values, { transaction });
+}
+
+export function createContact(values, transaction) {
+  return PartnerContact.create(values, { transaction });
+}
+
+/** The only writes of the primary pointer: on creation and when switching (db.md rule 2). */
+export function setPrimaryContact(partner, contactId, transaction) {
+  return partner.update({ primaryContactId: contactId }, { transaction });
+}
+
+export function createProjectPartner(values, transaction) {
+  return ProjectPartner.create(values, { transaction });
+}
+
+export function createAssignedPerson(values, transaction) {
+  return AssignedPerson.create(values, { transaction });
 }
