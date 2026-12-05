@@ -9,11 +9,12 @@ Last updated: 2026-12-05
 - Stage 2 (Pages): approved on 2026-12-05 with all 12 design answers. 5 frames, 10 screens and 13 states without a frame, in [figma.md](../../modules/project/figma.md).
 - Stage 3 (Database): design approved on 2026-12-05 with three changes (composite primary-contact key, unique partner name per organization, `last_gate_number` NOT NULL default 0). Six migrations, five models, the permissions seeder (`partners.manage`, `milestones.manage`), tests and [TEST-CASES.md](TEST-CASES.md) done. Migrated up, down, up and seeded on `construction_project_test`; migrated and seeded on `construction_project`.
 - Found while testing: MySQL fills a missing NOT NULL ENUM with its first value, so `milestones.status` "required" is enforced by the shared Joi schema (db.md).
-- Stage 4 (Contract): next, after the stage 3 reviews.
+- Stage 3 approved by the product owner on 2026-12-05.
+- Stage 4 (Contract): proposed on 2026-12-05, waiting for approval of the API contract ([README, Interfaces](../../modules/project/README.md#interfaces)). Shared schemas and messages for Edit Project, partners, members and milestones, with tests (660 shared tests pass); new error code `PROJECT_PARTNER_INACTIVE`.
 
 ## Next actions
 
-- Stage 4: `/shared-validation` (Joi schemas and messages, including "An organization with this name already exists") and the API contract.
+- After approval of the contract: stage 5 (Tickets) with `/to-tickets`.
 
 ## Blockers
 
@@ -25,5 +26,6 @@ Last updated: 2026-12-05
 
 ## Notes
 
+- `PERMISSIONS` in `shared/src/constants/auth.constants.js`: this module's two entries are one block at the end, under one comment, because project-structure adds its own there too (product owner, 2026-12-05).
 - Decision numbers (product owner, 2026-12-05): this module uses DEC-014 and up; project-structure starts at DEC-030. A conflict in `docs/execution/README.md` when both merge into `testing` is resolved by keeping both rows.
 - The machine has 8 GB of RAM: one stage and one ticket at a time, no parallel sub-agents, no task worktrees, Playwright with 1 worker.

@@ -48,6 +48,30 @@ For every form field rule: the same invalid input, the message from `shared/`, a
 
 | Field | Invalid input | Shared message key | Schema test (shared) | API test (`error.fields`) | UI test (on screen) |
 | ----- | ------------- | ------------------ | -------------------- | ------------------------- | ------------------- |
+| Edit Project: `clientName`, `projectManagerName` | over the limit | `projectMessages.clientName.max`, `.projectManagerName.max` | `shared/src/schemas/__tests__/project.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Edit Project: `executionStage`, `status` | missing, not in the list | `projectMessages.executionStage.invalid`, `.status.invalid` | `shared/src/schemas/__tests__/project.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Edit Project: `code`, `currency`, `progressPercent`, `lastGateNumber` | sent | `commonMessages.unknownField` | `shared/src/schemas/__tests__/project.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Partner `name`, `city` | empty, over the limit | `partnerMessages.name.required`/`.max`, `.city.required`/`.max` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Partner `name` (unique) | name of another partner of the organization | `partnerMessages.name.taken` | API only (database key) | stage 5 | stage 6 to 8 |
+| Partner `type`, `partnerRole`, `country` | missing, not in the list | `partnerMessages.type.invalid`, `.partnerRole.invalid`, `.country.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Partner `registeredAddress` | over the limit, not text | `partnerMessages.registeredAddress.max`/`.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `email` (partner and contact) | empty, invalid | `authMessages.email.required`/`.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `phoneCountry`, `phoneNumber` (partner and contact) | number without country, 3 or 15 digits | `authMessages.phoneCountry.invalid`, `.phoneNumber.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `primaryContact` and its fields | missing; empty full name; over the limits | `partnerMessages.primaryContact.required`, `partnerContactMessages.fullName.*`, `.designation.max`, `.projectRole.max` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `partnerId` (choose) | empty, 0, text, too large | `partnerMessages.partnerId.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `partnerId` (choose) | partner already on the project | `partnerMessages.partnerId.alreadyOnProject` | API only | stage 5 | stage 6 to 8 |
+| `primaryContactId` (edit) | missing, null, 0 | `partnerMessages.primaryContactId.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Contact `email` (unique per partner) | email of another contact of the partner | `partnerContactMessages.emailTaken` | API only (database key) | stage 5 | stage 6 to 8 |
+| Add Member: `contactId` or `contact` | neither, or both | `partnerContactMessages.choice` (form-level `_form`) | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Add Member: `contactId` | text; contact already assigned | `partnerContactMessages.contactId.invalid`; `.alreadyAssigned` (API only) | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `projectRole` (Add and Edit Member) | empty, spaces | `partnerContactMessages.projectRole.required` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `status` (partner, member) | missing, unknown | `partnerMessages.status.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| `search` | over 150 characters | `partnerMessages.search.invalid` | `shared/src/schemas/__tests__/partner.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Milestone `name`, `description` | empty, over the limit | `milestoneMessages.name.*`, `.description.max` | `shared/src/schemas/__tests__/milestone.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Milestone `plannedDate` | empty, 30 February, wrong format | `milestoneMessages.plannedDate.invalid` | `shared/src/schemas/__tests__/milestone.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Milestone `status` | missing, unknown | `milestoneMessages.status.invalid` | `shared/src/schemas/__tests__/milestone.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Milestone `actualDate` | completed without one; invalid; after today; set when not completed | `milestoneMessages.actualDate.required`, `.invalid`, `.future`, `.notAllowed` | `shared/src/schemas/__tests__/milestone.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
+| Milestone `criticalPathGate` | "yes" | `milestoneMessages.criticalPathGate.invalid` | `shared/src/schemas/__tests__/milestone.schema.test.js` pass (2026-12-05) | stage 5 | stage 6 to 8 |
 
 ## Not tested
 
