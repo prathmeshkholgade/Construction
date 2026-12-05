@@ -1,0 +1,107 @@
+# Project Structure: Figma pages
+
+Figma file `j2uIqUaCMYu3hH2MWpWn0l` (read-only), section `2019:35587`. Used by `/figma-to-module`. Status: `todo` | `in-progress` | `matches-figma` | `needs-design-answer`.
+
+Page frames are 1440 px desktop frames. Dialogs are 460 px (add, edit, specification), 568 px (Generate), 440 px (delete) and 369 to 405 px (generating, generated). There are no tablet or mobile frames. Business rules: [README.md](README.md). Every frame was read on 2026-12-05.
+
+## Shared parts and our own
+
+The app layout and the general parts come from `feature/app-layout` through `testing`. They are **not built here** (product owner, 2026-12-05). Merge `origin/testing` before the frontend stage.
+
+| Part | Where it comes from | Used on |
+| ---- | ------------------- | ------- |
+| App layout: sidebar, top bar | `feature/app-layout` (`components/layout/`) | Empty state, editor, published structure |
+| `Dialog` | `feature/app-layout` | Every dialog below |
+| `EmptyState` | `feature/app-layout` | Empty state page |
+| `Badge` | `feature/app-layout` | Tree rows (level label, code, specification chips), "PROJECT ROOT", "Level 0", Generate level labels |
+| `CountPill` | `feature/app-layout` | "3 Levels · 9 Nodes Total", "1 ROWS" in the specification dialog, delete impact counts |
+| `SearchInput` | `feature/app-layout` | "Search structure…" |
+| `Avatar`, `DataTableCard` | `feature/app-layout` | Not used by this module |
+| `Button`, `ConfirmDialog`, `Alert`, `LoadFailed`, `Spinner` | `components/ui` (already in `testing`) | Everywhere; `ConfirmDialog` is the base of the delete confirmation; `Spinner` in the generating dialog; `LoadFailed` when the tree cannot load |
+| Form fields | `components/form` (`FormInput`, `FormSelect`) | Every dialog form |
+
+Our own components, in `components/project-structure/`, built only for this module:
+
+| Component | What it is |
+| --------- | ---------- |
+| `StructureTree` | The whole tree: root card, items, expand and collapse, search filtering, drag to reorder among siblings |
+| `StructureRootCard` | The project root: icon, project name, "PROJECT ROOT", WBS ID, "Level 0", and the root's buttons ("Add Level", "Generate") |
+| `StructureTreeRow` | One item: caret, type icon, name, level label, code chip, specification chips, child counts, row buttons (editor) or ⋯ menu (published), drag handle |
+| `StructureItemMenu` | The ⋯ menu: Add specification, Add Level, Edit, Move up, Move down, Delete |
+| `GenerateLevelCard` | One level block of Generate: level and role labels, item type, quantity, prefix, number format, starting point, sequence preview |
+| `SpecificationRows` | The rows of name and value with delete icons, the row count and "Add Another Specification"; used in Add Level and Add Specification |
+
+## Pages with a Figma frame
+
+| Page | Figma frame | Route | Shared parts | Status | Notes |
+| ---- | ----------- | ----- | ------------ | ------ | ----- |
+| Empty state | [2019:36053](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36053) | `/projects/:projectId/structure` | Layout, `EmptyState`, `Button` | todo | Title "Project Structure" and intro, card with "UNCONFIGURED WORK BREAKDOWN STRUCTURE (WBS)", "Build your project structure", text, "Create Project Structure" (only with `project_structure.manage`). "How to create a structure" and "Documentation / Guide" are not built (no content). The line "…before baseline locking." becomes "You can add, rename, reorder or remove items at any time." |
+| Editor, only the root | [2019:36147](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36147) | `/projects/:projectId/structure/edit` | Layout, `Badge`, `Button` | todo | "‹ Create Project Structure". Root card with "Level 0" and "Generate"; under it "+ Add Level" and "Generate". The editor's bottom bar ("Back", "Save as draft", "Publish Structure") is in the next frame and shows here too |
+| Editor, with items | [2019:36237](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36237) | `/projects/:projectId/structure/edit` | Layout, `Badge`, `Button` | todo | Rows with "Add Level 2" / "Add Level 3", "Generate" (levels 1 and 2), pencil, drag handle and ⋯. "+ Add Level 1" under the last level 1 item. Bottom bar: "Back", "Save as draft", "Publish Structure". After publishing, see design question 9 |
+| Published structure | [2019:35588](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35588) | `/projects/:projectId/structure` | Layout, `SearchInput`, `CountPill`, `Badge`, `Button` | todo | Search, "Expand All", "Collapse All", "3 Levels · 9 Nodes Total", root card ("Add Level"), rows with ⋯ only (the row buttons are hidden layers). The root pencil is not built (the project's name is edited in the project module). Footer: "Hierarchy is published." without the sync claim; the "Press ⌘F…" hint becomes "Drag to reorder · Use ⋯ for item actions" |
+| Add Level | [2019:36559](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36559) | Dialog | `Dialog`, form fields, `Button` | needs-design-answer | Title "Add Level" for level 1, "Add Level 2" or "Add Level 3" below. Fields become **Item type**, **Name** and **Code** (DEC-030), each with "0 / 60". "+ Add Specification" opens the rows below. Hidden layer "Field 4: Optional Technical Code" (WBS ID preview): not built |
+| Add Level 2, empty | [2019:37570](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37570) | Dialog | As above | needs-design-answer | Layer name says "Add Level 4", the title says "Add Level 2". Shows the disabled "Add" button while required fields are empty. Use "Add Level" as the button text everywhere (the next frame) |
+| Add Level with a specification | [2019:36626](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36626) | Dialog | As above, `CountPill` | needs-design-answer | `SpecificationRows` inside the dialog, "1 ROWS" counter becomes "1 row" / "2 rows" |
+| Edit Level | [2019:37751](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37751) | Dialog | `Dialog`, form fields, `Button` | needs-design-answer | "Update the details of this project structure." becomes "Update the details of this item." Same three fields as Add Level, filled in, "Save Changes" |
+| Edit Level, disabled save | [2019:37505](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37505) | Dialog | As above | needs-design-answer | "Save" disabled while nothing changed. Use the text "Save Changes" in both states |
+| Add Specification, one row | [2019:37635](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37635) | Dialog | `Dialog`, `CountPill`, `Button` | todo | Opens with the item's saved specifications. Title "Add Specification" when the item has none, "Specifications" when it has some. Button "Save" |
+| Add Specification, two rows | [2019:37685](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37685) | Dialog | As above | todo | The row number shows "1" on both rows in Figma: number them 1, 2, 3 |
+| Generate, level 1 | [2019:36973](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36973) | Dialog | `Dialog`, `Badge`, form fields, `Button` | todo | One `GenerateLevelCard`, "Add Hierarchy Level (L2)", Cancel, "Generate Structure". "Level Name" is the item type; "Node Quantity" the quantity per parent |
+| Generate, levels 1 and 2 | [2019:37100](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37100) | Dialog | As above | todo | Second card "LEVEL 2 · SUB-CONTAINER", "Add Hierarchy Level (L3)" |
+| Generate, levels 1 to 3 | [2019:37269](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37269) | Dialog | As above | todo | Third card "LEVEL 3 · TERMINAL NODES". No more add button; note "A maximum of 3 hierarchy levels can be created per structure." Level 3 labels say "FORMAT" and "START": use "NUMBER FORMAT" and "STARTING POINT" like the others. The ⋮⋮ handle on each card is not built (cards cannot be reordered: the order is the depth); a level card can be removed with a remove button (last card only) |
+| Generate, help tooltips | [2019:37888](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37888), [2019:38000](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-38000), [2019:38112](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-38112) | Tooltips in the Generate dialog | `GenerateLevelCard` | todo | Texts: "Name of nodes at this hierarchy level. (e.g. Tower, Block, place, etc)", "Number of nodes to generate at this hierarchy level. (e.g. 1,2,3 or etc)", "Short identifier added before the generated sequence.", "Format used to number generated nodes.", "Number or character from which the sequence begins." Shown on hover and on keyboard focus of the ⓘ icon. Texts go to `shared/` messages |
+| Number format options | [2019:37077](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37077) | Select in Generate | `FormSelect` | todo | "01, 02, 03…" and "A, B, C…" |
+| Item menu, level 1 and 2 | [2019:37089](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37089) | ⋯ menu | `StructureItemMenu` | needs-design-answer | Figma: View Activity, Add specification, Add Level, Edit, Delete. Built: Add specification, Add Level, Edit, **Move up**, **Move down**, Delete. "View Activity" is not built |
+| Item menu, level 3 | [2019:37084](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37084) | ⋯ menu | `StructureItemMenu` | needs-design-answer | Figma: Add specification, Delete. Built: Add specification, Edit, Move up, Move down, Delete |
+| Delete confirmation | [2019:37816](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37816) | Dialog | `ConfirmDialog`, `CountPill` | todo | "Delete Structure?" becomes "Delete item?". "You are about to delete 'Tower A'." The red box names the direct children and counts everything below; "IMPACT:" shows one pill per item type with its count, the deleted item first. Without children: "This item has no items below it." Button "Delete" |
+| Generating | [2019:37858](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37858) | Dialog | `Dialog`, `Spinner` | needs-design-answer | "Generating Project Structure", "Please wait while we create your project structure." The "65%" ring becomes the spinner without a number (DEC-033); the "PROCESSING WORK PACKAGES…" pill becomes "Creating N items…" |
+| Structure generated | [2019:37880](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37880) | Dialog | `Dialog` | todo | "Structure Generated", "Your project structure has been created successfully." Closes by itself after 2 seconds, or on click or Escape |
+| Item detail (Assigned Activities) | [2019:36749](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36749) | Not built | | out of scope | Shows Planning & Scheduling activities and "View In Gantt Chart". Hidden layers: KPI cards, overall progress, per-activity progress bars. Belongs to a later module |
+
+## Screens without a Figma frame
+
+No Figma, build our own: made in code from the tokens, type and components of the frames above.
+
+| Screen | Route or place | Based on | Content |
+| ------ | -------------- | -------- | ------- |
+| Draft, for a user who cannot manage | `/projects/:projectId/structure` | Empty state | The empty state without "Create Project Structure", and the line "The project structure has not been published yet." |
+| Draft, for a user who can manage | `/projects/:projectId/structure` | Empty state | A draft with items opens the editor directly. A draft without items (every item deleted) shows the empty state |
+| Publish confirmation | Dialog from "Publish Structure" | `ConfirmDialog` | "Publish the structure?", "Everyone who can view this project will see it. You can still change it after publishing.", Cancel and "Publish" |
+| Published, success | Message on the published page | `Alert` | "Structure published." |
+
+## States without a Figma frame
+
+No Figma, build our own.
+
+| State | Where | What it shows |
+| ----- | ----- | ------------- |
+| Loading | Structure page, editor | `Spinner` in the card while the tree loads |
+| Load failed | Structure page, editor | `LoadFailed` with "Try again" |
+| Project not found or of another organization | Structure page | The app's not-found page (API 404) |
+| No search results | Published page | In the tree card: "No items match '<text>'." and a "Clear search" link |
+| Search results | Published page | Matching items with all their ancestors, expanded; the match highlighted in the name or code |
+| Form errors | Every dialog form | The shared message under the field; API errors that are not field errors in an `Alert` at the top of the dialog |
+| Save in progress | Every dialog | The submit button disabled, with `Spinner` |
+| Generate refused | Generate dialog | The message (code clash, more than 500 items, more than 2,000 in the project) in an `Alert`; the clashing code named |
+| Fourth level | Level 3 rows | No "Add Level" and no "Generate" on level 3 items |
+| Limit of 2,000 reached | Editor, published page | "Add Level" and "Generate" disabled, with the reason as a tooltip |
+| Reorder in progress or failed | Tree | The row stays in its new place while saving; on failure it goes back and an `Alert` says why |
+| Move up / Move down at an edge | ⋯ menu | Move up not shown on the first sibling, Move down not shown on the last |
+| Read-only user | Published page | No ⋯ menus, no root "Add Level", no drag handles |
+| Narrow screens (375 px and up) | Every page | Tree rows wrap: chips under the name, buttons in the ⋯ menu only; Generate's three fields stack in one column; dialogs use the full width less a margin |
+
+## Design questions
+
+Each has a recommended answer. They are applied in the table above unless the product owner says otherwise.
+
+1. **Add and Edit Level have two fields, but an item needs three (DEC-030).** Recommended: three fields in this order: Item type ("e.g. Tower, Floor, Unit"), Name ("e.g. Tower A, Floor 01"), Code ("e.g. T-A, FL-01"). Same style, each with its "0 / 60" counter.
+2. **The disabled button reads "Add" in one frame and "+ Add Level" in another; "Save" and "Save Changes" likewise.** Recommended: always "+ Add Level" and "Save Changes", disabled until the form can be sent.
+3. **Generate's ⋮⋮ handle on each level card.** Recommended: not built, because a card's order is its depth. The last card gets a small remove button instead, so a level added by mistake can be taken away.
+4. **The generating ring shows "65%".** Recommended: a spinner without a number, because generating is one request (DEC-033).
+5. **The published footer claims sync with Drawing Sheets and RFIs, and the empty state mentions "baseline locking".** Recommended: "Hierarchy is published." and "You can add, rename, reorder or remove items at any time.", because neither feature exists.
+6. **The level 3 menu has only Add specification and Delete.** Recommended: add Edit, Move up and Move down on every level, as agreed in stage 1 (question 11).
+7. **The specification dialog numbers every row "1", and says "1 ROWS".** Recommended: number rows 1, 2, 3 and say "1 row" / "2 rows".
+8. **The root card's pencil, "Documentation / Guide" and "How to create a structure".** Recommended: not built (stage 1, question 13).
+9. **After publishing, where is the editor?** Figma's published page has the ⋯ menus and the root's "Add Level", which cover every change. Recommended: the published page is where changes are made after publishing; the editor route stays reachable from the browser but has no link once published.
+10. **Where the item type shows in the tree.** Figma shows only the name and code. Recommended: the item type is shown only in the counts ("3 Floors") and as the tooltip of the row's type icon, so the rows stay as in Figma.
+11. **Row icons per item type (tower, floor, unit, clubhouse).** Figma uses a different icon per kind, but item types are free text. Recommended: one icon per level (level 1 building, level 2 layers, level 3 door), taken from Figma's three icons.

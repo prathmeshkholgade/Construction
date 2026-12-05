@@ -1,6 +1,6 @@
 # Project Structure (the project's breakdown, or WBS)
 
-Status: scope (stage 1) answered by the product owner on 2026-12-05 (questions 1 to 14, all as recommended, with two changes to 3 and 11). Waiting for approval of this spec. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-030 to DEC-035. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md) (stage 2). Tables: [db.md](db.md) (stage 3).
+Status: scope (stage 1) answered by the product owner on 2026-12-05 (questions 1 to 14, all as recommended, with two changes to 3 and 11). Spec approved by the product owner on 2026-12-05. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-030 to DEC-035. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md). Tables: [db.md](db.md) (stage 3).
 
 ## Purpose and users
 
@@ -142,11 +142,16 @@ Designed in stage 3. Expected entities, to be confirmed there: [db.md](db.md).
 
 ## Interfaces
 
-Written in stage 4 (API contract). Every route uses `authenticate`, then `authorize(<permission>)` from the table above, and every query filters by `req.auth.organizationId` (DEC-012).
+The endpoint table is written in stage 4 (API contract). Fixed now (product owner, 2026-12-05):
+
+- **Own router.** Every endpoint of this module lives in `backend/src/modules/project-structure/` (routes, controller, service, repository, tests). Its router is mounted at **`/api/projects/:projectId/structure`** with one added line in `backend/src/routes/index.js`, separate from the project module's router.
+- **`/projects` belongs to the project module.** This module never edits the project module's router or files, and adds no route to it.
+- Every route uses `authenticate`, then `authorize(<permission>)` from the table above. The service first loads the project by `:projectId` **and** `req.auth.organizationId`; a project of another organization is a 404 (DEC-002, DEC-012).
+- Screen parts: the app layout and the general parts come from `feature/app-layout` through `testing`; this module builds only its own tree and form parts ([figma.md](figma.md#shared-parts-and-our-own)).
 
 ## UI/design references
 
-Figma file `j2uIqUaCMYu3hH2MWpWn0l`, section `2019:35587`. Page registry, screens without a frame and design questions: [figma.md](figma.md) (stage 2).
+Figma file `j2uIqUaCMYu3hH2MWpWn0l`, section `2019:35587`. Page registry, shared and own components, screens and states without a frame, and design questions: [figma.md](figma.md).
 
 ## Dependencies
 
