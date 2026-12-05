@@ -1,7 +1,7 @@
 import { LIMITS, partnerMessages } from '@construction/shared';
 import { ExpressError } from '../../utils/ExpressError.js';
 import { inTransaction } from '../../utils/inTransaction.js';
-import { toDuplicateFieldError } from './duplicates.js';
+import { duplicateKeyName, toDuplicateFieldError } from './duplicates.js';
 import {
   presentAvailablePartner,
   presentPartnerDetail,
@@ -162,5 +162,83 @@ export async function addPartnerToProject(organizationId, projectId, fields) {
     });
   } catch (error) {
     throw toDuplicateFieldError(error); // the unique key is the safety net
+  }
+}
+
+/** The project partner of a partner on this project, its partner row locked; 404 otherwise. */
+async function lockPartnerOnProject(organizationId, projectId, partnerId, transaction) {
+  await requireProject(organizationId, projectId, transaction);
+  const partner = await partnerRepository.lockPartner(organizationId, partnerId, transaction);
+  const projectPartner =
+    partner &&
+    (await partnerRepository.findProjectPartner(organizationId, projectId, partnerId, transaction));
+  if (!projectPartner) throw new ExpressError('NOT_FOUND');
+  return { partner, projectPartner };
+}
+
+/**
+ * Edit Organization: the partner (on every project), its role on this project, the chosen primary
+ * contact and that contact's details. Switching the primary changes no assignment (db.md rule 2).
+ */
+export async function updatePartner(organizationId, projectId, partnerId, fields) {
+  const { partnerRole, primaryContactId, primaryContact, ...partnerFields } = fields;
+  try {
+    return await inTransaction(async (transaction) => {
+      const { partner, projectPartner } = await lockPartnerOnProject(
+        organizationId,
+        projectId,
+        partnerId,
+        transaction,
+      );
+      const sameName = await partnerRepository.findPartnerByName(
+        organizationId,
+        partnerFields.name,
+        transaction,
+      );
+      if (sameName && sameName.id !== partnerId) throw nameTaken(sameName.id);
+      const contact = await partnerRepository.findContactOfPartner(
+        partnerId,
+        primaryContactId,
+        transaction,
+      );
+      if (!contact) {
+        throw new ExpressError('VALIDATION_ERROR', {
+          fields: { primaryContactId: [partnerMessages.primaryContactId.invalid] },
+        });
+      }
+      await partnerRepository.updatePartner(
+        partner,
+        {
+          ...partnerFields,
+          registeredAddress: partnerFields.registeredAddress || null,
+          primaryContactId,
+        },
+        transaction,
+      );
+      await partnerRepository.updateContact(
+        contact,
+        { ...primaryContact, designation: primaryContact.designation || null },
+        transaction,
+      );
+      await partnerRepository.updateProjectPartner(
+        projectPartner.id,
+        organizationId,
+        { partnerRole },
+        transaction,
+      );
+      return getPartner(organizationId, projectId, partnerId, transaction);
+    });
+  } catch (error) {
+    // A name saved by someone else between the check and the update: find whose it is.
+    if (duplicateKeyName(error) === 'uq_partners_organization_id_name') {
+      const sameName = await partnerRepository.findPartnerByName(
+        organizationId,
+        partnerFields.name,
+      );
+      throw nameTaken(sameName?.id ?? null);
+    }
+    throw toDuplicateFieldError(error, {
+      fields: { uq_partner_contacts_partner_id_email: 'primaryContact.email' },
+    });
   }
 }

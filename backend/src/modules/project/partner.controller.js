@@ -47,3 +47,16 @@ export async function addPartnerToProject(req, res) {
     { status: 201 },
   );
 }
+
+export async function updatePartner(req, res) {
+  const { projectId, partnerId } = req.validated.params;
+  sendSuccess(
+    res,
+    await partnerService.updatePartner(
+      req.auth.organizationId,
+      projectId,
+      partnerId,
+      req.validated.body,
+    ),
+  );
+}

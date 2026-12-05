@@ -132,3 +132,21 @@ export function findProjectPartner(organizationId, projectId, partnerId, transac
     transaction,
   });
 }
+
+/** A contact of this partner, or null. */
+export function findContactOfPartner(partnerId, contactId, transaction) {
+  return PartnerContact.findOne({ where: { id: contactId, partnerId }, transaction });
+}
+
+export function updatePartner(partner, values, transaction) {
+  return partner.update(values, { transaction });
+}
+
+export function updateContact(contact, values, transaction) {
+  return contact.update(values, { transaction });
+}
+
+/** Changes a project partner by id, with the project and organization filter. */
+export function updateProjectPartner(id, organizationId, values, transaction) {
+  return ProjectPartner.update(values, { where: { id, organizationId }, transaction });
+}

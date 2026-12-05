@@ -5,6 +5,7 @@ import {
   PERMISSIONS,
   projectParamsSchema,
   projectPartnerParamsSchema,
+  updatePartnerSchema,
 } from '@construction/shared';
 import { Router } from 'express';
 import { authorize } from '../../middlewares/authorize.js';
@@ -48,4 +49,10 @@ partnerRoutes.get(
   canView,
   validate({ params: projectPartnerParamsSchema }),
   asyncWrap(partnerController.getPartner),
+);
+partnerRoutes.put(
+  '/:partnerId',
+  canManage,
+  validate({ params: projectPartnerParamsSchema, body: updatePartnerSchema }),
+  asyncWrap(partnerController.updatePartner),
 );
