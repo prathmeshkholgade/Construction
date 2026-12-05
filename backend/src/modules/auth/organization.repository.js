@@ -1,7 +1,9 @@
-import { Organization, OrganizationMember, Role } from '../../models/index.js';
+import { Organization, OrganizationMember, Role, User } from '../../models/index.js';
 
-export function createOrganization(organization, transaction) {
-  return Organization.create(organization, { transaction });
+/** Read back after the insert, so createdAt is the stored value (whole seconds), as on a read. */
+export async function createOrganization(organization, transaction) {
+  const created = await Organization.create(organization, { transaction });
+  return created.reload({ transaction });
 }
 
 /** One of the built-in roles, such as "Super Administrator". */
@@ -25,4 +27,23 @@ export function createMembership({ userId, organization, role, lastUsedAt }, tra
 
 export function findOrganizationById(id) {
   return Organization.findByPk(id);
+}
+
+/** A membership with its organization, the organization's owner and the role. */
+export function findMembershipWithOwner(userId, organizationId) {
+  return OrganizationMember.findOne({
+    where: { userId, organizationId },
+    include: [
+      {
+        model: Organization,
+        as: 'organization',
+        include: {
+          model: User,
+          as: 'owner',
+          attributes: ['id', 'firstName', 'lastName', 'displayName'],
+        },
+      },
+      { model: Role, as: 'role', attributes: ['id', 'name'] },
+    ],
+  });
 }

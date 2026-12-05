@@ -188,3 +188,46 @@ describe('a 403 that names an onboarding step', () => {
     },
   );
 });
+
+describe('403 ORGANIZATION_SUSPENDED (DEC-013)', () => {
+  beforeEach(() => {
+    server.use(
+      http.get(apiUrl('/suspended'), () => errorResponse(ERROR_CODES.ORGANIZATION_SUSPENDED)),
+    );
+  });
+
+  test('marks the session without a refresh, and the page still gets the error', async () => {
+    await expect(axiosClient.get('/suspended')).rejects.toMatchObject({
+      response: { status: 403 },
+    });
+    expect(auth().organizationSuspended).toBe(true);
+    expect(refreshCalls).toBe(0);
+  });
+
+  test('a refresh for the same organization keeps the mark; another session clears it', async () => {
+    await axiosClient.get('/suspended').catch(() => {});
+    store.dispatch(sessionSet(makeSession({ accessToken: 'refreshed' })));
+    expect(auth().organizationSuspended).toBe(true);
+    store.dispatch(sessionSet(makeSession({ organization: { id: 2, name: 'Other' } })));
+    expect(auth().organizationSuspended).toBe(false);
+  });
+
+  test('logging out clears it', async () => {
+    await axiosClient.get('/suspended').catch(() => {});
+    store.dispatch(sessionEnded());
+    expect(auth().organizationSuspended).toBe(false);
+  });
+
+  test('an answer for a token that was replaced meanwhile does not mark the new session', async () => {
+    server.use(
+      http.get(apiUrl('/suspended'), () => {
+        // Another user logs in while this answer is on its way.
+        store.dispatch(sessionSet(makeSession({ accessToken: 'other', user: { id: 9 } })));
+        return errorResponse(ERROR_CODES.ORGANIZATION_SUSPENDED);
+      }),
+    );
+    await axiosClient.get('/suspended').catch(() => {});
+    expect(auth().accessToken).toBe('other');
+    expect(auth().organizationSuspended).toBe(false);
+  });
+});

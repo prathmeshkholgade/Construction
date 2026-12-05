@@ -95,6 +95,10 @@ export const createOrganization = callService(
   authService.createOrganization,
 );
 /** Resolves to an object URL of the image: see useImageUrl. */
+export const loadCurrentOrganization = callService(
+  'auth/loadCurrentOrganization',
+  authService.getCurrentOrganization,
+);
 export const loadImage = callService('auth/loadImage', authService.loadImage);
 
 // The session object of the API. In memory only: never copy the access token to localStorage or
@@ -112,14 +116,21 @@ const initialState = {
   ...NO_SESSION,
   /** Why there is no user any more: 'loggedOut', 'ended' or null. */
   exit: null,
+  /** The API answered 403 ORGANIZATION_SUSPENDED for the active organization (DEC-013). */
+  organizationSuspended: false,
   startup: { status: REQUEST_STATUS.idle, error: null },
 };
 
+/** A new session of the same user for the same organization stays suspended: a refresh keeps it. */
 const setSession = (state, { payload }) => {
-  Object.assign(state, NO_SESSION, payload, { exit: null });
+  const isSame =
+    state.user?.id === payload.user?.id &&
+    (state.organization?.id ?? null) === (payload.organization?.id ?? null);
+  const organizationSuspended = state.organizationSuspended && isSame;
+  Object.assign(state, NO_SESSION, payload, { exit: null, organizationSuspended });
 };
 const removeSession = (exit) => (state) => {
-  Object.assign(state, NO_SESSION, { exit });
+  Object.assign(state, NO_SESSION, { exit, organizationSuspended: false });
 };
 
 const authSlice = createSlice({
@@ -129,6 +140,9 @@ const authSlice = createSlice({
     sessionSet: setSession,
     /** The server no longer accepts the session. */
     sessionEnded: removeSession('ended'),
+    organizationSuspended: (state) => {
+      if (state.user) state.organizationSuspended = true;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -158,7 +172,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { sessionSet, sessionEnded } = authSlice.actions;
+export const { sessionSet, sessionEnded, organizationSuspended } = authSlice.actions;
 export const authReducer = authSlice.reducer;
 
 export const selectUser = (state) => state.auth.user;
@@ -170,4 +184,5 @@ export const selectHasPermission = (permission) => (state) =>
   state.auth.permissions.includes(permission);
 export const selectResendAt = (state) => state.auth.resendAt;
 export const selectExit = (state) => state.auth.exit;
+export const selectOrganizationSuspended = (state) => state.auth.organizationSuspended;
 export const selectStartup = (state) => state.auth.startup;

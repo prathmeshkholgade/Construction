@@ -25,7 +25,7 @@ Users: someone new who sets up an organization, and returning users of any role.
 - Working Google and Apple sign-in
 - Team invitations, and the admin screens for members, roles and permissions
 - Change password and changing a verified email (no Figma screens)
-- An organization switcher, and creating a second organization in the UI
+- An organization switcher, and creating a second organization in the UI. The switcher is future work for when invitations exist; until then a member of a suspended organization sees a clear screen with "Log out" (DEC-013)
 - Viewing, editing or deleting one project, per-project teams, and the dashboard's data
 - Deleting users, organizations or projects
 - A list of signed-in devices
@@ -177,7 +177,7 @@ All paths start with `/api`. Bodies are JSON, except the two forms with an image
 | PUT `/account/profile` | Verified | `profileSchema`, file `photo` | 200 Session | |
 | GET `/account/photo` | Verified | none | 200 image | 404 |
 | POST `/organizations` | Verified, with a profile | `createOrganizationSchema`, file `logo` | 201 `{ organization, session }`. The session has a new access token for this organization | 403 `PROFILE_INCOMPLETE`, 409 `ORGANIZATION_EXISTS` |
-| GET `/organizations/current` | Any membership | none | 200 Organization | |
+| GET `/organizations/current` | Any membership | none | 200 Organization, with the role of the user who asks | 403 `ORGANIZATION_SUSPENDED`: the frontend shows the suspended screen (DEC-013) |
 | GET `/organizations/current/logo` | Any membership | none | 200 image | 404 |
 | GET `/projects` | `projects.view` | Query: `listProjectsQuerySchema` | 200 list of Project, newest first. `meta`: `{ page, pageSize, total, activeCount }` | |
 | POST `/projects` | `projects.create` | `createProjectSchema` | 201 Project | |

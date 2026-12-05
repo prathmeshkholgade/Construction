@@ -9,5 +9,7 @@ export const ROUTE_PATHS = {
   resetSuccess: '/reset-password/success',
   profile: '/onboarding/profile',
   organization: '/onboarding/organization',
+  organizationReady: '/onboarding/ready',
   projects: '/projects',
+  createProject: '/projects/new',
 };

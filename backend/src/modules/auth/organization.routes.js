@@ -20,6 +20,11 @@ organizationRoutes.post(
   asyncWrap(organizationController.createOrganization),
 );
 organizationRoutes.get(
+  '/current',
+  asyncWrap(authorize()),
+  asyncWrap(organizationController.getCurrentOrganization),
+);
+organizationRoutes.get(
   '/current/logo',
   asyncWrap(authorize()),
   asyncWrap(organizationController.sendLogo),

@@ -6,6 +6,7 @@ import { ROUTE_PATHS } from '../constants/routePaths.js';
 import { ChangeEmail } from '../pages/auth/ChangeEmail/ChangeEmail.jsx';
 import { CreateOrganization } from '../pages/auth/CreateOrganization/CreateOrganization.jsx';
 import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
+import { OrganizationReady } from '../pages/auth/OrganizationReady/OrganizationReady.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
 import { ResetSuccess } from '../pages/auth/ResetPassword/ResetSuccess.jsx';
@@ -37,10 +38,22 @@ export function AppRoutes() {
           <Route element={<OnboardingRoute step={ONBOARDING_STEPS.profile} />}>
             <Route path={ROUTE_PATHS.profile} element={<Profile />} />
           </Route>
-          <Route element={<OnboardingRoute step={ONBOARDING_STEPS.organization} />}>
+          <Route
+            element={
+              <OnboardingRoute
+                step={ONBOARDING_STEPS.organization}
+                donePath={ROUTE_PATHS.organizationReady}
+              />
+            }
+          >
             <Route path={ROUTE_PATHS.organization} element={<CreateOrganization />} />
           </Route>
+          <Route path={ROUTE_PATHS.organizationReady} element={<OrganizationReady />} />
           <Route path={ROUTE_PATHS.projects} element={<Placeholder title="Projects" />} />
+          <Route
+            path={ROUTE_PATHS.createProject}
+            element={<Placeholder title="Create Project" />}
+          />
         </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}

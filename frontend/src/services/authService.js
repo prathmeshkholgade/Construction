@@ -118,3 +118,9 @@ export async function loadImage(imagePath) {
   const { data } = await axiosClient.get(imagePath, { responseType: 'blob' });
   return URL.createObjectURL(data);
 }
+
+/** The active organization: the Organization object of the API contract. */
+export async function getCurrentOrganization() {
+  const { data } = await axiosClient.get(API_ENDPOINTS.organizations.current);
+  return data.data;
+}

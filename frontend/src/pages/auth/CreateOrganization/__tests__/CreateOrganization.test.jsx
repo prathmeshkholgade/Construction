@@ -62,6 +62,12 @@ const created = () =>
 function answerCreate(respond = created) {
   const sent = {};
   server.use(
+    http.get(apiUrl('/organizations/current'), () =>
+      HttpResponse.json({
+        success: true,
+        data: { ...ORGANIZATION, type: 'company', status: 'active', createdAt: '2026-12-05' },
+      }),
+    ),
     http.post(apiUrl('/organizations'), async ({ request }) => {
       sent.body = await request.formData();
       return respond();
@@ -114,14 +120,16 @@ test('starts with India as the country, and step 4 is current', () => {
   expect(screen.getByText(/PNG, JPG or WebP up to 5MB/)).toBeInTheDocument();
 });
 
-test('creating sends the form and finishes onboarding with the new session', async () => {
+test('creating sends the form, finishes onboarding and opens the ready screen', async () => {
   const sent = answerCreate();
   const { store } = open();
   await fillIn();
   expect(screen.getByText('AT')).toBeInTheDocument();
   await submit();
 
-  expect(await screen.findByRole('heading', { name: 'Projects' })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { name: 'Your Organization Is Ready!' }),
+  ).toBeInTheDocument();
   expect(Object.fromEntries(sent.body)).toEqual({
     name: 'Acme Technologies Inc.',
     type: 'company',
@@ -249,7 +257,7 @@ describe('logo', () => {
     await userEvent.upload(logoInput(), fileOf('logo.png', 'image/png'));
     await fillIn();
     await submit();
-    await screen.findByRole('heading', { name: 'Projects' });
+    await screen.findByRole('heading', { name: 'Your Organization Is Ready!' });
     expect(sent.body.has('logo')).toBe(true);
   });
 

@@ -1,6 +1,7 @@
 import { ERROR_CODES } from '@construction/shared';
 import { API_ENDPOINTS } from '../constants/apiEndpoints.js';
 import {
+  organizationSuspended,
   selectAccessToken,
   selectNextStep,
   selectUser,
@@ -17,7 +18,8 @@ const STEP_CODES = [ERROR_CODES.EMAIL_NOT_VERIFIED.code, ERROR_CODES.ORGANIZATIO
  * Adds the Bearer token to requests. On a 401 it refreshes the session once and repeats the
  * request. On a 403 EMAIL_NOT_VERIFIED or ORGANIZATION_REQUIRED it refreshes the session once,
  * so the routes lead to its nextStep, and repeats the request only when no step is left (another
- * organization was opened). Other 403 codes go to the page, which shows the message.
+ * organization was opened). A 403 ORGANIZATION_SUSPENDED also marks the session, so the app shows
+ * one screen for it (DEC-013). Other 403 codes go to the page, which shows the message.
  * Returns a function that removes the interceptors.
  */
 export function setupInterceptors(store) {
@@ -59,6 +61,14 @@ export function setupInterceptors(store) {
 
   const responseId = axiosClient.interceptors.response.use(undefined, async (error) => {
     const { config, response } = error;
+    if (
+      response?.status === 403 &&
+      response.data?.error?.code === ERROR_CODES.ORGANIZATION_SUSPENDED.code &&
+      config?.usedToken &&
+      config.usedToken === readToken()
+    ) {
+      store.dispatch(organizationSuspended());
+    }
     const canRetry =
       config && !config.hasRetried && !config.url.startsWith(API_ENDPOINTS.auth.prefix);
     const isStep = response?.status === 403 && STEP_CODES.includes(response.data?.error?.code);

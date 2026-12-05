@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   },
   organizations: {
     create: '/organizations',
+    current: '/organizations/current',
   },
   account: {
     verifyEmail: '/account/email/verify',

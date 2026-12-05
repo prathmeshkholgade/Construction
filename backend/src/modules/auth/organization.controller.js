@@ -12,6 +12,14 @@ export async function createOrganization(req, res) {
   sendSuccess(res, result, { status: 201 });
 }
 
+/** The active organization, after authorize checked the membership and the status. */
+export async function getCurrentOrganization(req, res) {
+  sendSuccess(
+    res,
+    await organizationService.getCurrentOrganization(req.auth.user.id, req.auth.organizationId),
+  );
+}
+
 /** Only the logo of the active organization, after authorize checked the membership. */
 export async function sendLogo(req, res) {
   const logoFile = await organizationService.findLogoFile(req.auth.organizationId);

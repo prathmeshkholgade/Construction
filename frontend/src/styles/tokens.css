@@ -36,6 +36,11 @@
   --color-danger-soft: #fef2f2;
   --color-success: #166534;
   --color-success-soft: #f0fdf4;
+  /* The "ACTIVE" badge and the crest of the ready screen. */
+  --color-active: #047857;
+  --color-active-soft: #ecfdf5;
+  --color-active-dot: #10b981;
+  --color-warm: #fe932c;
 
   --color-brand-from: #002849;
   --color-brand-to: #2d4068;

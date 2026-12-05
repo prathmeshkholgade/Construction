@@ -59,6 +59,14 @@ export async function createOrganization(auth, fields, logoFile) {
   });
 }
 
+/** The organization of a membership that authorize found, with the role of this user in it. */
+export async function getCurrentOrganization(userId, organizationId) {
+  const membership = await organizationRepository.findMembershipWithOwner(userId, organizationId);
+  if (!membership) throw new ExpressError('NOT_FOUND');
+  const { organization, role } = membership;
+  return presentOrganization(organization, { owner: organization.owner, role: role.name });
+}
+
 /** The logo file of the active organization, or null. */
 export async function findLogoFile(organizationId) {
   const organization = await organizationRepository.findOrganizationById(organizationId);

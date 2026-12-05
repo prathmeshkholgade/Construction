@@ -10,8 +10,11 @@ export const sizes = (frameHeight) => [
   [375, 812],
 ];
 
-/** Never scrolls sideways, scrolls down only if allowed, and looks like the stored screenshot. */
-export async function checkLook(page, name, [width, height], { canScroll = false } = {}) {
+/**
+ * Never scrolls sideways, scrolls down only if allowed, and looks like the stored screenshot.
+ * mask: locators of values that change from run to run, such as an ID or a date.
+ */
+export async function checkLook(page, name, [width, height], { canScroll = false, mask } = {}) {
   await page.setViewportSize({ width, height });
   await page.evaluate(() => document.fonts.ready);
   const overflow = await page.evaluate(() => {
@@ -20,5 +23,5 @@ export async function checkLook(page, name, [width, height], { canScroll = false
   });
   expect(overflow.x).toBe(0);
   if (!canScroll) expect(overflow.y).toBe(0);
-  await expect(page).toHaveScreenshot(`${name}-${width}.png`, { fullPage: canScroll });
+  await expect(page).toHaveScreenshot(`${name}-${width}.png`, { fullPage: canScroll, mask });
 }

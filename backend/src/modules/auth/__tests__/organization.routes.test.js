@@ -311,3 +311,62 @@ describe('POST /api/organizations', () => {
     expect((await request(app).post('/api/organizations').send(FIELDS)).status).toBe(401);
   });
 });
+
+describe('GET /api/organizations/current', () => {
+  const readCurrent = (token) =>
+    request(app).get('/api/organizations/current').set('Authorization', `Bearer ${token}`);
+
+  test('returns the active organization, with the role of the user who asks', async () => {
+    const owner = await addUser({ displayName: 'Shivam G.' });
+    const { organization, session } = (await create(owner)).body.data;
+
+    const res = await readCurrent(session.accessToken);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, data: organization });
+    expect(res.body.data.ownerName).toBe('Shivam G.');
+
+    // Another member sees the same organization, with their own role and the owner's name.
+    const member = await addUser({ firstName: 'Asha', lastName: 'Patil' });
+    const saved = await Organization.findByPk(organization.id);
+    await createMembership(undefined, member, saved, await findBuiltInRole(undefined, 'Member'));
+    const asMember = await readCurrent(tokenOf(member, organization.id));
+    expect(asMember.status).toBe(200);
+    expect(asMember.body.data).toEqual({ ...organization, role: 'Member' });
+  });
+
+  test('without a membership in the organization of the token, the answer is 403', async () => {
+    const owner = await addUser();
+    const { organization } = (await create(owner)).body.data;
+    const stranger = await addUser();
+    for (const token of [tokenOf(stranger), tokenOf(stranger, organization.id)]) {
+      const res = await readCurrent(token);
+      expect(res.status).toBe(403);
+      expect(res.body).toEqual(errorBody('ORGANIZATION_REQUIRED'));
+    }
+  });
+
+  test('a suspended organization gives 403 ORGANIZATION_SUSPENDED', async () => {
+    const owner = await addUser();
+    const { organization, session } = (await create(owner)).body.data;
+    await Organization.update({ status: 'suspended' }, { where: { id: organization.id } });
+    const res = await readCurrent(session.accessToken);
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual(errorBody('ORGANIZATION_SUSPENDED'));
+  });
+
+  test.each([
+    ['an unverified user', { emailVerifiedAt: null }, 403, 'EMAIL_NOT_VERIFIED'],
+    ['a blocked user', { status: 'blocked' }, 401, 'UNAUTHORIZED'],
+  ])('%s is refused', async (_name, changes, status, code) => {
+    const owner = await addUser();
+    const { session } = (await create(owner)).body.data;
+    await owner.update(changes);
+    const res = await readCurrent(session.accessToken);
+    expect(res.status).toBe(status);
+    expect(res.body.error.code).toBe(code);
+  });
+
+  test('needs a login', async () => {
+    expect((await request(app).get('/api/organizations/current')).status).toBe(401);
+  });
+});

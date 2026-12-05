@@ -8,8 +8,8 @@ import { LoginPage } from '../../pages/auth/Login.page.js';
 import { ProfilePage } from '../../pages/auth/Profile.page.js';
 
 const PATH = '/onboarding/organization';
-// Until AUTH-011 builds "Your organization is ready", a finished onboarding opens the project list.
-const DONE_PATH = '/projects';
+// Creating the organization opens "Your organization is ready" (AUTH-011).
+const DONE_PATH = '/onboarding/ready';
 let organizationPage;
 test.beforeEach(({ page }) => {
   organizationPage = new CreateOrganizationPage(page);
@@ -54,8 +54,9 @@ test('create an organization without a logo; onboarding is finished', async ({ p
 
   await page.getByRole('button', { name: 'Log out' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
+  // Logging in again opens the project list; the finished step leads to the ready screen.
   await logIn(page, user.email);
-  await expect(page).toHaveURL(DONE_PATH);
+  await expect(page).toHaveURL('/projects');
   await page.goto(PATH);
   await expect(page).toHaveURL(DONE_PATH);
 });
