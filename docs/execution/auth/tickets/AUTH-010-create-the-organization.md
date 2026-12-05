@@ -27,6 +27,8 @@ The user enters the details of their organization and can add a logo. They becom
 ## Note from AUTH-008
 
 - Since AUTH-008, `ProtectedRoute` sends a user with an unfinished step to that step. The approved "Back" on this page goes to the profile page, so `ProtectedRoute` must let the profile page open during the organization step.
+- Since AUTH-009 the profile page is also behind `OnboardingRoute step="profile"` (`routes/AppRoutes.jsx`), which leads away once the profile is complete. The exception for "Back" goes there too. Saving the profile again keeps the photo unless a new one is sent or `removePhoto` is true.
+- For the logo, reuse `components/form/ImagePicker.jsx` and `middlewares/uploadImage.js` (with the field `logo`), and `useImageUrl` for `logoPath`.
 
 ## Out of scope
 

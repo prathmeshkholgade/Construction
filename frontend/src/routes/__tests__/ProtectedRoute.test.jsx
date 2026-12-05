@@ -25,7 +25,7 @@ test.each([
 
 test.each([
   [ONBOARDING_STEPS.verifyEmail, 'Verify Your Email'],
-  [ONBOARDING_STEPS.profile, 'Complete your profile'],
+  [ONBOARDING_STEPS.profile, 'Complete Your Profile'],
   [ONBOARDING_STEPS.organization, 'Create your organization'],
   [null, 'Projects'],
 ])('a logged-in user with the next step %s is led away from the login page', (nextStep, title) => {
@@ -73,7 +73,7 @@ test.each(['//example.com', '/\\example.com', 'https://example.com', undefined, 
 describe('an unfinished onboarding step', () => {
   test.each([
     [ONBOARDING_STEPS.verifyEmail, ROUTE_PATHS.projects, 'Verify Your Email'],
-    [ONBOARDING_STEPS.profile, ROUTE_PATHS.organization, 'Complete your profile'],
+    [ONBOARDING_STEPS.profile, ROUTE_PATHS.organization, 'Complete Your Profile'],
     [ONBOARDING_STEPS.organization, ROUTE_PATHS.projects, 'Create your organization'],
   ])('%s: %s leads to the step', (nextStep, path, title) => {
     open(path, makeSession({ nextStep }));

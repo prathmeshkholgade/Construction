@@ -125,7 +125,7 @@ test('moves on when the email was verified in another tab', async () => {
   await screen.findByRole('textbox', { name: 'New work email' });
   await typeEmail(NEW_EMAIL);
   await submit();
-  expect(await screen.findByRole('heading', { name: 'Complete your profile' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Complete Your Profile' })).toBeInTheDocument();
 });
 
 test('"X" asks before it logs out', async () => {

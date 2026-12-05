@@ -12,6 +12,7 @@ import { SignUp } from '../pages/auth/SignUp/SignUp.jsx';
 import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
+import { Profile } from '../pages/auth/Profile/Profile.jsx';
 import { Placeholder } from '../pages/Placeholder/Placeholder.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
@@ -32,10 +33,9 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.changeEmail} element={<ChangeEmail />} />
         </Route>
         <Route element={<SignedInLayout />}>
-          <Route
-            path={ROUTE_PATHS.profile}
-            element={<Placeholder title="Complete your profile" />}
-          />
+          <Route element={<OnboardingRoute step={ONBOARDING_STEPS.profile} />}>
+            <Route path={ROUTE_PATHS.profile} element={<Profile />} />
+          </Route>
           <Route
             path={ROUTE_PATHS.organization}
             element={<Placeholder title="Create your organization" />}

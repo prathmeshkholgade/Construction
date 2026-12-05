@@ -35,7 +35,7 @@ test('the right code leads to the next step', async () => {
   expect(field()).toHaveFocus();
   await userEvent.keyboard('012345');
   await userEvent.keyboard('{Enter}');
-  expect(await screen.findByRole('heading', { name: 'Complete your profile' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Complete Your Profile' })).toBeInTheDocument();
   expect(body).toEqual({ code: '012345' });
   expect(store.getState().auth).toMatchObject({ accessToken: 'new', resendAt: null });
 });
@@ -125,7 +125,7 @@ test.each(['verify', 'resend'])(
     if (path === 'verify') await submit();
     else await userEvent.click(resendButton());
     expect(
-      await screen.findByRole('heading', { name: 'Complete your profile' }),
+      await screen.findByRole('heading', { name: 'Complete Your Profile' }),
     ).toBeInTheDocument();
   },
 );

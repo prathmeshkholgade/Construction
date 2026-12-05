@@ -87,6 +87,10 @@ export const forgotPassword = callService('auth/forgotPassword', authService.for
 export const checkResetLink = callService('auth/checkResetLink', authService.checkResetLink);
 /** Every session of the user ends on the server, so this browser forgets its session too. */
 export const resetPassword = callService('auth/resetPassword', authService.resetPassword);
+/** { values, photo, onProgress }. Resolves to the session, with the next step. */
+export const saveProfile = callService('auth/saveProfile', authService.saveProfile);
+/** Resolves to an object URL of the image: see usePhotoUrl. */
+export const loadImage = callService('auth/loadImage', authService.loadImage);
 
 // The session object of the API. In memory only: never copy the access token to localStorage or
 // sessionStorage.
@@ -130,6 +134,7 @@ const authSlice = createSlice({
         state.resendAt = payload;
       })
       .addCase(changeEmail.fulfilled, setSession)
+      .addCase(saveProfile.fulfilled, setSession)
       .addCase(resetPassword.fulfilled, removeSession('loggedOut'))
       .addCase(logout.fulfilled, removeSession('loggedOut'))
       .addCase(restoreSession.pending, (state) => {

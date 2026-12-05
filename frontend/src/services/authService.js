@@ -70,3 +70,28 @@ export async function checkResetLink(values) {
 export async function resetPassword(values) {
   await axiosClient.post(API_ENDPOINTS.auth.resetPassword, values);
 }
+
+/**
+ * Sends the profile form as multipart, with the new photo if there is one. Empty optional fields
+ * go as '' and are stored as null. onProgress gets the percentage of the upload.
+ */
+export async function saveProfile({ values, photo, onProgress }) {
+  const body = new FormData();
+  for (const [name, value] of Object.entries(values)) body.append(name, String(value ?? ''));
+  if (photo) body.append('photo', photo);
+  const response = await axiosClient.put(API_ENDPOINTS.account.profile, body, {
+    onUploadProgress: ({ loaded, total }) => {
+      if (onProgress && total) onProgress(Math.round((loaded / total) * 100));
+    },
+  });
+  return readSession(response);
+}
+
+/**
+ * Loads an image that needs the access token, such as photoPath. Resolves to an object URL: the
+ * caller frees it with URL.revokeObjectURL.
+ */
+export async function loadImage(imagePath) {
+  const { data } = await axiosClient.get(imagePath, { responseType: 'blob' });
+  return URL.createObjectURL(data);
+}

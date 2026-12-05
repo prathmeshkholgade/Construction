@@ -151,6 +151,24 @@ export function presentOnboarding(user, tokenExpiresAt, transaction) {
   return presentSession(user, null, tokenExpiresAt, transaction);
 }
 
+/**
+ * The session object after a change to the user, with a token that ends like the old one. It keeps
+ * the organization of the old token while the user is still a member of it.
+ */
+export async function presentChangedUser(
+  user,
+  { tokenExpiresAt, tokenOrganizationId },
+  transaction,
+) {
+  const membership =
+    tokenOrganizationId &&
+    (await authRepository.findMembershipDetails(
+      { userId: user.id, organizationId: tokenOrganizationId },
+      transaction,
+    ));
+  return presentSession(user, membership || null, tokenExpiresAt, transaction);
+}
+
 /** Locks the user first, so a login that is still running cannot slip through. */
 export async function endAllSessions(userId, transaction) {
   await authRepository.lockUser(userId, transaction);

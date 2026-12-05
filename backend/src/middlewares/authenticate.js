@@ -15,7 +15,8 @@ function readToken(req) {
 /**
  * Requires "Authorization: Bearer <access token>" and sets req.auth = { user, tokenExpiresAt }.
  * The user is read on every request, so blocking or deleting one works at once.
- * req.auth.tokenOrganizationId is the token's organization, for authorize only: services use
+ * req.auth.tokenOrganizationId is the token's organization, for authorize, and for keeping it in a
+ * new session object after the membership is checked again (presentChangedUser). Services use
  * req.auth.organizationId, which authorize sets after checking the membership.
  */
 export async function authenticate(req, _res, next) {

@@ -13,5 +13,9 @@ Object.assign(process.env, {
   BCRYPT_ROUNDS: '4',
   CORS_ORIGINS: 'http://localhost:5173',
   APP_URL: 'http://localhost:5173',
-  UPLOAD_DIR: path.join(os.tmpdir(), 'construction-test-uploads'),
+  // One folder per Jest worker: test files run at the same time, and some empty the folder.
+  UPLOAD_DIR: path.join(
+    os.tmpdir(),
+    `construction-test-uploads-${process.env.JEST_WORKER_ID ?? 0}`,
+  ),
 });

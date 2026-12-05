@@ -1,6 +1,6 @@
 # Auth: status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Now
 
@@ -13,11 +13,11 @@ Last updated: 2026-12-04
   - Tests: [TEST-CASES.md](TEST-CASES.md).
 - Stage 4 (Contract): approved on 2026-12-04. Constants, schemas and messages are in `shared/` and tested. The API contract is in the [module spec](../../modules/auth/README.md#interfaces).
 - Stage 5 (Tickets): approved on 2026-12-04. 16 tickets, on the [board](README.md).
-- Stage 6, started on 2026-12-04: AUTH-001 to AUTH-008 are done and tested. AUTH-006, 007 and 008 were built at the same time in their own folders (AUTH-DEC-001), then merged and tested together on 2026-12-05.
+- Stage 6, started on 2026-12-04: AUTH-001 to AUTH-008 are done and tested. AUTH-006, 007 and 008 were built at the same time in their own folders (AUTH-DEC-001), then merged and tested together on 2026-12-05. AUTH-009 (profile with a photo) is done, built alone on 2026-12-05.
 
 ## Next actions
 
-- AUTH-009 (profile), then AUTH-015 (cleanup of old data), one at a time (AUTH-DEC-001, change of 2026-12-05).
+- AUTH-015 (cleanup of old data), then AUTH-010, 012, 011, 013, 014 and 016, one at a time (AUTH-DEC-001, change of 2026-12-05).
 - Open for the product owner: whether a refresh should leave a suspended organization for a working one (AUTH-008 report).
 
 ## Blockers

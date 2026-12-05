@@ -35,6 +35,8 @@ export default defineConfig({
         MAIL_DRIVER: 'file',
         APP_URL: webUrl,
         MAIL_DIR: path.join(os.tmpdir(), 'construction-test-mail'),
+        // Not the photos of development (backend/.env).
+        UPLOAD_DIR: path.join(os.tmpdir(), 'construction-e2e-uploads'),
       },
     },
     {

@@ -15,5 +15,6 @@ export const API_ENDPOINTS = {
     verifyEmail: '/account/email/verify',
     resendCode: '/account/email/resend',
     changeEmail: '/account/email',
+    profile: '/account/profile',
   },
 };
