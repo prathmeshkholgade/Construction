@@ -23,6 +23,10 @@ Auth was to be built one ticket at a time, without parallel sub-agents or task w
 - Only `feature/auth` is pushed. `git worktree prune` is never run, because it would remove the registration of this module folder. A finished task folder is removed with `git worktree remove` only.
 - No other module starts before `auth` is in `testing`. That rule does not change.
 
+## Change on 2026-12-05
+
+Group 2 (AUTH-006, 007 and 008) ran at the same time and worked, but the laptop has 8 GB of memory, and three copies of the API, the web server and the test browsers filled it. The product owner chose to build the rest one ticket at a time, in the module folder, without task folders: AUTH-009, 015, 010, 012, 011, 013, 014, then 016. Browser tests run in one browser. While a ticket is built, only its own tests run; all tests run before each commit.
+
 ## Why
 
 The core login tickets change the same files, so running them together would cost more than it saves. The later ones mostly touch different parts. 16 rounds become 11.

@@ -17,7 +17,7 @@ Last updated: 2026-12-04
 
 ## Next actions
 
-- AUTH-009 (profile) and AUTH-015 (cleanup of old data), together.
+- AUTH-009 (profile), then AUTH-015 (cleanup of old data), one at a time (AUTH-DEC-001, change of 2026-12-05).
 - Open for the product owner: whether a refresh should leave a suspended organization for a working one (AUTH-008 report).
 
 ## Blockers
