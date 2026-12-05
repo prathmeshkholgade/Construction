@@ -22,7 +22,7 @@ expect(fields).toEqual({ title: [itemMessages.title.required] });
 ```
 Use `test.each` over a table of `[field, badValue, expectedMessage]`, and include boundaries.
 
-**Service unit**: mock the repository with `jest.fn()` or `jest.mock`; assert the business rule and the thrown `AppError` code. Do not touch the DB.
+**Service unit**: mock the repository with `jest.fn()` or `jest.mock`; assert the business rule and the thrown `ExpressError` code. Do not touch the DB.
 
 **Route integration**: `request(app).post('/api/items').send(payload)`. Assert the status, the `success` flag, the response shape, and the exact shared messages. Run DB setup once (migrate the `_test` DB, refusing to run if the DB name does not end with `_test`) and clean tables between tests (truncate in FK-safe order, or wrap each test in a transaction that is rolled back).
 

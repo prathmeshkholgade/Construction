@@ -14,4 +14,8 @@ export const commonMessages = {
     invalidType: 'This file type is not allowed',
     unexpected: 'Unexpected file or too many files',
   },
+  image: {
+    invalidType: 'The image must be a JPG, PNG or WebP file',
+    tooLarge: `The image must be at most ${LIMITS.image.maxMegabytes} MB`,
+  },
 };

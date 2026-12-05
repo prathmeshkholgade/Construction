@@ -24,6 +24,7 @@ docs/execution/
 
 | Module | Prefix | Branch | Folder (git worktree) |
 | ------ | ------ | ------ | --------------------- |
+| auth | AUTH | `feature/auth` | `..\construction-auth` |
 
 ## Working on modules in parallel
 
@@ -43,7 +44,7 @@ Give each folder the next free row. Dev ports go up by 100 (web) and 10 (API); E
 | Folder | Dev web / API | E2E web / API | Databases |
 | ------ | ------------- | ------------- | --------- |
 | 1st | 5173 / 5000 | 5174 / 5100 | `<project>`, `<project>_test` |
-| 2nd | 5273 / 5010 | 5274 / 5110 | `<project>_<module>`, `<project>_<module>_test` |
+| 2nd: `construction-auth` | 5273 / 5010 | 5274 / 5110 | `construction_auth`, `construction_auth_test` |
 | 3rd | 5373 / 5020 | 5374 / 5120 | `<project>_<module>`, `<project>_<module>_test` |
 
 - Each folder has its own `backend/.env` (`PORT`, `DB_NAME`, `DB_NAME_TEST`, `CORS_ORIGINS`) and a root `.env.worktree`. Both are git-ignored. The Vite config, the Playwright config and the backend test setup must read `.env.worktree` when it exists; without it the first row's defaults apply.

@@ -1,14 +1,98 @@
 /*
  * Design tokens as a Tailwind theme: --color-primary gives bg-primary, text-primary, ...
- * Placeholder values. Replace them with the Figma variables (/figma-to-module).
+ * The frames have no Figma variables, so these are the values used in them (docs/modules/auth/figma.md).
  */
 @theme {
-  --color-primary: #1d4ed8;
+  --color-primary: #002270;
+  --color-primary-strong: #001142;
   --color-on-primary: #ffffff;
+
+  --color-page: #f6f9ff;
   --color-surface: #ffffff;
-  --color-text: #1f2937;
-  --color-border: #9ca3af;
+  --color-header: #f8f9ffcc;
+  --color-control: #f8f9ff;
+  --color-control-soft: #eff4ff;
+  --color-secondary: #e5eeff;
+  --color-tint: #dce9ff;
+  --color-tint-strong: #d3e4fe;
+  --color-halo: #dce1ff;
+
+  --color-text: #0b1c30;
+  --color-text-muted: #444651;
+  --color-placeholder: #757682;
+  --color-ink: #1e293b;
+  --color-note: #475569;
+  --color-faint: #94a3b8;
+  --color-hint: #64748b;
+  --color-strong: #334155;
+  --color-required: #ef4444;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-panel: #f8fafc;
+  --color-accent: #904d00;
+
+  /* No Figma frame has an error or success state. */
   --color-danger: #b91c1c;
-  --radius-control: 0.375rem;
-  --font-body: system-ui, sans-serif;
+  --color-danger-soft: #fef2f2;
+  --color-success: #166534;
+  --color-success-soft: #f0fdf4;
+  /* The "ACTIVE" badge and the crest of the ready screen. */
+  --color-active: #047857;
+  --color-active-soft: #ecfdf5;
+  --color-active-dot: #10b981;
+  --color-warm: #fe932c;
+  /* Project status badges: In Progress and Planning are in Figma; the other three are not. */
+  --color-status-progress: #065f46;
+  --color-status-progress-soft: #ecfdf5;
+  --color-status-progress-dot: #059669;
+  --color-status-planning: #075985;
+  --color-status-planning-soft: #f0f9ff;
+  --color-status-planning-dot: #0ea5e9;
+  --color-status-hold: #92400e;
+  --color-status-hold-soft: #fffbeb;
+  --color-status-hold-dot: #f59e0b;
+  --color-status-closed: #334155;
+  --color-status-closed-soft: #f1f5f9;
+  --color-status-closed-dot: #64748b;
+
+  /* Dashboard (AUTH-014): sidebar text, search, outlines and the hero text. */
+  --color-subtle: #45464d;
+  --color-search-text: #76777d;
+  --color-outline: #c6c6cd;
+  --color-divider: #f1f5f9;
+  --color-neutral: #444444;
+
+  --color-brand-from: #002849;
+  --color-brand-to: #2d4068;
+  --color-brand-glow: #435aa7;
+
+  --radius-control: 8px;
+  --radius-button: 10px;
+  --radius-card: 20px;
+
+  --shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-header: 0 1px 8px 0 rgb(0 0 0 / 0.04);
+
+  --font-body: 'Public Sans', system-ui, sans-serif;
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-brand: 'Contrail One', system-ui, sans-serif;
+
+  --text-title: 32px;
+  --text-title--line-height: 40px;
+  --text-title--letter-spacing: -0.8px;
+  --text-headline: 36px;
+  --text-headline--line-height: 52px;
+  --text-headline--letter-spacing: -0.8px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-action: 13px;
+  --text-action--line-height: 16px;
+  --text-action--letter-spacing: 0.13px;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-label--letter-spacing: 0.6px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
 }

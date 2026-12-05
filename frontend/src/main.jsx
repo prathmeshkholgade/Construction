@@ -2,8 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router';
+import { App } from './app/App.jsx';
 import { makeStore } from './app/store.js';
-import { AppRoutes } from './routes/AppRoutes.jsx';
 import { setupInterceptors } from './services/setupInterceptors.js';
 import './styles/index.css';
 
@@ -14,7 +14,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <AppRoutes />
+        <App />
       </BrowserRouter>
     </Provider>
   </StrictMode>,
