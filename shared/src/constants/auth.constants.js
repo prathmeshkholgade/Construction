@@ -42,4 +42,7 @@ export const PERMISSIONS = {
   membersManage: 'members.manage',
   superAdministratorsManage: 'super_administrators.manage',
   organizationTransferOwnership: 'organization.transfer_ownership',
+  // Project module (docs/modules/project/README.md, "Roles and permissions")
+  partnersManage: 'partners.manage',
+  milestonesManage: 'milestones.manage',
 };

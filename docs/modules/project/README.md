@@ -61,7 +61,7 @@ Users: anyone in the organization with `projects.view` reads everything. Super A
 
 - A **partner** is a firm the organization works with, such as a contractor or consultant. It is kept once per organization and can work on several projects (DEC-014). It is not an auth organization: it has no members, logins or data of its own.
 - Partner fields: name (required), partner type (required), company email (required), company phone (optional, country and number as in auth), city (required), country (required, default India), registered address (optional).
-- Name and email do not have to be unique. Duplicates are avoided by choosing an existing partner when adding one to a project.
+- A partner name is unique within the organization, ignoring case and accents (stage 3 approval, 2026-12-05). A duplicate name is refused with the shared message "An organization with this name already exists", and the form offers to choose the existing partner instead. The email does not have to be unique.
 - Each partner gets a code per organization, `PTR-001`, counted like project codes, shown as "ID #PTR-001".
 - **Project partner:** a partner on one project, with a **partner role** (UI: "Organization role", required) and a status, active or inactive. A partner is on a project at most once.
 - The "CONTRACT TYPE" column shows the partner type. There is no separate contract type.
@@ -129,17 +129,17 @@ Project type, project status and the country list are auth's.
 
 ## Data
 
-Proposed entities. Columns, keys and delete behaviour are designed in stage 3 ([db.md](db.md)).
+Entities approved in stage 3. Columns, keys and delete behaviour: [db.md](db.md).
 
 - `projects` (from auth): new columns for client, project manager and execution stage
 - `partners`: the organization's partner firms
-- `partner_contacts`: people at a partner, one flagged primary
+- `partner_contacts`: people at a partner; the primary is `partners.primary_contact_id`
 - `project_partners`: a partner on a project, with partner role and status
-- `project_partner_members`: a contact assigned to a project partner, with project role and status (name to confirm in stage 3)
+- `assigned_people`: a contact assigned to a project partner, with project role and status
 - `milestones`: a project's gates
 
 - Data owner: this module, including `projects` from now on.
-- Personal data: contact names, emails, phone numbers and designations, and the project manager's name. Kept as long as the record exists, because nothing here is deleted. A request to erase personal data needs the separate process of DEC-008.
+- Personal data: contact names, emails, phone numbers and designations, the project manager's name and the client name (it can be a private person). Kept as long as the record exists, because nothing here is deleted. A request to erase personal data needs the separate process of DEC-008.
 
 ## Interfaces
 

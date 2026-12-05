@@ -11,4 +11,4 @@ Start a module with `/new-module <name>`.
 | Module        | Folder         | Status                                          | Owner   | Dependencies   | Figma      |
 | ------------- | -------------- | ----------------------------------------------- | ------- | -------------- | ---------- |
 | auth | [auth/](auth/) | In progress | Auth session | None | [figma.md](auth/figma.md) |
-| project | [project/](project/) | Stage 2 (Pages) | Project session | auth | [figma.md](project/figma.md) |
+| project | [project/](project/) | Stage 3 (Database) done | Project session | auth | [figma.md](project/figma.md) |

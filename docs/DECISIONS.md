@@ -179,3 +179,14 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Decision: A project has an optional **client** (shown as "Project Owner", at most 150 characters) and an optional **project manager** name (at most 100 characters). Both are plain text, linked to no user, contact or partner.
 - Alternatives considered: The project manager as a user of the organization (the picker would list one person until invitations exist). The client as a partner (no partner type or screen fits a client).
 - Consequences/trade-offs: Linking the project manager to a user later needs a new column and a manual match of existing names. Projects created before this module have neither.
+
+## DEC-017: A child repeats its parent's scope, guarded by composite keys
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The project module must guarantee in the database that a project partner joins a partner and a project of the same organization, that an assigned person is a contact of the same partner, and that a partner's primary contact is its own contact. Auth already does this for role scope (DEC-011).
+- Decision:
+  - A child row repeats its parent's scope column (`project_partners.organization_id`, `assigned_people.partner_id`). Composite foreign keys point at explicit UNIQUE (`id`, scope) targets, so the copy can only hold the right value.
+  - A required one-to-one back-pointer in a cycle (`partners.primary_contact_id`) stays nullable. The partner, its first contact and the pointer are written in one transaction, and services never set it back to NULL.
+- Alternatives considered: Checking scope only in services (one missed check leaks data across organizations). Triggers (harder to read and test than keys). A "primary" flag on contacts (needs a functional unique index to allow only one, and still not "at least one").
+- Consequences/trade-offs: One extra column and one extra unique index per guarded table. Later modules that hang records below a partner or project copy the same pattern. "At least one primary contact" is kept by the services, not the database. Details: [project/db.md](modules/project/db.md).

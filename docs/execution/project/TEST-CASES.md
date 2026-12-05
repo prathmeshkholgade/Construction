@@ -4,7 +4,37 @@ Every test written for this module, how it was tested and the latest result. Upd
 
 | ID | Ticket | What is tested | Type | How it was tested (steps / input) | Expected result | Test file | Result (date) |
 | -- | ------ | -------------- | ---- | --------------------------------- | --------------- | --------- | ------------- |
-| PROJ-TC-001 | PROJ-NNN | <behaviour, rule or error case> | unit / integration / e2e / manual | <the input sent or the steps clicked> | <status code, exact shared message, what the UI shows> | `<path>` | pass / fail (YYYY-MM-DD) |
+| PROJ-TC-001 | Stage 3 | New project defaults | integration | Create a project with the factory, reload | `execution_stage` planning, `last_gate_number` 0, client and manager NULL | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-002 | Stage 3 | Gate counter NOT NULL | integration | `UPDATE projects SET last_gate_number = NULL` | ER_BAD_NULL_ERROR | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-003 | Stage 3 | Creation sequence (partner, contact, pointer) is accepted by the keys | integration | Factory creates partner, first contact and pointer in one transaction; load with `primaryContact`, `contacts` | Primary contact belongs to the partner; one contact | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-004 | Stage 3 | Primary contact of another partner refused | integration | Set partner A `primary_contact_id` to partner B's contact | Foreign key error (`fk_partners_partner_contacts`) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-005 | Stage 3 | Partner code unique per organization | integration | Same code number in two organizations, then twice in one | Second organization accepted; repeat refused (unique) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-006 | Stage 3 | Partner name unique per organization, ignoring case and accents | integration | "Apex Builders" in two organizations, then "APEX BUILDERS" and "Apéx Builders" in the first | Repeat refused (unique `uq_partners_organization_id_name`) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-007 | Stage 3 | Partner phone pair | integration | Only phone country, only phone number | `chk_partners_phone` refuses both | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-008 | Stage 3 | Partner with a contact cannot be deleted | integration | Destroy a partner with a contact | Foreign key error | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-009 | Stage 3 | Organization or creator with a partner | integration | Destroy the organization, then the creating user | Foreign key error for both | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-010 | Stage 3 | Contact email unique per partner, any case | integration | Same email at two partners, then upper case at the first | Repeat refused (unique) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-011 | Stage 3 | Contact phone pair | integration | Only phone country | `chk_partner_contacts_phone` refuses | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-012 | Stage 3 | Primary contact cannot be deleted | integration | Destroy the primary contact | Foreign key error | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-013 | Stage 3 | Project partner defaults and once per project | integration | Add a partner to a project twice | Status active; second refused (unique) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-014 | Stage 3 | Partner of another organization refused | integration | Add a partner of organization B to a project of A, with either copy of `organization_id` | Foreign key error both ways | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-015 | Stage 3 | Project with a partner or milestone | integration | Destroy each project | Foreign key error | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-016 | Stage 3 | Assigned person defaults and once per project partner | integration | Assign the same contact twice | Status active, project role NULL; second refused (unique) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-017 | Stage 3 | Contact of another partner refused | integration | Assign a contact of partner B to a project partner of A, with either copy of `partner_id` | Foreign key error both ways | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-018 | Stage 3 | Assigned contact or its project partner | integration | Destroy each | Foreign key error | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-019 | Stage 3 | Project loads partners, contacts, people | integration | Load project with `projectPartners` → `partner.primaryContact`, `assignedPeople.contact` | All loaded, project role kept | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-020 | Stage 3 | Milestone defaults | integration | Create, reload | `critical_path_gate` false | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-021 | Stage 3 | Gate number unique per project | integration | Gate 1 in two projects, then again in the first | Repeat refused (unique) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-022 | Stage 3 | Actual date rule | integration | Completed without actual date; In Progress with one | `chk_milestones_actual_date` refuses both | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-023 | Stage 3 | Completed milestone and delete | integration | Completed with actual date, then destroy | Saved, then deleted (only deletable record) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-024 | Stage 3 | Milestone status default | integration | Column default; INSERT without status | No declared default; MySQL stores Upcoming (first ENUM value), so Joi must require it | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-025 | Stage 3 | Project loads milestones | integration | Include `milestones` | One milestone | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-026 | Stage 3 | Models match the database | integration | Columns, indexes, keys by first column, every column of each composite key (pinned list), delete rules, ascii collations of partners and contacts | Equal | `backend/src/models/__tests__/schema.test.js` | pass (2026-12-05) |
+| PROJ-TC-027 | Stage 3 | Seeded permissions | integration | Built-in roles' permissions | SA, Administrator and Project Manager have `partners.manage` and `milestones.manage`; Member does not | `backend/src/models/__tests__/constraints.test.js`, `backend/src/middlewares/__tests__/authorize.test.js`, `backend/src/modules/auth/__tests__/login.routes.test.js` | pass (2026-12-05) |
+| PROJ-TC-028 | Stage 3 | Shared slug lists | unit | Lengths, snake_case, planning first, new permissions | Pass | `shared/src/__tests__/constants.test.js` | pass (2026-12-05) |
+| PROJ-TC-029 | Stage 3 | Migrations up, down, up; seeder down and up | manual | sequelize-cli on `construction_project_test`, one undo at a time | All 6 revert and re-apply; seeder reverts and re-applies | manual (CLI) | pass (2026-12-05) |
+| PROJ-TC-030 | Stage 3 | Primary contact switch | integration | Add a second contact to the partner, point `primary_contact_id` at it | Accepted | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
+| PROJ-TC-031 | Stage 3 | NULL pointer after creation (gap pinned) | integration | `UPDATE partners SET primary_contact_id = NULL` after creation | Accepted by the database, so the service and Joi must refuse it (db.md rule 2) | `backend/src/models/__tests__/projectModule.test.js` | pass (2026-12-05) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -21,4 +51,10 @@ For every form field rule: the same invalid input, the message from `shared/`, a
 
 ## Not tested
 
-<What could not be tested and why, so nobody assumes it was.>
+- The database cannot refuse a milestone without a status (MySQL uses the first ENUM value); the shared Joi schema covers it in stage 4.
+- Concurrency of the partner code and gate counter (row lock on the project or organization) is tested with the services in stage 5.
+- A partner is never committed without its primary contact, and the pointer is never set back to NULL: service rule, tested with the partner API in stage 5 (db.md rule 2). The database alone accepts a NULL pointer (PROJ-TC-031).
+- The actual date is not after today: Joi and API, stages 4 and 5 (db.md rule 5).
+- A gate number is never reused after a delete, and the counter update does not change `updated_at`: service, stage 5 (db.md rule 1).
+- Add Member is refused on an inactive project partner: service, stage 5 (db.md rule 4).
+- The duplicate partner name answer ("An organization with this name already exists"): API and form, stages 4 to 6.

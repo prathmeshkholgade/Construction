@@ -45,6 +45,7 @@ No Figma, build our own.
 | "Inactive" badge and greyed row | Organizations table, Project Members table, Organization Detail header |
 | "Activate" in place of "Deactivate" | Organization Detail header, row menus |
 | No partner left to choose, with "Add a new organization" | Choose an organization |
+| Name already used: the shared message under Organization Name, with a link "Choose the existing organization" that opens the choose dialog with that partner selected (or says it is already on this project) | Add Organization, Edit Organization |
 | No contact left to choose: only "New contact" is offered | Add Member |
 | "—" for an empty value | Project Owner, Project Manager, description, phone, designation, project role, actual date |
 | "No access" pill in "Platform Access" | Project Members table (DEC-014) |

@@ -4,14 +4,16 @@ Last updated: 2026-12-05
 
 ## Now
 
-- Started on 2026-12-05 in `construction-project` on `feature/project`, from `testing` with auth merged. This run covers stages 1 to 3 only.
+- Started on 2026-12-05 in `construction-project` on `feature/project`, from `testing` with auth merged. The first run covered stages 1 to 3; the product owner then asked to continue with the module (2026-12-05).
 - Stage 1 (Align): approved on 2026-12-05, with its assumptions. Change at approval: the primary contact's project role in the Add Organization form is optional. Recorded in the [module README](../../modules/project/README.md), [GLOSSARY.md](../../../GLOSSARY.md) and DEC-014 to DEC-016.
 - Stage 2 (Pages): approved on 2026-12-05 with all 12 design answers. 5 frames, 10 screens and 13 states without a frame, in [figma.md](../../modules/project/figma.md).
-- Stage 3 (Database): design proposed on 2026-12-05 in [db.md](../../modules/project/db.md), waiting for approval. No migration written yet.
+- Stage 3 (Database): design approved on 2026-12-05 with three changes (composite primary-contact key, unique partner name per organization, `last_gate_number` NOT NULL default 0). Six migrations, five models, the permissions seeder (`partners.manage`, `milestones.manage`), tests and [TEST-CASES.md](TEST-CASES.md) done. Migrated up, down, up and seeded on `construction_project_test`; migrated and seeded on `construction_project`.
+- Found while testing: MySQL fills a missing NOT NULL ENUM with its first value, so `milestones.status` "required" is enforced by the shared Joi schema (db.md).
+- Stage 4 (Contract): next, after the stage 3 reviews.
 
 ## Next actions
 
-- After approval of the design: migrations, models and the permissions seeder; db.md and SCHEMA.md; `/db-design-review project` and a `qa-reviewer` review; migrate `construction_project_test` up, down, up and seed, then `construction_project`; tests, TEST-CASES.md, `npm run check`; commit and push.
+- Stage 4: `/shared-validation` (Joi schemas and messages, including "An organization with this name already exists") and the API contract.
 
 ## Blockers
 

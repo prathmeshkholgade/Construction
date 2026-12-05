@@ -11,5 +11,16 @@ export const LIMITS = {
   role: { name: 50 },
   permission: { name: 50 },
   organization: { name: 150, state: 100, city: 100, streetAddress: 255, website: 255 },
-  project: { name: 150, location: 255, description: 500, maxValue: 9999999999999.99 },
+  project: {
+    name: 150,
+    location: 255,
+    description: 500,
+    maxValue: 9999999999999.99,
+    clientName: 150,
+    projectManagerName: 100,
+  },
+  partner: { name: 150, city: 100, registeredAddress: 255 },
+  partnerContact: { fullName: 100, designation: 100 },
+  assignedPerson: { projectRole: 100 },
+  milestone: { name: 150, description: 500 },
 };

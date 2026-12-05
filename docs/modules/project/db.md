@@ -1,10 +1,10 @@
 # Project: database
 
-**Status: proposed, waiting for approval (stage 3).** Nothing is migrated yet. `docs/database/SCHEMA.md` and `docs/DECISIONS.md` are updated after approval.
+**Status: approved by the product owner on 2026-12-05 (stage 3), with three changes, see [approval](#approval).** Migrations: `backend/src/migrations/20261205100000-*` to `20261205100500-*`; seeder `20261205110000-project-permissions.cjs`.
 
 Produced by `/db-design`, to be reviewed by `/db-design-review`. Global view: [SCHEMA.md](../../database/SCHEMA.md). Business rules (final): [README.md](README.md). Screens: [figma.md](figma.md). Conventions this design copies: [auth/db.md](../auth/db.md).
 
-Contents: [ERD](#erd) | [Candidates](#candidate-tables) | [Conventions](#conventions) | [Tables](#tables) | [Foreign keys](#foreign-keys) | [How the rules work](#how-the-rules-work) | [Queries](#queries-and-the-indexes-they-use) | [Permissions](#permissions-for-the-seeder) | [Fixed lists](#fixed-lists-and-shared-constants) | [Personal data](#personal-data-and-retention) | [MySQL checks](#mysql-80-restrictions-this-design-relies-on) | [Assumptions](#assumptions) | [Open questions](#open-questions)
+Contents: [ERD](#erd) | [Candidates](#candidate-tables) | [Conventions](#conventions) | [Tables](#tables) | [Foreign keys](#foreign-keys) | [How the rules work](#how-the-rules-work) | [Queries](#queries-and-the-indexes-they-use) | [Permissions](#permissions-for-the-seeder) | [Fixed lists](#fixed-lists-and-shared-constants) | [Personal data](#personal-data-and-retention) | [MySQL checks](#mysql-80-restrictions-this-design-relies-on) | [Assumptions](#assumptions) | [Approval](#approval)
 
 ## ERD
 
@@ -89,7 +89,7 @@ erDiagram
 | `partners` | Kept | One row per firm per organization, reused by several projects (DEC-014) |
 | `partner_contacts` | Kept | People at a partner, with no login |
 | `project_partners` | Kept | A partner on one project: partner role and status belong here, not to the partner |
-| **`assigned_people`** | Kept, name proposed | GLOSSARY term "assigned person". Rejected names: `project_partner_members` (GLOSSARY says avoid "member" for these people, and SCHEMA.md plans `project_members` for users); `project_assignments` (GLOSSARY avoids "assignment" for a partner, and Task Management will have its own assignments); `project_partner_contacts` (index names such as `uq_project_partner_contacts_project_partner_id_partner_contact_id` pass MySQL's 64-character limit, and it reads like a contact list, not work on a project) |
+| **`assigned_people`** | Kept | GLOSSARY term "assigned person". Rejected names: `project_partner_members` (GLOSSARY says avoid "member" for these people, and SCHEMA.md plans `project_members` for users); `project_assignments` (GLOSSARY avoids "assignment" for a partner, and Task Management will have its own assignments); `project_partner_contacts` (index names such as `uq_project_partner_contacts_project_partner_id_partner_contact_id` pass MySQL's 64-character limit, and it reads like a contact list, not work on a project) |
 | `milestones` | Kept | DEC-015 |
 | `project_counters` (one row per project for gate numbers) | Rejected | A column on `projects` does the same with the row the transaction already locks |
 | `partners.status`, `partner_contacts.status` | Rejected | Only the project partner and the assigned person are deactivated (README). A partner or contact has no state of its own |
@@ -104,7 +104,7 @@ Specific to this module:
 
 - **No time column is compared by a rule**, so every time column is plain `DATETIME`. The two calendar days (`planned_date`, `actual_date`) are `DATE`, like `projects.start_date`.
 - **Organization:** tables that need it for a guard carry `organization_id` (`partners`, `project_partners`). The others reach their organization through their parent: `partner_contacts` through `partners`, `assigned_people` through `project_partners`, `milestones` through `projects`. Every service first loads the parent by its id **and** `organization_id`, and then works below it (DEC-002, DEC-012).
-- **Same-organization and same-partner guards** use composite foreign keys, as auth does for role scope. Each target is an explicit UNIQUE key with exactly the referenced columns (see [MySQL checks](#mysql-80-restrictions-this-design-relies-on)).
+- **Same-organization and same-partner guards** use composite foreign keys, as auth does for role scope (DEC-017). Each target is an explicit UNIQUE key with exactly the referenced columns (see [MySQL checks](#mysql-80-restrictions-this-design-relies-on)).
 - **Nothing is deleted except milestones** (DEC-008, DEC-015). Every foreign key is `ON DELETE RESTRICT ON UPDATE RESTRICT`.
 
 ## Tables
@@ -131,11 +131,11 @@ New index:
 | Column | Type | Null | Default | Constraint | Joi rule (shared) | Notes |
 | ------ | ---- | ---- | ------- | ---------- | ----------------- | ----- |
 | id | INT UNSIGNED | no | auto | PK | Server | |
-| organization_id | INT UNSIGNED | no | none | FK organizations; UNIQUE with code_number; UNIQUE with id | Server | From the access token |
+| organization_id | INT UNSIGNED | no | none | FK organizations; UNIQUE with code_number; UNIQUE with name; UNIQUE with id | Server | From the access token |
 | code_number | INT UNSIGNED | no | none | UNIQUE with organization_id | Server | 1, 2, 3 per organization, shown as `PTR-001` |
-| created_by_user_id | INT UNSIGNED | no | none | FK users | Server | DEC-010 pattern, see [open question 3](#open-questions). Never changed |
-| primary_contact_id | INT UNSIGNED | yes | NULL | FK partner_contacts, together with id | Server; Edit Organization sends `primaryContactId`: integer, must be a contact of this partner | NULL only between the inserts of the creating transaction, see [primary contact](#2-exactly-one-primary-contact) |
-| name | VARCHAR(150) | no | none | | string, trim, min 1, max 150, required | Not unique |
+| created_by_user_id | INT UNSIGNED | no | none | FK users | Server | DEC-010 pattern, answered at [approval](#approval). Never changed |
+| primary_contact_id | INT UNSIGNED | yes | NULL | FK (primary_contact_id, id) to partner_contacts (id, partner_id) | Server; Edit Organization sends `primaryContactId`: integer, must be a contact of this partner | NULL only between the inserts of the creating transaction, see [primary contact](#2-exactly-one-primary-contact) |
+| name | VARCHAR(150) | no | none | UNIQUE with organization_id | string, trim, min 1, max 150, required | Unique inside the organization, ignoring case and accents (`utf8mb4_unicode_ci`: "Café Builders" equals "Cafe Builders"). A duplicate is a 422 on `name` with the shared message "An organization with this name already exists", and the form offers the existing one |
 | type | ENUM, see [fixed lists](#fixed-lists-and-shared-constants) | no | none | | valid(`PARTNER_TYPES`), required | Partner type; shown as "CONTRACT TYPE" |
 | email | VARCHAR(254), ascii | no | none | | Same rule as `users.email` (`emailField`) | Company email. Not unique |
 | phone_country | CHAR(2), ascii | yes | NULL | CHECK below | valid(`COUNTRIES` codes); required when a number is given | |
@@ -149,12 +149,12 @@ Check: `chk_partners_phone`: `(phone_country IS NULL) = (phone_number IS NULL)`.
 
 Indexes:
 
-- `uq_partners_organization_id_code_number` (`organization_id`, `code_number`): unique codes; next code; the picker's partners of one organization; foreign key on `organization_id`.
+- `uq_partners_organization_id_code_number` (`organization_id`, `code_number`): unique codes; next code; foreign key on `organization_id`.
+- `uq_partners_organization_id_name` (`organization_id`, `name`): unique names; the picker's partners of one organization in name order; "name already used" check.
 - `uq_partners_id_organization_id` (`id`, `organization_id`): target of `fk_project_partners_partners` only.
-- `idx_partners_id_primary_contact_id` (`id`, `primary_contact_id`): foreign key `fk_partners_partner_contacts` only (MySQL needs the child columns first, in order).
+- `idx_partners_primary_contact_id_id` (`primary_contact_id`, `id`): foreign key `fk_partners_partner_contacts` only (MySQL needs the child columns first, in order).
 - `idx_partners_created_by_user_id` (`created_by_user_id`): foreign key only.
 
-No index on `name`: see [picker](#queries-and-the-indexes-they-use).
 
 ### partner_contacts
 
@@ -174,7 +174,7 @@ Check: `chk_partner_contacts_phone`: `(phone_country IS NULL) = (phone_number IS
 Indexes:
 
 - `uq_partner_contacts_partner_id_email` (`partner_id`, `email`): unique email per partner; "email already used at this partner" check; foreign key on `partner_id`.
-- `uq_partner_contacts_partner_id_id` (`partner_id`, `id`): target of `fk_partners_partner_contacts` and `fk_assigned_people_partner_contacts`; the add-member picker (contacts of one partner, by id).
+- `uq_partner_contacts_id_partner_id` (`id`, `partner_id`): target of `fk_partners_partner_contacts` and `fk_assigned_people_partner_contacts`. The add-member picker reads the contacts of one partner through `uq_partner_contacts_partner_id_email`.
 
 ### project_partners
 
@@ -204,7 +204,7 @@ No separate foreign key from `organization_id` to `organizations`: both composit
 | id | INT UNSIGNED | no | auto | PK | Server | |
 | project_partner_id | INT UNSIGNED | no | none | FK project_partners (with partner_id); UNIQUE with partner_contact_id | Server (from the URL's project and partner) | |
 | partner_id | INT UNSIGNED | no | none | Part of both foreign keys | Server | Copy of the project partner's partner; the foreign keys force the contact to be of the same partner |
-| partner_contact_id | INT UNSIGNED | no | none | FK partner_contacts (with partner_id) | Add Member "existing contact": integer id, required; otherwise Server | |
+| partner_contact_id | INT UNSIGNED | no | none | FK (partner_contact_id, partner_id) to partner_contacts (id, partner_id) | Add Member "existing contact": integer id, required; otherwise Server | |
 | project_role | VARCHAR(100) | yes | NULL | | Add Member and Edit Member: string, trim, min 1, max 100, required. Add Organization and the picker (primary contact): same, optional | Shown "—" when null |
 | status | ENUM('active','inactive') | no | 'active' | | Server (Deactivate and Activate actions) | |
 | created_at, updated_at | DATETIME | no | none | | Server | |
@@ -213,7 +213,7 @@ Indexes:
 
 - `uq_assigned_people_project_partner_id_partner_contact_id` (`project_partner_id`, `partner_contact_id`): a contact at most once per project partner; the people of a project partner; the active headcount; the add-member picker's "not assigned here".
 - `idx_assigned_people_project_partner_id_partner_id` (`project_partner_id`, `partner_id`): foreign key `fk_assigned_people_project_partners` only.
-- `idx_assigned_people_partner_id_partner_contact_id` (`partner_id`, `partner_contact_id`): foreign key `fk_assigned_people_partner_contacts`; the projects of a contact (later).
+- `idx_assigned_people_partner_contact_id_partner_id` (`partner_contact_id`, `partner_id`): foreign key `fk_assigned_people_partner_contacts`; the projects of a contact (later).
 
 ### milestones
 
@@ -225,7 +225,7 @@ Indexes:
 | name | VARCHAR(150) | no | none | | string, trim, min 1, max 150, required | |
 | description | VARCHAR(500) | yes | NULL | | string, trim, max 500, optional | |
 | planned_date | DATE | no | none | | ISO date without a time, required | UI "Planned Start". No limit against the project's dates |
-| status | ENUM, see [fixed lists](#fixed-lists-and-shared-constants) | no | none | CHECK below | valid(`MILESTONE_STATUSES`), required | The form starts at Upcoming; no database default, so a missing value is an error |
+| status | ENUM, see [fixed lists](#fixed-lists-and-shared-constants) | no | none | CHECK below | valid(`MILESTONE_STATUSES`), required | The form starts at Upcoming. No declared default, but MySQL fills a missing NOT NULL ENUM with its first value (Upcoming) even in strict mode, so the required rule is enforced by Joi |
 | actual_date | DATE | yes | NULL | CHECK below | ISO date; required when status is `completed`, forbidden (must be empty) otherwise; not after today | "Not after today" is Joi and API only |
 | critical_path_gate | TINYINT(1) | no | 0 | | boolean, default false | Only stored (DEC-015) |
 | created_at, updated_at | DATETIME | no | none | | Server | |
@@ -245,12 +245,12 @@ Every foreign key: **`ON UPDATE RESTRICT`** (ids never change), and written out 
 | ----------- | ---- | -- | --------- | ------ |
 | `fk_partners_organizations` | partners.organization_id | organizations.id | RESTRICT | DEC-008 |
 | `fk_partners_users` | partners.created_by_user_id | users.id | RESTRICT | DEC-008, DEC-010 |
-| `fk_partners_partner_contacts` | partners (id, primary_contact_id) | partner_contacts (partner_id, id) | RESTRICT | The primary contact must be a contact **of this partner**. Contacts are never deleted |
+| `fk_partners_partner_contacts` | partners (primary_contact_id, id) | partner_contacts (id, partner_id) | RESTRICT | The primary contact must be a contact **of this partner**. Contacts are never deleted |
 | `fk_partner_contacts_partners` | partner_contacts.partner_id | partners.id | RESTRICT | Nothing disappears by cascade (README, Deleting) |
 | `fk_project_partners_projects` | project_partners (project_id, organization_id) | projects (id, organization_id) | RESTRICT | Same-organization guard, and DEC-008 |
 | `fk_project_partners_partners` | project_partners (partner_id, organization_id) | partners (id, organization_id) | RESTRICT | Same-organization guard: a project and a partner of different organizations cannot be linked |
 | `fk_assigned_people_project_partners` | assigned_people (project_partner_id, partner_id) | project_partners (id, partner_id) | RESTRICT | Forces `partner_id` to be the project partner's partner |
-| `fk_assigned_people_partner_contacts` | assigned_people (partner_id, partner_contact_id) | partner_contacts (partner_id, id) | RESTRICT | With the key above: the contact belongs to the project partner's partner |
+| `fk_assigned_people_partner_contacts` | assigned_people (partner_contact_id, partner_id) | partner_contacts (id, partner_id) | RESTRICT | With the key above: the contact belongs to the project partner's partner |
 | `fk_milestones_projects` | milestones.project_id | projects.id | RESTRICT | A project is never deleted; a milestone is deleted on its own |
 
 **CHECK and foreign keys:** no CHECK in this module uses a foreign key column, and every action is RESTRICT, so MySQL's ban on CHECK columns with CASCADE or SET NULL does not apply.
@@ -297,7 +297,7 @@ COMMIT;
 
 ### 2. Exactly one primary contact
 
-`partners.primary_contact_id` points to the primary contact, and `fk_partners_partner_contacts` (`id`, `primary_contact_id`) → `partner_contacts` (`partner_id`, `id`) forces it to be a contact of the same partner.
+`partners.primary_contact_id` points to the primary contact, and `fk_partners_partner_contacts` (`primary_contact_id`, `id`) → `partner_contacts` (`id`, `partner_id`) forces it to be a contact of the same partner.
 
 | Rule | Enforced by |
 | ---- | ----------- |
@@ -305,10 +305,11 @@ COMMIT;
 | The primary is a contact of that partner | The database: composite foreign key |
 | Switching the primary never leaves zero or two | The database: one `UPDATE partners SET primary_contact_id = :c WHERE id = :p AND organization_id = :org`, which is atomic |
 | At least one primary | The service: the only moment it is NULL is inside the creating transaction. MySQL has no deferred constraints, so with the cycle a NOT NULL column could never be filled |
+| Never set back to NULL | The service and the contract: the database would accept `primary_contact_id = NULL` after creation, so the stage 4 Joi rule for a new primary is `integer().required()` without `allow(null)`, and services write the column only when creating the partner and when switching |
 
-Insert order when a partner is created: `partners` (primary NULL) → `partner_contacts` → `UPDATE partners SET primary_contact_id`. A composite foreign key with a NULL column is not checked (InnoDB treats it as satisfied), which is what allows the first insert. A test checks that no committed partner has a NULL primary.
+Insert order when a partner is created: `partners` (primary NULL) → `partner_contacts` → `UPDATE partners SET primary_contact_id`. A composite foreign key with a NULL column is not checked (InnoDB treats it as satisfied), which is what allows the first insert. Tests: a pointer to another partner's contact is refused by the database, and the service never commits a partner without its primary contact (the database test checks the creating sequence; the service test is added with the partner API).
 
-Rejected: an `is_primary` flag on `partner_contacts` with a UNIQUE index on a generated column `IF(is_primary, partner_id, NULL)`. It also gives "at most one", without a cycle, but switching takes two updates (clear, then set), so a bug in any later code could leave zero primaries; with the pointer only the creating code can. See [open question 2](#open-questions).
+Rejected: an `is_primary` flag on `partner_contacts` with a UNIQUE index on a generated column `IF(is_primary, partner_id, NULL)`. It also gives "at most one", without a cycle, but switching takes two updates (clear, then set), so a bug in any later code could leave zero primaries; with the pointer only the creating code can. Answered at [approval](#approval).
 
 ### 3. Same organization, same partner
 
@@ -346,11 +347,13 @@ Every query is scoped to the organization: directly (`organization_id = :org`) o
 | ----- | ----- | ----- |
 | Project detail: partners | `project_partners pp WHERE pp.project_id = :p AND pp.organization_id = :org ORDER BY pp.id`, JOIN `partners` by PK, LEFT JOIN `partner_contacts` on `primary_contact_id` (PK), active headcount `COUNT(*) ... WHERE project_partner_id = pp.id AND status = 'active'` | `idx_project_partners_project_id_organization_id`; PKs; `uq_assigned_people_project_partner_id_partner_contact_id` |
 | Organization Detail | One project partner by (`project_id`, `partner_id`) and organization; partner and primary contact by PK; its assigned people JOIN contacts, primary first, then `full_name`, then `id` | `uq_project_partners_project_id_partner_id`; `uq_assigned_people_...` |
-| Picker: partners not on this project | `partners pa WHERE pa.organization_id = :org AND pa.name LIKE :q AND NOT EXISTS (SELECT 1 FROM project_partners pp WHERE pp.project_id = :p AND pp.partner_id = pa.id) ORDER BY pa.name, pa.code_number` | `uq_partners_organization_id_code_number` narrows to one organization; `uq_project_partners_project_id_partner_id` for NOT EXISTS. `LIKE '%text%'` cannot use an index, and hundreds of rows per organization sort in memory, so a name index would not help. `%` and `_` in the search are escaped |
-| Add-member picker | `partner_contacts c WHERE c.partner_id = :partner AND NOT EXISTS (SELECT 1 FROM assigned_people a WHERE a.project_partner_id = :pp AND a.partner_contact_id = c.id) ORDER BY c.full_name` (the project partner was loaded with the organization first) | `uq_partner_contacts_partner_id_id`; `uq_assigned_people_...` |
+| Picker: partners not on this project | `partners pa WHERE pa.organization_id = :org AND pa.name LIKE :q AND NOT EXISTS (SELECT 1 FROM project_partners pp WHERE pp.project_id = :p AND pp.partner_id = pa.id) ORDER BY pa.name` | `uq_partners_organization_id_name`: one organization, already in name order (names are unique, so no second sort key). `LIKE '%text%'` is checked row by row inside that range; an organization has hundreds of partners. `%` and `_` in the search are escaped. `uq_project_partners_project_id_partner_id` for NOT EXISTS |
+| Add-member picker | `partner_contacts c WHERE c.partner_id = :partner AND NOT EXISTS (SELECT 1 FROM assigned_people a WHERE a.project_partner_id = :pp AND a.partner_contact_id = c.id) ORDER BY c.full_name` (the project partner was loaded with the organization first) | `uq_partner_contacts_partner_id_email`; `uq_assigned_people_...` |
 | Milestones | `milestones WHERE project_id = :p ORDER BY planned_date, gate_number` (project loaded with the organization first) | `idx_milestones_project_id_planned_date_gate_number` |
 | Next partner code | [Rule 1](#1-partner-codes-and-gate-codes) | `uq_partners_organization_id_code_number` |
 | Next gate number | [Rule 1](#1-partner-codes-and-gate-codes) | `projects` PK |
+
+The active headcount is one `GROUP BY project_partner_id` query (or the correlated COUNT above) for the whole table, never a Sequelize `include` of `assignedPeople` per row, which would load every person.
 
 ## Permissions for the seeder
 
@@ -363,7 +366,7 @@ A new seeder (`<timestamp>-project-permissions.cjs`), needed in every environmen
 
 - 2 `permissions` rows, 6 `role_permissions` rows. Reading uses `projects.view` and Edit Project `projects.edit` (auth).
 - `PERMISSIONS` in `shared/src/constants/auth.constants.js` gets `partnersManage` and `milestonesManage`.
-- `down` deletes the 6 `role_permissions` rows first (`fk_role_permissions_permissions` is RESTRICT), then the 2 permissions. On a test database, undo this seeder before the auth seeder.
+- `down` deletes every grant of the 2 permissions first (the 6 built-in rows, and any custom-role grants added later, because the permission itself goes) (`fk_role_permissions_permissions` is RESTRICT), then the 2 permissions. On a test database, undo this seeder before the auth seeder.
 
 ## Fixed lists and shared constants
 
@@ -392,7 +395,7 @@ New `LIMITS` keys (`shared/src/limits.js`): `project.clientName: 150`, `project.
 | projects: project_manager_name, client_name | Shown on the project; the client can be a private person | As long as the project exists (DEC-008) |
 | partners.created_by_user_id | Who added the partner (DEC-010 pattern) | For ever |
 
-Erasing a person's data on request needs the separate process of DEC-008. Milestones hold no personal data.
+Erasing a person's data on request needs the separate process of DEC-008. Because these rows are never deleted, erasure overwrites them in place: `full_name`, phone and `designation` cleared or replaced, and `email` set to `erased-<id>@invalid`, which stays unique within the partner. Milestones hold no personal data.
 
 ## MySQL 8.0 restrictions this design relies on
 
@@ -400,8 +403,8 @@ Checked against the MySQL 8.0 reference manual (FOREIGN KEY constraints, CHECK c
 
 | Restriction | Effect here |
 | ----------- | ----------- |
-| The child needs an index whose **first** columns are the foreign key columns, in order | Explicit `idx_` indexes for every composite key (`idx_partners_id_primary_contact_id`, `idx_project_partners_project_id_organization_id`, ...), named, so MySQL does not add unnamed ones |
-| The parent needs an index whose first columns are the referenced columns. InnoDB accepts non-unique or partial keys, but that is non-standard and is refused by default from MySQL 8.4 (`restrict_fk_on_non_standard_key`) | Every target is a UNIQUE key on exactly the referenced columns: `uq_projects_id_organization_id`, `uq_partners_id_organization_id`, `uq_partner_contacts_partner_id_id`, `uq_project_partners_id_partner_id` |
+| The child needs an index whose **first** columns are the foreign key columns, in order | Explicit `idx_` indexes for every composite key (`idx_partners_primary_contact_id_id`, `idx_project_partners_project_id_organization_id`, ...), named, so MySQL does not add unnamed ones |
+| The parent needs an index whose first columns are the referenced columns. InnoDB accepts non-unique or partial keys, but that is non-standard and is refused by default from MySQL 8.4 (`restrict_fk_on_non_standard_key`) | Every target is a UNIQUE key on exactly the referenced columns: `uq_projects_id_organization_id`, `uq_partners_id_organization_id`, `uq_partner_contacts_id_partner_id`, `uq_project_partners_id_partner_id` |
 | A composite foreign key with any NULL column is not checked | Allows inserting a partner with `primary_contact_id` NULL before its contact exists |
 | No deferred constraints in InnoDB | Why `primary_contact_id` cannot be NOT NULL |
 | CHECK is refused on columns used by a foreign key with CASCADE or SET NULL; CHECK cannot use non-deterministic functions (`CURDATE()`), subqueries or AUTO_INCREMENT columns; a CHECK that evaluates to NULL passes | No CHECK touches a foreign key column; "not after today" stays in the API; the CHECKs are written so they are never NULL |
@@ -416,9 +419,9 @@ Checked against the MySQL 8.0 reference manual (FOREIGN KEY constraints, CHECK c
 1. Lengths the spec does not give: partner name 150, email 254 ascii, city 100, registered address 255, contact full name 100, designation 100, project role 100, milestone name 150, milestone description 500, phones as auth (ISO country, 4 to 14 digits).
 2. Column names: `client_name`, `project_manager_name`, `partners.type`, `project_partners.partner_role`, `milestones.critical_path_gate`, `partners.registered_address`.
 3. `partners.country` has no database default; the form preselects India.
-4. `milestones.status` has no database default; the dialog starts at Upcoming.
+4. `milestones.status` has no declared default; the dialog starts at Upcoming. MySQL still stores the first value (Upcoming) when an INSERT leaves the column out, so "required" is enforced by the shared Joi schema, not by the database (found while testing, 2026-12-05).
 5. The project detail lists partners in the order they were added (`project_partners.id`), whatever their status, so a deactivated row does not jump. Organization Detail lists the primary contact first, then by full name.
-6. The picker lists partners by name, then code, and searches the name only (not the code).
+6. The picker lists partners by name and searches the name only (not the code).
 7. A partner phone needs both country and number, like auth.
 8. "Today" for the actual date is decided with the API contract (stage 4).
 
@@ -436,12 +439,12 @@ Checked against the MySQL 8.0 reference manual (FOREIGN KEY constraints, CHECK c
 | `deleted_at` | DEC-008; milestones are hard deleted (DEC-015) |
 | Formatted codes (`PTR-001`, `GATE-01`) | Formatted by the API from the numbers |
 
-## Open questions
+## Approval
 
-Only the ones that change the schema. Each has a recommended answer.
+Approved by the product owner on 2026-12-05, with the five recommended answers: the table is `assigned_people`; the primary contact is the pointer `partners.primary_contact_id`; `partners.created_by_user_id` is stored; the gate counter is `projects.last_gate_number`; partners are listed on the project in the order added.
 
-1. **Name of the assigned person table.** Recommended: `assigned_people` (GLOSSARY term; see [candidates](#candidate-tables) for the rejected names).
-2. **How "exactly one primary contact" is held.** Recommended: `partners.primary_contact_id` with the composite foreign key ([rule 2](#2-exactly-one-primary-contact)). Alternative: an `is_primary` flag with a unique generated column (no cycle, but switching takes two updates).
-3. **Who created a partner.** Recommended: store `partners.created_by_user_id` (required, RESTRICT, never changed), for the DEC-010 reason: a partner is a long-lived business record shared by many projects, and the creator cannot be filled in later. Not stored on contacts, project partners, assigned people or milestones: they live inside a project, no screen needs it, and Audit Trail records the history later.
-4. **Gate counter location.** Recommended: `projects.last_gate_number`, updated under the project row lock, instead of a separate counter table.
-5. **Partner order on the project detail.** Recommended: the order added (assumption 5). If the product owner prefers by name, no index changes are needed at this volume.
+Changes at approval:
+
+1. **Primary contact pointer made safe.** It stays nullable, because of the cycle. Partner, contact and pointer are created in one transaction, and the service never leaves a partner without a primary. The pointer is the composite key (`primary_contact_id`, `id`) → `partner_contacts` (`id`, `partner_id`), with the unique target `uq_partner_contacts_id_partner_id`. Tests prove that a pointer to another partner's contact is refused, and that a partner is never saved without its primary contact. The same target serves `fk_assigned_people_partner_contacts`, whose columns were turned around to (`partner_contact_id`, `partner_id`), so `partner_contacts` has one composite target instead of two.
+2. **Partner names are unique within an organization:** `uq_partners_organization_id_name`. The API answers a duplicate with a shared message ("An organization with this name already exists"), and the add form suggests the existing partner. This changes the stage 1 rule "Name and email do not have to be unique": the email still does not.
+3. **`projects.last_gate_number`** is NOT NULL with default 0, so existing projects work (as proposed).
