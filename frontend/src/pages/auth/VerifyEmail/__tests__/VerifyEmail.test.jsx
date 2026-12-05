@@ -130,6 +130,14 @@ test.each(['verify', 'resend'])(
   },
 );
 
+test('"Change" opens the page to correct the address', async () => {
+  open();
+  const link = screen.getByRole('link', { name: 'Change' });
+  expect(link).toHaveAttribute('href', '/verify-email/change');
+  await userEvent.click(link);
+  expect(screen.getByRole('heading', { name: 'Change Your Email' })).toBeInTheDocument();
+});
+
 test('"X" asks before it logs out', async () => {
   open();
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
