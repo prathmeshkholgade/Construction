@@ -14,11 +14,11 @@ Last updated: 2026-12-05
 
 ## Next actions
 
-- Stage 5 (Tickets): `/to-tickets`, then stop for approval of the ticket list.
+- Stage 5 (Tickets): ticket list proposed on 2026-12-05, waiting for approval. Ticket files are written after approval.
 
 ## Blockers
 
-- None now.
+- Frontend tickets: `feature/app-layout` is not in `testing` yet, and no such branch is on GitHub (checked 2026-12-05). API tickets are not blocked.
 
 ## Dependencies
 
