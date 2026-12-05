@@ -1,0 +1,32 @@
+# PROJ-005: Choose an existing partner for a project
+
+- **Status:** ready-for-agent
+- **Module:** project
+- **Blocked by:** PROJ-003
+- **Cites:** README "Partners", "Interfaces" (available list, stage 4 change 3); db.md rule 4
+- **Figma:** none (API only)
+
+## What to build
+
+A user with `partners.manage` searches the organization's partners that are not on this project and adds one with a partner role. Its current primary contact is assigned too, with an optional project role. The list returns at most 50 matches and says how many there are in total.
+
+## Acceptance criteria
+
+GET `/projects/:projectId/partners/available?search=` returns at most 50 partners not on this project whose name contains the search, by name then code; `meta.total` counts every match
+`%` and `_` in the search are taken literally
+POST `/projects/:projectId/partners` adds the partner as active with its role and assigns its primary contact; 201 with the Partner detail
+A partner of another organization, or one that does not exist, is a 422 on `partnerId` with `partnerMessages.partnerId.invalid`
+A partner already on this project (also when two requests race) is a 422 on `partnerId` with `partnerMessages.partnerId.alreadyOnProject`
+A partner inactive on another project starts active here
+- [ ] Permissions: Super Administrator, Administrator and Project Manager may list and add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
+- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+
+## Out of scope
+
+- The choose dialog (PROJ-013)
+
+## Verification
+
+<Filled when done: test files and counts, screenshots, the commit.>

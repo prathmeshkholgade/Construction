@@ -1,0 +1,32 @@
+# PROJ-004: Add a new partner to a project
+
+- **Status:** ready-for-agent
+- **Module:** project
+- **Blocked by:** PROJ-003
+- **Cites:** README "Partners", "Interfaces" (name already used); db.md rules 1, 2 and 4
+- **Figma:** none (API only)
+
+## What to build
+
+A user with `partners.manage` adds a firm that is not yet a partner: the partner, its primary contact, its place on this project with a partner role, and the primary contact's assignment with an optional project role are saved together, or nothing is. The partner gets the organization's next `PTR` code.
+
+## Acceptance criteria
+
+POST `/projects/:projectId/partners/new` returns 201 with the Partner detail; the partner is active on this project and its primary contact is an active member
+Any failure saves nothing (no partner without its primary contact, no contact without its partner)
+Ten requests at the same moment in one organization get ten different codes without a gap; another organization starts at `PTR-001`
+A name already used in the organization (ignoring case and accents) is a 422 on `name` with `partnerMessages.name.taken` and `error.details.existingPartnerId`
+The organization and creator come from the token, never from the body
+- [ ] Permissions: Super Administrator, Administrator and Project Manager may add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
+- [ ] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
+- [ ] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
+- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+
+## Out of scope
+
+- Choosing an existing partner (PROJ-005)
+- The Add Organization page (PROJ-013)
+
+## Verification
+
+<Filled when done: test files and counts, screenshots, the commit.>

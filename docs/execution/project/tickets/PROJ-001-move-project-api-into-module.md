@@ -1,0 +1,30 @@
+# PROJ-001: Move the project API into the project module
+
+- **Status:** ready-for-agent
+- **Module:** project
+- **Blocked by:** None (can start immediately)
+- **Cites:** Product owner instruction of 2026-12-05 (stage 5 approval, change 1 and 2), README "Interfaces"
+- **Figma:** none
+
+## What to build
+
+The existing project routes (list, create, show) move from the auth module into the project module with no change in behaviour, and the one project router is mounted at `/projects`. The module also gets the common pieces every later API ticket needs: partner and gate code formatting, the optional `details` key in error answers, and one mapping from duplicate-key errors to field errors.
+
+## Acceptance criteria
+
+The routes, controller, service, repository and their tests for `/projects` live in the project module; the auth module no longer has them
+Exactly one router is mounted at `/projects`; no second `/projects` router exists, and no project-structure route is added to it
+Every existing test, including the moved project tests, passes unchanged in what it asserts
+Partner codes format as `PTR-001` (`PTR-1000` past 999) and gate codes as `GATE-01` (`GATE-100` past 99), with unit tests
+An error can carry `details` (used by PROJ-004 and PROJ-006); answers without it are byte-for-byte as before
+Duplicates on `uq_partners_organization_id_name`, `uq_partner_contacts_partner_id_email`, `uq_project_partners_project_id_partner_id` and `uq_assigned_people_project_partner_id_partner_contact_id` map to the field errors in the contract, with unit tests
+- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+
+## Out of scope
+
+- New endpoints and new Project fields (PROJ-002 and later)
+- The project-structure router (mounted by that module at `/projects/:projectId/structure`)
+
+## Verification
+
+<Filled when done: test files and counts, screenshots, the commit.>
