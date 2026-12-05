@@ -12,4 +12,8 @@ export const ROUTE_PATHS = {
   organizationReady: '/onboarding/ready',
   projects: '/projects',
   createProject: '/projects/new',
+  dashboard: '/projects/:projectId/dashboard',
 };
+
+/** The dashboard of one project: the open project is kept in the URL (module spec, "Projects"). */
+export const dashboardPath = (projectId) => `/projects/${projectId}/dashboard`;

@@ -41,6 +41,19 @@
   --color-active-soft: #ecfdf5;
   --color-active-dot: #10b981;
   --color-warm: #fe932c;
+  /* Project status badges: In Progress and Planning are in Figma; the other three are not. */
+  --color-status-progress: #065f46;
+  --color-status-progress-soft: #ecfdf5;
+  --color-status-progress-dot: #059669;
+  --color-status-planning: #075985;
+  --color-status-planning-soft: #f0f9ff;
+  --color-status-planning-dot: #0ea5e9;
+  --color-status-hold: #92400e;
+  --color-status-hold-soft: #fffbeb;
+  --color-status-hold-dot: #f59e0b;
+  --color-status-closed: #334155;
+  --color-status-closed-soft: #f1f5f9;
+  --color-status-closed-dot: #64748b;
 
   --color-brand-from: #002849;
   --color-brand-to: #2d4068;

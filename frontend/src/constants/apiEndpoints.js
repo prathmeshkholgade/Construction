@@ -15,6 +15,9 @@ export const API_ENDPOINTS = {
     create: '/organizations',
     current: '/organizations/current',
   },
+  projects: {
+    list: '/projects',
+  },
   account: {
     verifyEmail: '/account/email/verify',
     resendCode: '/account/email/resend',

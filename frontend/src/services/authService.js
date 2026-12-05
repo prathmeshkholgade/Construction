@@ -124,3 +124,12 @@ export async function getCurrentOrganization() {
   const { data } = await axiosClient.get(API_ENDPOINTS.organizations.current);
   return data.data;
 }
+
+/**
+ * One page of the organization's projects, newest first, and meta { page, pageSize, total,
+ * activeCount }. query holds page and pageSize as they are; the API checks them.
+ */
+export async function listProjects(query = {}) {
+  const { data } = await axiosClient.get(API_ENDPOINTS.projects.list, { params: query });
+  return { projects: data.data, meta: data.meta };
+}

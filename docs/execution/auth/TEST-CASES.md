@@ -184,6 +184,23 @@ Every test written for this module, how it was tested and the latest result. One
 | AUTH-TC-176 | Create, see the summary, reload, copy | e2e | Create an organization of type Partnership, reload, copy, follow both links | The same details before and after the reload; the clipboard has the ID; the two links open their pages | `e2e/tests/auth/organizationReady.spec.js` | pass (2026-12-05) |
 | AUTH-TC-177 | Suspended organization in the browser | e2e | Suspend the organization in the database, reload the ready screen, "Log out" | One screen with the shared message, no ready heading; "Log out" opens the login page | `e2e/tests/auth/organizationReady.spec.js` | pass (2026-12-05) |
 | AUTH-TC-178 | Looks like Figma at every size | e2e | Six sizes; the ID and the date are masked because they change | No sideways scroll; matches the stored screenshots, checked against the Figma frame | `e2e/tests/auth/organizationReady.spec.js` | pass (2026-12-05) |
+| AUTH-TC-179 | GET `/projects`: own organization, newest first, contract shape | integration | Two projects in the organization and one in another | The two own projects, newest first; code, exact value `"250000000.00"`, dates as `YYYY-MM-DD`, no creator; meta page 1, size 20, total 2, active 2 | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-180 | Project codes | integration | Code numbers 1, 999 and 1000 | `PRJ-1000`, `PRJ-999`, `PRJ-001` | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-181 | Pages and the active count | integration | 25 projects, 5 completed and 5 cancelled; pages 1, 2, 3 of 10, and 9 | 20, then 5 projects; total 25 and active 15 on every page; size 10 gives 5 on page 3; page 9 is empty | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-182 | No projects | integration | A new organization | Empty list, total 0, active 0 | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-183 | All four roles can list | integration | A Super Administrator, Administrator, Project Manager and Member of the organization | 200 with the project for each | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-184 | Another organization, suspended, no login | integration | A token naming another organization; a suspended organization; no token | 403 `ORGANIZATION_REQUIRED`; 403 `ORGANIZATION_SUSPENDED`; 401 | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-185 | Query validation | integration | `page` 0, `abc`, 1.5; `pageSize` 0, 101; an unknown key `sort` | 422 with the shared page, page size and unknown field messages | `backend/src/modules/auth/__tests__/project.routes.test.js` | pass (2026-12-05) |
+| AUTH-TC-186 | Cards as in Figma | component | Two projects, 3 active | Loading status first; "3 Active Projects"; code, type label, name, location, status badge, "65% Progress"; no "⋮"; no paging for one page; "1 Active Project" in the singular | `frontend/src/pages/auth/SelectProject/__tests__/SelectProject.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-187 | "Open Project" | component | Click the link of project 7 | Goes to `/projects/7/dashboard`; the link is described by the project name | `frontend/src/pages/auth/SelectProject/__tests__/SelectProject.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-188 | "Create Project" needs projects.create | component | With and without the permission; also on the empty list | Shown only with the permission | `frontend/src/pages/auth/SelectProject/__tests__/SelectProject.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-189 | Empty, "Could not load", paging | component | No projects; a 500 then 200; 45 projects with Next and Previous | "No projects yet"; the alert and "Try again" loads; the requests ask page 2, then page 1 | `frontend/src/pages/auth/SelectProject/__tests__/SelectProject.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-190 | A page that is not allowed | component | `/projects?page=abc` answered with 422 on `page` | The shared page message on screen; "Try again" opens page 1 | `frontend/src/pages/auth/SelectProject/__tests__/SelectProject.test.jsx` | pass (2026-12-05) |
+| AUTH-TC-191 | Log in, see the own projects, open one | e2e | Three projects of the frame and one of another organization; open "ABC Residential Tower" | Only the three, newest first; card details; the dashboard address of that project | `e2e/tests/auth/selectProject.spec.js` | pass (2026-12-05) |
+| AUTH-TC-192 | A Member | e2e | Log in as a Member | The projects, without "Create Project" | `e2e/tests/auth/selectProject.spec.js` | pass (2026-12-05) |
+| AUTH-TC-193 | Empty organization and paging | e2e | No projects; then 21 projects, one completed; "Next" | "No projects yet" and 0 active; 20 cards, 20 active, page 1 of 2; `?page=2` shows the oldest | `e2e/tests/auth/selectProject.spec.js` | pass (2026-12-05) |
+| AUTH-TC-194 | Same message on screen and from the API | e2e | `page=0` and `pageSize=101` in the address and to the API; then "Try again" | The same shared message on screen and in the 422; then the first page | `e2e/tests/auth/selectProject.spec.js` | pass (2026-12-05) |
+| AUTH-TC-195 | Looks like Figma at every size | e2e | Six sizes, the projects of the frame | No sideways scroll; matches the stored screenshots, checked against the Figma frame | `e2e/tests/auth/selectProject.spec.js` | pass (2026-12-05) |
 
 ## Validation parity
 
@@ -196,6 +213,7 @@ Every test written for this module, how it was tested and the latest result. One
 | Forgot and reset password | `shared/src/schemas/__tests__/` | AUTH-TC-094 to 108 | AUTH-TC-094 to 108 |
 | Profile (with `checkImage` for the photo) | `shared/src/schemas/__tests__/`, `shared/src/__tests__/checkImage.test.js` | AUTH-TC-126, 129, 140 | AUTH-TC-134, 135, 140 |
 | Create organization (with `checkImage` for the logo) | `shared/src/schemas/__tests__/`, `shared/src/__tests__/checkImage.test.js` | AUTH-TC-148, 149, 160 | AUTH-TC-154, 155, 160 |
+| Project list query (page, page size; no form) | `shared/src/schemas/__tests__/` | AUTH-TC-185, 194 | AUTH-TC-190, 194 |
 
 Other forms are added with their tickets.
 

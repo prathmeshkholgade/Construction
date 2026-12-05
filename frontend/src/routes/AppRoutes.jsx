@@ -7,6 +7,7 @@ import { ChangeEmail } from '../pages/auth/ChangeEmail/ChangeEmail.jsx';
 import { CreateOrganization } from '../pages/auth/CreateOrganization/CreateOrganization.jsx';
 import { ForgotPassword } from '../pages/auth/ForgotPassword/ForgotPassword.jsx';
 import { OrganizationReady } from '../pages/auth/OrganizationReady/OrganizationReady.jsx';
+import { SelectProject } from '../pages/auth/SelectProject/SelectProject.jsx';
 import { Login } from '../pages/auth/Login/Login.jsx';
 import { ResetPassword } from '../pages/auth/ResetPassword/ResetPassword.jsx';
 import { ResetSuccess } from '../pages/auth/ResetPassword/ResetSuccess.jsx';
@@ -49,11 +50,12 @@ export function AppRoutes() {
             <Route path={ROUTE_PATHS.organization} element={<CreateOrganization />} />
           </Route>
           <Route path={ROUTE_PATHS.organizationReady} element={<OrganizationReady />} />
-          <Route path={ROUTE_PATHS.projects} element={<Placeholder title="Projects" />} />
+          <Route path={ROUTE_PATHS.projects} element={<SelectProject />} />
           <Route
             path={ROUTE_PATHS.createProject}
             element={<Placeholder title="Create Project" />}
           />
+          <Route path={ROUTE_PATHS.dashboard} element={<Placeholder title="Dashboard" />} />
         </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}

@@ -99,6 +99,7 @@ export const loadCurrentOrganization = callService(
   'auth/loadCurrentOrganization',
   authService.getCurrentOrganization,
 );
+export const listProjects = callService('auth/listProjects', authService.listProjects);
 export const loadImage = callService('auth/loadImage', authService.loadImage);
 
 // The session object of the API. In memory only: never copy the access token to localStorage or
