@@ -150,3 +150,11 @@ export function updateContact(contact, values, transaction) {
 export function updateProjectPartner(id, organizationId, values, transaction) {
   return ProjectPartner.update(values, { where: { id, organizationId }, transaction });
 }
+
+/** One row of the Organizations table, or null when the partner is not on this project. */
+export function findProjectPartnerRow(organizationId, projectId, partnerId) {
+  return ProjectPartner.findOne({
+    where: { projectId, partnerId, organizationId },
+    include: [{ association: 'partner', include: [primaryContact] }],
+  });
+}

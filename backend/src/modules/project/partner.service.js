@@ -242,3 +242,23 @@ export async function updatePartner(organizationId, projectId, partnerId, fields
     });
   }
 }
+
+/**
+ * Deactivate or activate a partner on this project only. Its other projects and its members keep
+ * their status. The same status again changes nothing.
+ */
+export async function setPartnerStatus(organizationId, projectId, partnerId, { status }) {
+  await requireProject(organizationId, projectId);
+  const projectPartner = await partnerRepository.findProjectPartner(
+    organizationId,
+    projectId,
+    partnerId,
+  );
+  if (!projectPartner) throw new ExpressError('NOT_FOUND');
+  if (projectPartner.status !== status) {
+    await partnerRepository.updateProjectPartner(projectPartner.id, organizationId, { status });
+  }
+  const row = await partnerRepository.findProjectPartnerRow(organizationId, projectId, partnerId);
+  const counts = await partnerRepository.countActiveMembers([row.id]);
+  return presentPartnerRow(row, counts[row.id] ?? 0);
+}

@@ -60,3 +60,16 @@ export async function updatePartner(req, res) {
     ),
   );
 }
+
+export async function setPartnerStatus(req, res) {
+  const { projectId, partnerId } = req.validated.params;
+  sendSuccess(
+    res,
+    await partnerService.setPartnerStatus(
+      req.auth.organizationId,
+      projectId,
+      partnerId,
+      req.validated.body,
+    ),
+  );
+}

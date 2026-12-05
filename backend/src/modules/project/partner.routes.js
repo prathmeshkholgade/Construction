@@ -5,6 +5,7 @@ import {
   PERMISSIONS,
   projectParamsSchema,
   projectPartnerParamsSchema,
+  projectPartnerStatusSchema,
   updatePartnerSchema,
 } from '@construction/shared';
 import { Router } from 'express';
@@ -55,4 +56,10 @@ partnerRoutes.put(
   canManage,
   validate({ params: projectPartnerParamsSchema, body: updatePartnerSchema }),
   asyncWrap(partnerController.updatePartner),
+);
+partnerRoutes.patch(
+  '/:partnerId/status',
+  canManage,
+  validate({ params: projectPartnerParamsSchema, body: projectPartnerStatusSchema }),
+  asyncWrap(partnerController.setPartnerStatus),
 );
