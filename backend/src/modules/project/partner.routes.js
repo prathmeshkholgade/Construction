@@ -1,4 +1,6 @@
 import {
+  addPartnerToProjectSchema,
+  availablePartnersQuerySchema,
   createPartnerSchema,
   PERMISSIONS,
   projectParamsSchema,
@@ -22,6 +24,18 @@ partnerRoutes.get(
   canView,
   validate({ params: projectParamsSchema }),
   asyncWrap(partnerController.listPartners),
+);
+partnerRoutes.post(
+  '/',
+  canManage,
+  validate({ params: projectParamsSchema, body: addPartnerToProjectSchema }),
+  asyncWrap(partnerController.addPartnerToProject),
+);
+partnerRoutes.get(
+  '/available',
+  canManage,
+  validate({ params: projectParamsSchema, query: availablePartnersQuerySchema }),
+  asyncWrap(partnerController.listAvailablePartners),
 );
 partnerRoutes.post(
   '/new',

@@ -26,3 +26,24 @@ export async function createPartner(req, res) {
     { status: 201 },
   );
 }
+
+export async function listAvailablePartners(req, res) {
+  const { partners, meta } = await partnerService.listAvailablePartners(
+    req.auth.organizationId,
+    req.validated.params.projectId,
+    req.validated.query,
+  );
+  sendSuccess(res, partners, { meta });
+}
+
+export async function addPartnerToProject(req, res) {
+  sendSuccess(
+    res,
+    await partnerService.addPartnerToProject(
+      req.auth.organizationId,
+      req.validated.params.projectId,
+      req.validated.body,
+    ),
+    { status: 201 },
+  );
+}

@@ -70,3 +70,13 @@ export function presentPartnerDetail(projectPartner) {
     members,
   };
 }
+
+/** Available partner: an option of the picker. */
+export function presentAvailablePartner(partner) {
+  return {
+    id: partner.id,
+    code: formatPartnerCode(partner.codeNumber),
+    name: partner.name,
+    type: partner.type,
+  };
+}

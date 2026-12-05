@@ -1,4 +1,4 @@
-import { fn, col } from 'sequelize';
+import { col, fn, Op } from 'sequelize';
 import {
   AssignedPerson,
   Partner,
@@ -87,4 +87,48 @@ export function createProjectPartner(values, transaction) {
 
 export function createAssignedPerson(values, transaction) {
   return AssignedPerson.create(values, { transaction });
+}
+
+/** `%`, `_` and the escape character itself are matched literally in a LIKE. */
+export const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
+
+/**
+ * The organization's partners that are not on this project and whose name contains the search,
+ * by name then code: at most `limit` rows, and the count of every match.
+ */
+export async function findAvailablePartners(organizationId, projectId, search, limit) {
+  const onProject = await ProjectPartner.findAll({
+    attributes: ['partnerId'],
+    where: { projectId, organizationId },
+    raw: true,
+  });
+  const where = { organizationId };
+  if (onProject.length > 0) where.id = { [Op.notIn]: onProject.map(({ partnerId }) => partnerId) };
+  if (search) where.name = { [Op.like]: `%${escapeLike(search)}%` };
+  return Partner.findAndCountAll({
+    attributes: ['id', 'codeNumber', 'name', 'type'],
+    where,
+    order: [
+      ['name', 'ASC'],
+      ['codeNumber', 'ASC'],
+    ],
+    limit,
+  });
+}
+
+/** Locks a partner of the organization (db.md rule 4, "Choose an existing partner"). */
+export function lockPartner(organizationId, partnerId, transaction) {
+  return Partner.findOne({
+    where: { id: partnerId, organizationId },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+}
+
+export function findProjectPartner(organizationId, projectId, partnerId, transaction) {
+  return ProjectPartner.findOne({
+    attributes: ['id', 'status'],
+    where: { projectId, partnerId, organizationId },
+    transaction,
+  });
 }

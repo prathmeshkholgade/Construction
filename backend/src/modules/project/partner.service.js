@@ -1,8 +1,12 @@
-import { partnerMessages } from '@construction/shared';
+import { LIMITS, partnerMessages } from '@construction/shared';
 import { ExpressError } from '../../utils/ExpressError.js';
 import { inTransaction } from '../../utils/inTransaction.js';
 import { toDuplicateFieldError } from './duplicates.js';
-import { presentPartnerDetail, presentPartnerRow } from './partner.presenters.js';
+import {
+  presentAvailablePartner,
+  presentPartnerDetail,
+  presentPartnerRow,
+} from './partner.presenters.js';
 import * as partnerRepository from './partner.repository.js';
 
 export async function requireProject(organizationId, projectId, transaction) {
@@ -112,5 +116,51 @@ export async function createPartner({ organizationId, user }, projectId, fields)
   } catch (error) {
     // After three duplicate keys in a row; the name check inside the lock normally answers first.
     throw toDuplicateFieldError(error);
+  }
+}
+
+/** The picker: at most 50 partners not on this project; meta.total counts every match. */
+export async function listAvailablePartners(organizationId, projectId, { search }) {
+  await requireProject(organizationId, projectId);
+  const { rows, count } = await partnerRepository.findAvailablePartners(
+    organizationId,
+    projectId,
+    search,
+    LIMITS.availablePartners.max,
+  );
+  return { partners: rows.map(presentAvailablePartner), meta: { total: count } };
+}
+
+const partnerIdError = (message) =>
+  new ExpressError('VALIDATION_ERROR', { fields: { partnerId: [message] } });
+
+/**
+ * Choose an organization (db.md rule 4): an existing partner of the organization joins this
+ * project, active, and its current primary contact is assigned. The partner row is locked, so two
+ * requests for the same partner wait for each other and the second sees the first.
+ */
+export async function addPartnerToProject(organizationId, projectId, fields) {
+  const { partnerId, partnerRole, projectRole } = fields;
+  try {
+    return await inTransaction(async (transaction) => {
+      await requireProject(organizationId, projectId, transaction);
+      const partner = await partnerRepository.lockPartner(organizationId, partnerId, transaction);
+      if (!partner) throw partnerIdError(partnerMessages.partnerId.invalid);
+      const existing = await partnerRepository.findProjectPartner(
+        organizationId,
+        projectId,
+        partnerId,
+        transaction,
+      );
+      if (existing) throw partnerIdError(partnerMessages.partnerId.alreadyOnProject);
+      const projectPartner = await partnerRepository.createProjectPartner(
+        { organizationId, projectId, partnerId, partnerRole },
+        transaction,
+      );
+      await assignPrimary(projectPartner, partner.primaryContactId, projectRole, transaction);
+      return getPartner(organizationId, projectId, partnerId, transaction);
+    });
+  } catch (error) {
+    throw toDuplicateFieldError(error); // the unique key is the safety net
   }
 }
