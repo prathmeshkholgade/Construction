@@ -72,3 +72,47 @@ A project that is not Completed or Cancelled.
 **Project value**:
 The contract value of a project, in its currency.
 _Avoid_: Budget, cost
+
+## Project structure
+
+**Project structure**:
+The breakdown of one project into the places and parts it is built in, as a tree of up to three levels, such as Tower > Floor > Unit. Shown as "WBS".
+_Avoid_: Hierarchy, locations, work breakdown (for the tree as a whole)
+
+**Structure item**:
+One entry in a project structure, such as Tower A or Floor 01.
+_Avoid_: Node, location, level, WBS element
+
+**Level**:
+The depth of a structure item: 1 directly under the project, then 2 and 3. The project itself is shown as level 0.
+_Avoid_: Tier, layer, item type
+
+**Item type**:
+The kind of a structure item, as a singular word such as Tower, Floor or Unit. Shown as "Level Name".
+_Avoid_: Level, category
+
+**Item code**:
+The short label of a structure item among its siblings, such as FL-01. Shown as "Level prefix".
+_Avoid_: Prefix, ID
+
+**Prefix**:
+The text that Generate puts before the number of each new item code, such as FL.
+
+**WBS ID**:
+The identifier of a project structure or a structure item within its organization, such as WBS-PRJ-001.01.03. It never changes.
+_Avoid_: Code, item code
+
+**Specification**:
+A free name and value describing one structure item, such as Total Area: 10,000 sq.ft.
+_Avoid_: Attribute, property, spec
+
+**Generate**:
+Creating many structure items at once from an item type, a prefix, a number format, a starting point and a quantity per level.
+_Avoid_: Bulk create, import
+
+**Draft structure**:
+A project structure that has not been published. Only users who manage it can see it.
+
+**Published structure**:
+A project structure made visible to everyone who can view the project. It can still be changed.
+_Avoid_: Locked, baselined
