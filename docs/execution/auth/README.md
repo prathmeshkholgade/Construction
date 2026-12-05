@@ -13,7 +13,7 @@ The order, and which tickets may run together, is in [AUTH-DEC-001](decisions/AU
 | [AUTH-003](tickets/AUTH-003-stay-logged-in.md) | Stay logged in, and end sessions safely | done | AUTH-002 |
 | [AUTH-004](tickets/AUTH-004-sign-up-with-email-code.md) | Sign up and get a verification code by email | done | AUTH-002 |
 | [AUTH-005](tickets/AUTH-005-verify-email-with-code.md) | Verify the email with a code | done | AUTH-004 |
-| [AUTH-006](tickets/AUTH-006-change-email-before-verifying.md) | Change the email before verifying it | ready-for-agent | AUTH-005 |
+| [AUTH-006](tickets/AUTH-006-change-email-before-verifying.md) | Change the email before verifying it | done | AUTH-005 |
 | [AUTH-007](tickets/AUTH-007-reset-forgotten-password.md) | Reset a forgotten password | ready-for-agent | AUTH-003, AUTH-004 |
 | [AUTH-008](tickets/AUTH-008-check-organization-and-permissions.md) | Check organization and permissions on every request | done | AUTH-002 |
 | [AUTH-009](tickets/AUTH-009-complete-the-profile.md) | Complete the profile with a photo | ready-for-agent | AUTH-005, AUTH-008 |
