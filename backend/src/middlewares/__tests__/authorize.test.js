@@ -35,6 +35,8 @@ const GRANTS = {
     'partners.manage', // project module (docs/modules/project/db.md)
     'milestones.manage',
     'project_structure.manage', // project-structure module (docs/modules/project-structure/db.md)
+    'planning.manage', // planning module (docs/modules/planning/README.md)
+    'planning.approve',
   ],
   [BUILT_IN_ROLES.projectManager]: [
     'projects.view',
@@ -44,6 +46,8 @@ const GRANTS = {
     'partners.manage',
     'milestones.manage',
     'project_structure.manage',
+    'planning.manage',
+    'planning.approve',
   ],
   [BUILT_IN_ROLES.member]: ['projects.view'],
 };

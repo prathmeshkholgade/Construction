@@ -177,3 +177,80 @@ A project structure that has not been published. Only users who manage it can se
 **Published structure**:
 A project structure made visible to everyone who can view the project. It can still be changed.
 _Avoid_: Locked, baselined
+
+## Planning
+
+**Plan**:
+All the activities of one project, with their sub-activities.
+_Avoid_: Schedule (for the stored plan), programme, baseline
+
+**Activity**:
+A named group of related work in a plan, such as Project Planning. Its dates come from its sub-activities.
+_Avoid_: Task, phase, milestone, work package
+
+**Sub-activity**:
+One piece of planned work inside an activity, with planned dates, a responsible organization and its own approval, such as Site Visit.
+_Avoid_: Task, child activity, step
+
+**Activity code**:
+The permanent identifier of an activity or sub-activity inside its project, such as ACT-003.
+_Avoid_: WBS ID, outline number
+
+**Outline number**:
+The current position of an activity or sub-activity in the plan, such as 1.3. It changes when the plan is reordered.
+_Avoid_: Code, WBS number
+
+**Working day**:
+A day on which work is planned: Monday to Saturday.
+_Avoid_: Business day
+
+**Duration**:
+The number of working days from a sub-activity's planned start to its planned finish, both included.
+
+**Responsible organization**:
+The project partner answerable for a sub-activity.
+_Avoid_: Contractor, assignee (for a partner)
+
+**Activity location**:
+A structure item that a sub-activity is linked to, meaning the work happens there, in the whole item. Shown as "Location".
+_Avoid_: Zone, area, structure item (for the link itself)
+
+**Estimated cost**:
+The planned cost of a sub-activity, in rupees. An activity's estimated cost is the sum of its sub-activities'.
+_Avoid_: Budget, actual cost
+
+**Approval status**:
+Where a sub-activity stands in review: Not planned, Pending, Approved or Rejected.
+_Avoid_: Status (alone; that is execution status), progress
+
+**Not planned**:
+Said of a sub-activity without planned dates or a responsible organization. It cannot be approved yet.
+_Avoid_: Draft
+
+**Last editor**:
+The user who created a sub-activity or last saved a change to its plan. That user may not approve or reject it.
+_Avoid_: Owner, creator
+
+**Execution status**:
+Whether the work of a sub-activity has started or finished, such as Not Started. Set by Progress Management, not by planning.
+_Avoid_: Approval status
+
+**Dependency**:
+A rule that one sub-activity (the successor) is timed against another (the predecessor), with a dependency type and a lag.
+_Avoid_: Link, relation, constraint
+
+**Predecessor**:
+The sub-activity a dependency starts from.
+
+**Successor**:
+The sub-activity a dependency points to.
+
+**Dependency type**:
+Which ends of the two sub-activities a dependency ties together: finish to start (FS), start to start (SS), finish to finish (FF) or start to finish (SF).
+
+**Lag**:
+The number of working days added between the two ends of a dependency. A negative lag is a lead.
+
+**Conflict**:
+A dependency whose saved dates do not hold. It is shown, never fixed automatically.
+_Avoid_: Violation, error

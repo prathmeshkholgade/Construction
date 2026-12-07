@@ -135,6 +135,15 @@ test('composite keys pair the right columns', async () => {
       'fk_assigned_people_project_partners: assigned_people(project_partner_id,partner_id) > project_partners(id,partner_id)',
       'fk_assigned_people_partner_contacts: assigned_people(partner_contact_id,partner_id) > partner_contacts(id,partner_id)',
       'fk_structure_items_parent: structure_items(parent_id,project_structure_id,parent_level) > structure_items(id,project_structure_id,level)',
+      // Planning & Scheduling (docs/modules/planning/db.md)
+      'fk_sub_activities_activities: sub_activities(activity_id,project_id) > activities(id,project_id)',
+      'fk_sub_activities_project_partners: sub_activities(project_partner_id,project_id) > project_partners(id,project_id)',
+      'fk_sub_activities_assigned_people: sub_activities(assigned_person_id,project_partner_id) > assigned_people(id,project_partner_id)',
+      'fk_activity_locations_sub_activities: activity_locations(sub_activity_id,project_id) > sub_activities(id,project_id)',
+      'fk_activity_locations_structure_items: activity_locations(structure_item_id,structure_id,item_level) > structure_items(id,project_structure_id,level)',
+      'fk_activity_locations_project_structures: activity_locations(structure_id,project_id) > project_structures(id,project_id)',
+      'fk_activity_dependencies_successors: activity_dependencies(successor_id,project_id) > sub_activities(id,project_id)',
+      'fk_activity_dependencies_predecessors: activity_dependencies(predecessor_id,project_id) > sub_activities(id,project_id)',
     ].sort(),
   );
 });

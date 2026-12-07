@@ -47,4 +47,7 @@ export const PERMISSIONS = {
   milestonesManage: 'milestones.manage',
   // Project Structure module (docs/modules/project-structure/README.md, "Roles and permissions")
   projectStructureManage: 'project_structure.manage',
+  // Planning & Scheduling module (docs/modules/planning/README.md, "Roles and permissions")
+  planningManage: 'planning.manage',
+  planningApprove: 'planning.approve',
 };

@@ -40,6 +40,8 @@ export function defineProjectPartner(sequelize) {
           fields: ['partner_id', 'organization_id'],
         },
         { name: 'uq_project_partners_id_partner_id', unique: true, fields: ['id', 'partner_id'] },
+        // Added by the planning module (its db.md, decision D1): target of fk_sub_activities_project_partners.
+        { name: 'uq_project_partners_id_project_id', unique: true, fields: ['id', 'project_id'] },
       ],
     },
   );

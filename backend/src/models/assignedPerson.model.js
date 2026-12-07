@@ -39,6 +39,12 @@ export function defineAssignedPerson(sequelize) {
           name: 'idx_assigned_people_partner_contact_id_partner_id',
           fields: ['partner_contact_id', 'partner_id'],
         },
+        // Added by the planning module (its db.md, decision D1): target of fk_sub_activities_assigned_people.
+        {
+          name: 'uq_assigned_people_id_project_partner_id',
+          unique: true,
+          fields: ['id', 'project_partner_id'],
+        },
       ],
     },
   );

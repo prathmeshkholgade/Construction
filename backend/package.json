@@ -8,6 +8,7 @@
     "start": "cross-env NODE_ENV=production node src/server.js",
     "test": "cross-env NODE_ENV=test jest",
     "cleanup": "node src/scripts/cleanupLoginData.js",
+    "dev:second-approver": "node src/scripts/createSecondApprover.js",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",

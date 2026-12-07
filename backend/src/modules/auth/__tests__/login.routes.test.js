@@ -103,6 +103,8 @@ describe('POST /api/auth/login', () => {
           PERMISSIONS.membersView,
           PERMISSIONS.milestonesManage,
           PERMISSIONS.partnersManage,
+          PERMISSIONS.planningApprove,
+          PERMISSIONS.planningManage,
           PERMISSIONS.projectStructureManage,
           PERMISSIONS.projectsCreate,
           PERMISSIONS.projectsEdit,

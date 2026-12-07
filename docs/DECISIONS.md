@@ -278,3 +278,78 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Decision: Saving deletes the item's specifications and inserts the new list with positions 1 to n, in one transaction. `position` is 1 to 20 (CHECK) and unique per item, so the database itself refuses a 21st. Names are unique per item through the collation, which ignores case and accents.
 - Alternatives considered: Updating rows one by one (a rename or reorder could collide with the unique keys halfway). A count check in the service only (a bug could store more).
 - Consequences/trade-offs: A specification's id changes on every save, so no later module may link to a specification.
+
+## DEC-039: Planning builds with at most two sub-agents at a time
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: The development laptop has 8 GB RAM. Earlier modules were built one ticket at a time, without sub-agents or task worktrees, after parallel agents filled the memory (AUTH-DEC-001). For the build stages of Planning & Scheduling the product owner allowed limited parallel work.
+- Decision:
+  - At most 2 sub-agents run at the same time, each in its own task worktree `.claude/worktrees/<TICKET-ID>-<slug>` on branch `agent/planning/<TICKET-ID>-<slug>`.
+  - One `developer` sub-agent takes backend tickets. Only it runs backend tests, because they share `construction_planning_test`.
+  - One `ui-implementer` sub-agent takes screen tickets. It runs only frontend Jest tests (MSW, no database) and screenshot checks against the dev servers, never backend tests or Playwright.
+  - Two tickets run together only if they edit different files. `shared/`, migrations, `backend/src/routes/index.js`, `backend/src/models/index.js` and other shared files are done first by the module session itself.
+  - Playwright runs only when no sub-agent is working, with 1 worker. Jest keeps `maxWorkers` 2.
+  - Each finished task is merged into `feature/planning`, its tests are run there, and its task worktree is removed (the branch stays).
+  - If any run is killed for memory (exit 137), or tests fail at random with MySQL 1213 or 1205, the work goes back to one ticket at a time and the product owner is told.
+- Alternatives considered: One ticket at a time (the earlier rule; safe but slow). Free parallel work as in `.claude/rules/parallel-work.md` (filled the memory during auth).
+- Consequences/trade-offs: Backend and screen tickets can overlap, so the contract (stage 4) and the shared files must be finished before stage 6 starts. Applies to this module only; other modules keep their own rule until the product owner says otherwise.
+
+## DEC-040: Working days are Monday to Saturday, with no holidays yet
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: Figma's "14 Working Days" chip counts calendar days, while its Gantt shades Saturday and Sunday. Durations and dependency lags need one calendar, and later modules (progress, daily reports) will count the same days. Details: `docs/modules/planning/README.md`.
+- Decision: One fixed working week for every project: Monday to Saturday, Sunday off. No holiday list. Planned start and finish must be working days. A duration is the number of working days from start to finish, both included; a lag is counted in working days. The rule is one helper in `shared/`, used by the API and the browser.
+- Alternatives considered: Monday to Friday (matches the Gantt shading, not the six-day week of Indian sites). Calendar days (matches Figma's numbers, but no working-day logic). A working week and holiday list per project (needs settings screens that Figma does not have).
+- Consequences/trade-offs: Adding holidays or another working week later changes every duration and conflict; it needs a project calendar table and one change in the shared helper. Sundays are shaded on the Gantt, not Saturdays.
+
+## DEC-041: Dependencies are stored and flagged, never enforced
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: Figma shows predecessors with a type ("(SS)") and links on the Gantt. A scheduler could refuse broken dates or move successors by itself.
+- Decision: A dependency links a predecessor sub-activity to a successor of the same project, with a type (FS, SS, FF, SF) and a lag of -365 to 365 working days. No link to itself, one per pair, no cycles (refused by the server). Dates are always what the user saved: a dependency whose dates do not hold is flagged as a conflict, and nothing moves automatically. There is no critical path calculation and no baseline.
+- Alternatives considered: Refusing dates that break a dependency (users would have to move successors before predecessors). Moving successors forward by itself (large scope, and silent bulk changes to approved plans).
+- Consequences/trade-offs: A plan can hold conflicts until a planner fixes them. Automatic scheduling or a critical path later can reuse the stored types and lags.
+
+## DEC-042: Sub-activities are approved one at a time, never by the user who last changed them
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: Figma has Approve (with an optional note) and Reject (with a required reason) on each sub-activity. The product owner wants planners and approvers to be different people for each sub-activity.
+- Decision:
+  - Approval status: Not planned (no dates or no responsible organization yet), Pending (set by itself once both are saved), Approved, Rejected. Only Pending can be approved or rejected, one sub-activity at a time.
+  - Two permissions: `planning.manage` and `planning.approve`, both for Super Administrator, Administrator and Project Manager.
+  - The user who last changed the plan of a sub-activity (created it, or last saved a change to its planned fields, locations or predecessors) cannot approve or reject it. The server refuses; the UI hides the buttons.
+  - Saving a change to a planned field of an Approved or Rejected sub-activity returns it to Pending. An Approved sub-activity cannot be deleted.
+  - Every approve and reject is kept as a history row: decision, user, time, note or reason.
+- Alternatives considered: Letting anyone with the permission approve (no second pair of eyes). Approval only by administrators (a Project Manager could not sign off another's plan). Locking approved sub-activities (corrections would need new ones).
+- Consequences/trade-offs: A project needs at least two users who can plan or approve; with one user nothing can be approved. Auth has no invitations yet, so until it does, an organization has one user and approval cannot be tested by hand with a single account; tests and seeders create the second user.
+
+## DEC-043: A structure item linked to a sub-activity cannot be deleted
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: DEC-034 lets Project Structure delete a branch and says a later module that links to structure items must refuse the delete, and the rule is then revisited. Planning links sub-activities to structure items ("Assign Project Location").
+- Decision: The link from a sub-activity to a structure item uses `ON DELETE RESTRICT`. Project Structure's delete service gets a small, additive check (code only, no table change): before deleting a branch it counts the links to the branch's items and refuses with 409 and the message "This item is linked to N sub-activities"; its confirmation shows that message. Locations can be assigned only from a published structure.
+- Alternatives considered: `ON DELETE CASCADE` on the link (approved plans would lose locations without notice). RESTRICT without the check (the delete would fail with a generic error).
+- Consequences/trade-offs: A linked branch must first be unlinked in Planning. This partly replaces DEC-034's "nothing blocks a delete today". Project Structure's code now reads a Planning table: the check is one query in its repository, written by this module.
+
+## DEC-044: Planning stores the approval status and the estimated cost, not progress
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: Figma's Sub Activity form shows "Status: Not Started" and a progress bar ("Newly configured activities remain Not Started until execution begins"), and the review dialog shows "Estimated Cost ₹0" without a form field. Progress Management and Cost Management are later modules.
+- Decision: Planning stores no execution status and no progress. It shows "Not Started" and 0% read-only until Progress Management supplies them. A sub-activity has an optional estimated cost in INR, `DECIMAL(15,2)` like project value (DEC-006), entered in the Sub Activity form (a field Figma does not have). An activity shows the sum of its sub-activities.
+- Alternatives considered: Setting status and progress by hand here (Progress Management would have to take them over). Leaving the cost out (the review dialog shows it).
+- Consequences/trade-offs: Until Progress Management exists every sub-activity shows Not Started and 0%. Cost Management may read the estimated cost or replace it.
+
+## DEC-045: A plan has two levels, and every activity has a permanent code
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: Figma shows activities ("1. Project Planning") with sub-activities ("1.3 Site Visit"), and the drawer shows "ACT-003". Later modules (tasks, progress, daily reports) and the Excel import need identifiers that do not change.
+- Decision: A plan has activities and sub-activities, nothing deeper. An activity is a named group; its dates and cost are computed from its sub-activities. Every activity and sub-activity gets a code `ACT-001`… per project from one counter, never reused after a delete. The outline number ("1.3") is the current position and is not stored. A project has at most 200 activities and 2,000 sub-activities, loaded whole in one request.
+- Alternatives considered: Any depth (Figma shows two). Outline numbers as the only identifier (they change on every reorder). Separate counters for the two levels (two code styles for one concept).
+- Consequences/trade-offs: Codes have gaps after deletes. Later modules link to sub-activities by id and show their code. Raising the limits later needs a check of the response size and of the cycle check's time.

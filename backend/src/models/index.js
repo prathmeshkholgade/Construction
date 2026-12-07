@@ -18,6 +18,13 @@ import { defineSession } from './session.model.js';
 import { defineStructureItem } from './structureItem.model.js';
 import { defineStructureItemSpecification } from './structureItemSpecification.model.js';
 import { defineUser } from './user.model.js';
+// Planning & Scheduling module
+import { defineActivity } from './activity.model.js';
+import { defineActivityDependency } from './activityDependency.model.js';
+import { defineActivityLocation } from './activityLocation.model.js';
+import { defineProjectPlan } from './projectPlan.model.js';
+import { defineSubActivity } from './subActivity.model.js';
+import { defineSubActivityApproval } from './subActivityApproval.model.js';
 
 // One line per table. Associations are set below, once every model exists.
 export const User = defineUser(sequelize);
@@ -41,6 +48,13 @@ export const Milestone = defineMilestone(sequelize);
 export const ProjectStructure = defineProjectStructure(sequelize);
 export const StructureItem = defineStructureItem(sequelize);
 export const StructureItemSpecification = defineStructureItemSpecification(sequelize);
+// Planning & Scheduling module
+export const ProjectPlan = defineProjectPlan(sequelize);
+export const Activity = defineActivity(sequelize);
+export const SubActivity = defineSubActivity(sequelize);
+export const ActivityLocation = defineActivityLocation(sequelize);
+export const ActivityDependency = defineActivityDependency(sequelize);
+export const SubActivityApproval = defineSubActivityApproval(sequelize);
 
 for (const model of Object.values(sequelize.models)) model.associate?.(sequelize.models);
 

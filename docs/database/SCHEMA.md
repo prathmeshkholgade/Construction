@@ -4,10 +4,11 @@ Maintained by `/db-design`. Table details live in each `docs/modules/<module>/db
 
 | Section | Status |
 | ------- | ------ |
-| [Whole project](#whole-project-planned) | **Planned.** No tables yet, except those of auth and the project module. Assumptions, to confirm when each module is designed |
+| [Whole project](#whole-project-planned) | **Planned.** No tables yet, except those of auth, project, project structure and planning. Assumptions, to confirm when each module is designed |
 | [Auth and onboarding tables](#auth-and-onboarding-tables) | **Approved and migrated** (2026-12-04) |
 | [Project module tables](#project-module-tables) | **Approved and migrated** (2026-12-05) on `feature/project` |
 | [Project structure tables](#project-structure-tables) | **Approved and migrated** (2026-12-05) |
+| [Planning tables](#planning-tables) | **Approved and migrated** (2026-12-07) on `feature/planning` |
 
 ## Whole project (planned)
 
@@ -43,8 +44,12 @@ erDiagram
   projects ||--o| project_structures : "is broken down by"
   project_structures ||--o{ structure_items : contains
   structure_items |o--o{ structure_items : contains
-  projects ||--o{ schedule_activities : plans
-  schedule_activities |o--o{ schedule_activities : contains
+  projects ||--o| project_plans : "is planned in"
+  project_plans ||--o{ activities : contains
+  activities ||--o{ sub_activities : "is split into"
+  project_partners |o--o{ sub_activities : "is responsible for"
+  sub_activities ||--o{ activity_locations : "takes place at"
+  structure_items ||--o{ activity_locations : "is the place of"
 
   projects ||--o{ drawings : has
   drawings ||--o{ drawing_revisions : has
@@ -52,8 +57,8 @@ erDiagram
   documents ||--o{ document_versions : has
 
   projects ||--o{ tasks : has
-  schedule_activities |o--o{ tasks : "is split into"
-  schedule_activities ||--o{ progress_entries : "is measured by"
+  sub_activities |o--o{ tasks : "is split into"
+  sub_activities ||--o{ progress_entries : "is measured by"
   projects ||--o{ inspections : has
   structure_items |o--o{ inspections : "is checked by"
   projects ||--o{ non_conformances : has
@@ -100,11 +105,11 @@ erDiagram
 | Project | `project_partners`, `assigned_people` | Project (same organization, forced by composite keys) | None: contacts have no login | Migrated |
 | Project | `milestones` | Project | None | Migrated (DEC-015) |
 | Project Structure | `project_structures`, `structure_items`, `structure_item_specifications` | Project | Published by | Migrated, see [below](#project-structure-tables) |
-| Planning & Scheduling | `schedule_activities` | Project | Responsible person | Assumption |
+| Planning & Scheduling | `project_plans`, `activities`, `sub_activities`, `activity_locations`, `activity_dependencies`, `sub_activity_approvals` | Project (same project forced by composite keys) | Created by, last edited by, decided by | Migrated, see [below](#planning-tables). Replaces the assumed `schedule_activities` |
 | Drawings & Plans | `drawings`, `drawing_revisions` | Project | Uploaded by, approved by | Assumption |
 | Documents | `documents`, `document_versions` | Project | Uploaded by | Assumption |
 | Task Management | `tasks` | Project | Assigned to, created by | Assumption |
-| Progress Management | `progress_entries` | Project, through `schedule_activities` | Recorded by | Assumption |
+| Progress Management | `progress_entries` | Project, through `sub_activities` | Recorded by | Assumption |
 | Inspection & Quality | `inspections` | Project | Inspector | Assumption |
 | Violation & NCR | `non_conformances` | Project | Raised by, assigned to | Assumption. Violations and NCRs may need separate tables |
 | Daily Site Reports | `daily_site_reports` | Project | Written by | Assumption |
@@ -196,6 +201,12 @@ Composite keys that keep data inside one organization and one partner:
 | `project_structures` | project-structure | One per project: draft or published, who published, and the counter for level 1 items |
 | `structure_items` | project-structure | The project's breakdown as a tree of up to three levels |
 | `structure_item_specifications` | project-structure | Free name and value pairs of one structure item |
+| `project_plans` | planning | One per project with a plan: the lock row and the counter for `ACT-` codes |
+| `activities` | planning | A group of work in a project's plan (level 1), with its permanent code |
+| `sub_activities` | planning | Planned work (level 2): dates, responsible organization and person, estimated cost, approval status |
+| `activity_locations` | planning | Structure items where a sub-activity takes place (at most 20) |
+| `activity_dependencies` | planning | Predecessor links between sub-activities, with type and lag (at most 20 each) |
+| `sub_activity_approvals` | planning | History of approve and reject decisions, with who, when and the note |
 
 ## Project structure tables
 
@@ -211,3 +222,31 @@ erDiagram
 ```
 
 - Later modules that link to structure items (tasks, progress, inspections, drawings) use `ON DELETE RESTRICT`, so deleting a linked item is refused (DEC-034).
+- `uq_project_structures_id_project_id` was added by the planning module (its decision D1), as the target of `fk_activity_locations_project_structures`.
+
+## Planning tables
+
+Columns, CHECKs, indexes, locks and delete behaviour: [docs/modules/planning/db.md](../modules/planning/db.md). Decisions: DEC-040 to DEC-045.
+
+```mermaid
+erDiagram
+  projects ||--o| project_plans : "is planned in"
+  project_plans ||--o{ activities : contains
+  activities ||--o{ sub_activities : "is split into"
+  project_partners |o--o{ sub_activities : "is responsible for"
+  assigned_people |o--o{ sub_activities : "is responsible for"
+  sub_activities ||--o{ activity_locations : "takes place at"
+  structure_items ||--o{ activity_locations : "is the place of"
+  project_structures ||--o{ activity_locations : "holds the items of"
+  sub_activities ||--o{ activity_dependencies : "is successor in"
+  sub_activities ||--o{ activity_dependencies : "is predecessor in"
+  sub_activities ||--o{ sub_activity_approvals : "is decided in"
+  users ||--o{ sub_activity_approvals : decides
+```
+
+- Every key is RESTRICT on delete and update, except `activity_locations` → `sub_activities` and `sub_activity_approvals` → `sub_activities` (CASCADE on delete). Dependencies are RESTRICT because MySQL forbids CASCADE on columns used in a CHECK; the service deletes them first.
+- Composite keys that keep every row in one project:
+  - `sub_activities` (`activity_id`, `project_id`) → `activities` (`id`, `project_id`); (`project_partner_id`, `project_id`) → `project_partners` (`id`, `project_id`); (`assigned_person_id`, `project_partner_id`) → `assigned_people` (`id`, `project_partner_id`)
+  - `activity_locations` (`sub_activity_id`, `project_id`) → `sub_activities` (`id`, `project_id`); (`structure_id`, `project_id`) → `project_structures` (`id`, `project_id`); (`structure_item_id`, `structure_id`, `item_level`) → `structure_items` (`id`, `project_structure_id`, `level`)
+  - `activity_dependencies` (`successor_id`, `project_id`) and (`predecessor_id`, `project_id`) → `sub_activities` (`id`, `project_id`)
+- Indexes added to other modules' tables (decision D1, approved 2026-12-07; this module's migration adds and drops them): `uq_project_partners_id_project_id`, `uq_assigned_people_id_project_partner_id`, `uq_project_structures_id_project_id`.

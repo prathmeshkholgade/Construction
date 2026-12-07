@@ -27,3 +27,5 @@ export * from './constants/projectStructure.constants.js';
 export * from './messages/projectStructure.messages.js';
 export * from './projectStructureNumbers.js';
 export * from './schemas/projectStructure.schema.js';
+// Planning & Scheduling module
+export * from './constants/planning.constants.js';

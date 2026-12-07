@@ -33,6 +33,8 @@ export function defineProjectStructure(sequelize) {
           name: 'idx_project_structures_published_by_user_id',
           fields: ['published_by_user_id'],
         },
+        // Added by the planning module (its db.md, decision D1): target of fk_activity_locations_project_structures.
+        { name: 'uq_project_structures_id_project_id', unique: true, fields: ['id', 'project_id'] },
       ],
     },
   );
