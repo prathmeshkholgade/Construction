@@ -1,11 +1,11 @@
-import bellIcon from '../../../assets/icons/bell.svg';
-import helpIcon from '../../../assets/icons/help.svg';
-import menuIcon from '../../../assets/icons/menu.svg';
-import buildingIcon from '../../../assets/icons/project-building.svg';
-import searchIcon from '../../../assets/icons/search.svg';
-import switcherChevron from '../../../assets/icons/switcher-chevron.svg';
-import userChevron from '../../../assets/icons/user-chevron.svg';
-import { UserAvatar } from './Sidebar.jsx';
+import bellIcon from '../../assets/icons/bell.svg';
+import helpIcon from '../../assets/icons/help.svg';
+import menuIcon from '../../assets/icons/menu.svg';
+import buildingIcon from '../../assets/icons/project-building.svg';
+import searchIcon from '../../assets/icons/search.svg';
+import switcherChevron from '../../assets/icons/switcher-chevron.svg';
+import userChevron from '../../assets/icons/user-chevron.svg';
+import { UserAvatar } from './UserAvatar.jsx';
 
 const BOX = 'rounded-[10px] border border-outline/40 bg-control-soft';
 
@@ -67,8 +67,8 @@ function IconBox({ icon }) {
   );
 }
 
-/** Top of the dashboard. onOpenMenu opens the sidebar on small screens. */
-export function DashboardHeader({ project, user, role, photoUrl, menuButtonRef, onOpenMenu }) {
+/** Top bar of the app layout. onOpenMenu opens the sidebar on small screens. */
+export function AppHeader({ project, user, role, photoUrl, menuButtonRef, onOpenMenu }) {
   return (
     <header className="flex h-[59px] shrink-0 items-center gap-2 rounded-2xl bg-surface px-2">
       <button

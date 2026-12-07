@@ -18,8 +18,10 @@ import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Profile } from '../pages/auth/Profile/Profile.jsx';
+import { ComingSoon } from '../pages/ComingSoon/ComingSoon.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
+import { ProjectRoute } from './ProjectRoute.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 
 export function AppRoutes() {
@@ -53,8 +55,16 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.projects} element={<SelectProject />} />
           <Route path={ROUTE_PATHS.createProject} element={<CreateProject />} />
         </Route>
-        {/* The dashboard has its own sidebar and top bar. */}
-        <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
+        {/* The pages of one open project: the app layout with the sidebar and top bar. */}
+        <Route path={ROUTE_PATHS.project} element={<ProjectRoute />}>
+          <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
+          {/* Placeholders until the project and project-structure modules replace them. */}
+          <Route index element={<ComingSoon title="Project" />} />
+          <Route
+            path={ROUTE_PATHS.projectStructure}
+            element={<ComingSoon title="Project Structure" />}
+          />
+        </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}
       <Route path={ROUTE_PATHS.resetPassword} element={<ResetPassword />} />
