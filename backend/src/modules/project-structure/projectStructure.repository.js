@@ -50,3 +50,69 @@ export function findSpecifications(projectStructureId, transaction) {
     transaction,
   });
 }
+
+// --- Writes. Every write runs under the structure lock (db.md, "One lock per project structure").
+
+/** The lock every write takes first. Under READ COMMITTED a missing row locks nothing. */
+export function lockStructure(projectId, transaction) {
+  return ProjectStructure.findOne({
+    where: { projectId },
+    lock: transaction.LOCK.UPDATE,
+    transaction,
+  });
+}
+
+/** Two first items at once: the second insert fails on uq_project_structures_project_id. */
+export function createStructure(projectId, transaction) {
+  return ProjectStructure.create({ projectId }, { transaction });
+}
+
+export function countItems(projectStructureId, transaction) {
+  return StructureItem.count({ where: { projectStructureId }, transaction });
+}
+
+/** One item of this structure, or null (an id of another structure is not found). */
+export function findItem(projectStructureId, id, transaction) {
+  return StructureItem.findOne({ where: { id, projectStructureId }, transaction });
+}
+
+/** Ignoring case and accents, like the UNIQUE key (utf8mb4_unicode_ci). */
+export function findSiblingByCode(projectStructureId, parentId, code, transaction) {
+  return StructureItem.findOne({
+    attributes: ['id'],
+    where: { projectStructureId, parentId, code },
+    transaction,
+  });
+}
+
+/** 0 without siblings. Gaps after a delete stay, so this is not the sibling count. */
+export async function findLastPosition(projectStructureId, parentId, transaction) {
+  return (
+    (await StructureItem.max('position', {
+      where: { projectStructureId, parentId },
+      transaction,
+    })) ?? 0
+  );
+}
+
+/** Raises the "last number used" of the parent item, or of the structure for level 1. */
+export function saveLastChildNumber(holder, lastChildNumber, transaction) {
+  return holder.update({ lastChildNumber }, { transaction });
+}
+
+export function createItem(item, transaction) {
+  return StructureItem.create(item, { transaction });
+}
+
+/** Positions 1 … n in the order given. */
+export function createSpecifications(structureItemId, specifications, transaction) {
+  return StructureItemSpecification.bulkCreate(
+    specifications.map(({ name, value }, index) => ({
+      structureItemId,
+      position: index + 1,
+      name,
+      value,
+    })),
+    { transaction },
+  );
+}

@@ -11,7 +11,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | ID  | Title | Status | Blocked by |
 | --- | ----- | ------ | ---------- |
 | [PSTR-001](tickets/PSTR-001-load-project-structure.md) | Load a project's structure | done (2026-12-07) | None (can start immediately) |
-| [PSTR-002](tickets/PSTR-002-add-structure-item.md) | Add one item to the structure | todo | PSTR-001 |
+| [PSTR-002](tickets/PSTR-002-add-structure-item.md) | Add one item to the structure | done (2026-12-07) | PSTR-001 |
 | [PSTR-003](tickets/PSTR-003-edit-structure-item.md) | Edit an item's type, name and code | todo | PSTR-002 |
 | [PSTR-004](tickets/PSTR-004-save-item-specifications.md) | Save an item's specifications as one list | todo | PSTR-002 |
 | [PSTR-005](tickets/PSTR-005-reorder-structure-item.md) | Move an item among its siblings | todo | PSTR-002 |

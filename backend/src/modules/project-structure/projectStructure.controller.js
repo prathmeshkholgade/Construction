@@ -6,3 +6,12 @@ import * as service from './projectStructure.service.js';
 export async function getStructure(req, res) {
   sendSuccess(res, await service.getStructure(req.auth, req.validated.params.projectId));
 }
+
+export async function createItem(req, res) {
+  const item = await service.createItem(
+    req.auth,
+    req.validated.params.projectId,
+    req.validated.body,
+  );
+  sendSuccess(res, item, { status: 201 });
+}

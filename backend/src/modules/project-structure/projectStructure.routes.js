@@ -1,4 +1,8 @@
-import { PERMISSIONS, structureParamsSchema } from '@construction/shared';
+import {
+  createStructureItemSchema,
+  PERMISSIONS,
+  structureParamsSchema,
+} from '@construction/shared';
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
 import { authorize } from '../../middlewares/authorize.js';
@@ -16,4 +20,13 @@ projectStructureRoutes.get(
   asyncWrap(authorize(PERMISSIONS.projectsView)),
   validate({ params: structureParamsSchema }),
   asyncWrap(controller.getStructure),
+);
+
+const manage = asyncWrap(authorize(PERMISSIONS.projectStructureManage));
+
+projectStructureRoutes.post(
+  '/items',
+  manage,
+  validate({ params: structureParamsSchema, body: createStructureItemSchema }),
+  asyncWrap(controller.createItem),
 );

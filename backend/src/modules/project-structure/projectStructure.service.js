@@ -1,5 +1,13 @@
-import { formatWbsId, PERMISSIONS } from '@construction/shared';
+import {
+  formatWbsId,
+  PERMISSIONS,
+  PROJECT_STRUCTURE_LIMITS,
+  projectStructureMessages as m,
+  STRUCTURE_MAX_LEVEL,
+} from '@construction/shared';
+import { UniqueConstraintError } from 'sequelize';
 import { ExpressError } from '../../utils/ExpressError.js';
+import { inTransaction } from '../../utils/inTransaction.js';
 import { formatProjectCode } from '../../utils/publicIds.js';
 import * as repository from './projectStructure.repository.js';
 
@@ -91,4 +99,161 @@ export async function getStructure(auth, projectId) {
     return presentStructure(project, structure, []);
   }
   return readStructure(project, structure);
+}
+
+// --- Writes ----------------------------------------------------------------------------------
+
+const conflict = (message) => new ExpressError('CONFLICT', { message });
+const fieldError = (field, message) =>
+  new ExpressError('VALIDATION_ERROR', { fields: { [field]: [message] } });
+
+/** The name of the unique key a duplicate hit, such as uq_structure_items_..._code. */
+const duplicateKey = (error) =>
+  error instanceof UniqueConstraintError
+    ? (/for key '(?:[^.']+\.)?([^']+)'/.exec(error.parent?.sqlMessage ?? '')?.[1] ?? null)
+    : null;
+
+/** Case and accents removed, close to utf8mb4_unicode_ci, to find which row repeats a name. */
+const comparable = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+
+/**
+ * A duplicate specification name that Joi let through (the database compares a little
+ * differently): 422 on the first row that repeats an earlier one, or on the last row.
+ */
+function specificationNameTaken(specifications) {
+  const seen = new Set();
+  let index = specifications.findIndex(({ name }) => {
+    const key = comparable(name);
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+  if (index === -1) index = specifications.length - 1;
+  return fieldError(`specifications.${index}.name`, m.specificationName.taken);
+}
+
+/** Saves the rows of an item; a duplicate name becomes a field error, not a retry. */
+async function saveSpecifications(itemId, specifications, transaction) {
+  if (specifications.length === 0) return;
+  try {
+    await repository.createSpecifications(itemId, specifications, transaction);
+  } catch (error) {
+    if (duplicateKey(error) === 'uq_structure_item_specifications_structure_item_id_name') {
+      throw specificationNameTaken(specifications);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Runs work under the project's structure lock, in one transaction (db.md, "How the rules
+ * work"): the project of the organization (404), then the structure row FOR UPDATE. With
+ * create, a project without a structure gets one; two first writes at once collide on
+ * uq_project_structures_project_id and the whole transaction is repeated, finding the row.
+ */
+export function withStructureLock(auth, projectId, { create = false } = {}, work) {
+  return inTransaction(
+    async (transaction) => {
+      const project = await loadProject(auth.organizationId, projectId, transaction);
+      let structure = await repository.lockStructure(project.id, transaction);
+      if (!structure && create)
+        structure = await repository.createStructure(project.id, transaction);
+      return work({ project, structure, transaction });
+    },
+    { retryDuplicates: true },
+  );
+}
+
+/** Sequence numbers from level 1 down to the item, for its WBS ID. */
+async function sequencePath(structureId, item, transaction) {
+  const path = [item.sequenceNumber];
+  let parentId = item.parentId;
+  while (parentId) {
+    const parent = await repository.findItem(structureId, parentId, transaction);
+    path.unshift(parent.sequenceNumber);
+    parentId = parent.parentId;
+  }
+  return path;
+}
+
+/** The Item object of the contract, read inside the transaction that wrote it. */
+async function presentOneItem(project, structureId, item, specifications, transaction) {
+  return {
+    id: item.id,
+    parentId: item.parentId,
+    level: item.level,
+    sequenceNumber: item.sequenceNumber,
+    wbsId: formatWbsId(
+      formatProjectCode(project.codeNumber),
+      await sequencePath(structureId, item, transaction),
+    ),
+    itemType: item.itemType,
+    name: item.name,
+    code: item.code,
+    specifications: specifications.map(({ name, value }) => ({ name, value })),
+  };
+}
+
+/** The parent of a new item (404 if it is not in this structure; 409 below level 3), or null. */
+async function loadParent(structure, parentId, transaction) {
+  if (parentId === null) return null;
+  const parent = await repository.findItem(structure.id, parentId, transaction);
+  if (!parent) throw new ExpressError('NOT_FOUND');
+  if (parent.level >= STRUCTURE_MAX_LEVEL) throw conflict(m.tooDeep);
+  return parent;
+}
+
+/**
+ * Adds one item (README, "Structure items"; db.md, "Add one item"): last among its siblings,
+ * with the next sequence number of its parent (or of the structure), never reused (DEC-032).
+ * The first item creates the structure as a draft.
+ */
+export function createItem(auth, projectId, { parentId, itemType, name, code, specifications }) {
+  return withStructureLock(
+    auth,
+    projectId,
+    { create: true },
+    async ({ project, structure, transaction }) => {
+      const count = await repository.countItems(structure.id, transaction);
+      if (count >= PROJECT_STRUCTURE_LIMITS.maxItemsPerProject) throw conflict(m.tooManyItems);
+      const parent = await loadParent(structure, parentId, transaction);
+      if (await repository.findSiblingByCode(structure.id, parentId, code, transaction)) {
+        throw fieldError('code', m.code.taken);
+      }
+
+      const holder = parent ?? structure;
+      const sequenceNumber = holder.lastChildNumber + 1;
+      await repository.saveLastChildNumber(holder, sequenceNumber, transaction);
+      const position = (await repository.findLastPosition(structure.id, parentId, transaction)) + 1;
+      let item;
+      try {
+        item = await repository.createItem(
+          {
+            projectStructureId: structure.id,
+            parentId,
+            level: parent ? parent.level + 1 : 1,
+            sequenceNumber,
+            position,
+            itemType,
+            name,
+            code,
+          },
+          transaction,
+        );
+      } catch (error) {
+        // Only reachable if the check above and the key compare differently.
+        if (duplicateKey(error) === 'uq_structure_items_project_structure_id_scope_id_code') {
+          throw fieldError('code', m.code.taken);
+        }
+        throw error;
+      }
+      await saveSpecifications(item.id, specifications, transaction);
+      return presentOneItem(project, structure.id, item, specifications, transaction);
+    },
+  );
 }
