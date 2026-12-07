@@ -40,7 +40,10 @@ export function previewCodes({ prefix, numberFormat, startAt, quantity }) {
   return `${codes.join(' · ')}${count > PREVIEW_COUNT ? ' · …' : ''}`;
 }
 
-const label = (text, help) => ({ label: text, aside: <HelpTip label={text} text={help} /> });
+const label = (text, help, align) => ({
+  label: text,
+  aside: <HelpTip label={text} text={help} align={align} />,
+});
 
 /**
  * One level block of the Generate dialog (Figma 2019:36973, 2019:37269): level and role labels,
@@ -101,7 +104,7 @@ export function GenerateLevelCard({ control, index, level, onRemove, withConnect
           <FormInput
             name={name('prefix')}
             control={control}
-            {...label('Prefix', help.prefix)}
+            {...label('Prefix', help.prefix, 'start')}
             placeholder="e.g. T"
           />
           <FormSelect
@@ -113,7 +116,7 @@ export function GenerateLevelCard({ control, index, level, onRemove, withConnect
           <FormInput
             name={name('startAt')}
             control={control}
-            {...label('Starting point', help.startAt)}
+            {...label('Starting point', help.startAt, 'end')}
             inputMode={values.numberFormat === 'letters' ? 'text' : 'numeric'}
           />
         </div>

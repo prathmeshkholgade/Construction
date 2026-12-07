@@ -11,7 +11,7 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-017 done (2026-12-07). Left: the items under "Waiting for testing" and "Waiting for `feature/project` (frontend)", and the Figma check of the Generate tooltips (2019:37888) and the open number-format list (2019:37077).
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-017 done (2026-12-07). Left: the items under "Waiting for testing" and "Waiting for `feature/project` (frontend)", and a product-owner answer on the open number-format list (figma.md, 2019:37077). The tooltips were checked against Figma and fixed (2026-12-07).
 
 ## Waiting for testing
 
