@@ -1,6 +1,7 @@
 import { PERMISSIONS } from '@construction/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { ChooseOrganizationDialog } from '../../../components/project/ChooseOrganizationDialog.jsx';
 import { useOpenProject } from '../../../hooks/useOpenProject.js';
 import { usePermission } from '../../../hooks/usePermission.js';
 import {
@@ -27,8 +28,9 @@ export function ProjectDetail() {
   const canEdit = usePermission(PERMISSIONS.projectsEdit);
   const canManagePartners = usePermission(PERMISSIONS.partnersManage);
   const canManageMilestones = usePermission(PERMISSIONS.milestonesManage);
-  // The dialogs opened by the add buttons come with PROJ-013 and PROJ-017.
-  const [, setDialog] = useState(null);
+  // The dialog open over the page: 'chooseOrganization' (PROJ-013); the milestone dialogs come
+  // with PROJ-017.
+  const [dialog, setDialog] = useState(null);
 
   const projectId = String(project.id);
   const reloadPartners = useCallback(
@@ -64,6 +66,16 @@ export function ProjectDetail() {
         onAdd={() => setDialog('addMilestone')}
         onRetry={reloadMilestones}
       />
+      {dialog === 'chooseOrganization' && (
+        <ChooseOrganizationDialog
+          projectId={projectId}
+          onAdded={() => {
+            setDialog(null);
+            reloadPartners();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
     </div>
   );
 }

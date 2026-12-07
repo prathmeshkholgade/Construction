@@ -21,3 +21,23 @@ export async function updateProject({ projectId, values }) {
   const { data } = await axiosClient.put(API_ENDPOINTS.projects.one(projectId), values);
   return data.data;
 }
+
+/** At most 50 of the organization's partners not on this project, and meta { total }. */
+export async function listAvailablePartners({ projectId, search }) {
+  const { data } = await axiosClient.get(API_ENDPOINTS.projects.availablePartners(projectId), {
+    params: search ? { search } : undefined,
+  });
+  return { partners: data.data, meta: data.meta };
+}
+
+/** Choose an organization: { partnerId, partnerRole, projectRole }. Resolves to Partner detail. */
+export async function addPartnerToProject({ projectId, values }) {
+  const { data } = await axiosClient.post(API_ENDPOINTS.projects.partners(projectId), values);
+  return data.data;
+}
+
+/** Add Organization: the partner with its primary contact (createPartnerSchema). */
+export async function createPartner({ projectId, values }) {
+  const { data } = await axiosClient.post(API_ENDPOINTS.projects.newPartner(projectId), values);
+  return data.data;
+}

@@ -22,6 +22,9 @@ export const API_ENDPOINTS = {
     // Project module: the partners and milestones of one project.
     partners: (projectId) => `/projects/${encodeURIComponent(projectId)}/partners`,
     milestones: (projectId) => `/projects/${encodeURIComponent(projectId)}/milestones`,
+    availablePartners: (projectId) =>
+      `/projects/${encodeURIComponent(projectId)}/partners/available`,
+    newPartner: (projectId) => `/projects/${encodeURIComponent(projectId)}/partners/new`,
   },
   account: {
     verifyEmail: '/account/email/verify',

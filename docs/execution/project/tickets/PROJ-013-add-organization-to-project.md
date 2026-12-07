@@ -1,6 +1,6 @@
 # PROJ-013: Add an organization to a project
 
-- **Status:** blocked
+- **Status:** done (2026-12-07)
 - **Module:** project
 - **Blocked by:** PROJ-004, PROJ-005, PROJ-011
 - **Cites:** figma.md "Add Organization", "Choose an organization", name-already-used state; README "Interfaces"
@@ -17,8 +17,8 @@ Choosing saves the partner with its role and the optional project role, and the 
 The Add Organization page matches its Figma frame, plus the optional project role row
 A name already used shows the shared message under the name and "Choose the existing organization", which opens the dialog with that partner selected, or says it is already on this project
 Every validation message is the shared one, on screen under its field
-- [ ] UI: matches the Figma frame (or, without one, the figma.md description and the module tokens), and works at 1366x768 and 375x812 with no sideways scroll
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] UI: matches the Figma frame (or, without one, the figma.md description and the module tokens), and works at 1366x768 and 375x812 with no sideways scroll
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -26,4 +26,6 @@ Every validation message is the shared one, on screen under its field
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-07. Tests: PROJ-TC-186 to PROJ-TC-207.
+
+Choose dialog `frontend/src/components/project/ChooseOrganizationDialog.jsx` with the field `PartnerPicker.jsx` (built on FormController), opened from both add buttons of the project page. Page `frontend/src/pages/project/AddOrganization/` on the route `newPartner`, form look `app`, reusing `BackTitle`, `FormActionBar`, `NumberedFormCard`, `InfoCallout`, `FormPhone`; thunks `loadAvailablePartners`, `addPartnerToProject`, `createPartner` (the module's thunks keep `error.details`, so `existingPartnerId` reaches the page without changing `toApiError`). New icons in `assets/project/` (mail, city, at-sign, mobile, briefcase; the others reuse exact matches). Compared with Figma 2019:35280 at 1440 side by side: cards, fields, callout and bar line up. Open (waiting for an answer): phone labels show `*` instead of "Optional", empty selects show a grey placeholder, the sidebar "Project" entry is not highlighted (figma.md, "Differences from Figma"). 17 RTL tests, 5 Playwright tests.

@@ -8,7 +8,9 @@ const callService = (name, call) =>
     try {
       return await call(values);
     } catch (error) {
-      return rejectWithValue(toApiError(error));
+      // details: extra facts of the error body, such as existingPartnerId of a name already used.
+      const details = error?.response?.data?.error?.details ?? null;
+      return rejectWithValue({ ...toApiError(error), details });
     }
   });
 
@@ -18,6 +20,18 @@ export const loadPartners = callService('project/loadPartners', projectService.l
 export const loadMilestones = callService('project/loadMilestones', projectService.listMilestones);
 /** { projectId, values }. Resolves to the saved project; the page loads the project again. */
 export const updateProject = callService('project/updateProject', projectService.updateProject);
+/** { projectId, search }. Resolves to { partners, meta }; the dialog keeps the list. */
+export const loadAvailablePartners = callService(
+  'project/loadAvailablePartners',
+  projectService.listAvailablePartners,
+);
+/** { projectId, values }. Resolves to the Partner detail. */
+export const addPartnerToProject = callService(
+  'project/addPartnerToProject',
+  projectService.addPartnerToProject,
+);
+/** { projectId, values }. A name already used is rejected with details.existingPartnerId. */
+export const createPartner = callService('project/createPartner', projectService.createPartner);
 
 const emptyList = () => ({
   projectId: null,

@@ -34,3 +34,5 @@ export const editProjectPath = (projectId) => `/projects/${projectId}/edit`;
 /** Organization Detail: one partner on one project (project module). */
 export const organizationPath = (projectId, partnerId) =>
   `/projects/${projectId}/organizations/${partnerId}`;
+/** Add Organization: a new partner for this project (project module). */
+export const newPartnerPath = (projectId) => `/projects/${projectId}/organizations/new`;

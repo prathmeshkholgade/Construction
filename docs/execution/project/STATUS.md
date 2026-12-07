@@ -16,8 +16,8 @@ Last updated: 2026-12-07
 
 - Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003, PROJ-004, PROJ-005, PROJ-006, PROJ-007 and PROJ-008 (every API ticket) done on 2026-12-05.
 - API tickets one at a time: done.
-- Stage 7 (Frontend): PROJ-010, PROJ-011 and PROJ-012 done on 2026-12-07.
-- Page tickets one at a time: PROJ-013 next.
+- Stage 7 (Frontend): PROJ-010, PROJ-011, PROJ-012 and PROJ-013 done on 2026-12-07.
+- Page tickets one at a time: PROJ-014 next.
 - Stage 8 (Review) of the API, 2026-12-07: qa-reviewer, /code-review and a security review done, every real finding fixed with tests (commits a46303a, 5e6b251 and the rate-limit commit). /db-design-review skipped: no migration, seeder or model changed since stage 3. The /security-review skill could not start (the repo has no `origin/HEAD`), so the same checks were run by a review agent on `f2a4129..HEAD`. To repeat once the pages are built.
 
 
@@ -34,7 +34,7 @@ Shared files this module changed, additively (product owner, 2026-12-07). projec
 | `frontend/src/routes/AppRoutes.jsx` | The project page on the `ProjectRoute` index route (replaces the placeholder app-layout left for this module); later the module's child routes |
 | `frontend/src/app/store.js` | `project: projectReducer` |
 | `frontend/src/constants/apiEndpoints.js` | `projects.partners`, `projects.milestones` (and the module's later endpoints) |
-| `frontend/src/constants/routePaths.js` | `editProject`, `newPartner`, `partner`, `editPartner`, `editProjectPath`, `organizationPath` |
+| `frontend/src/constants/routePaths.js` | `editProject`, `newPartner`, `partner`, `editPartner`, `editProjectPath`, `organizationPath`, `newPartnerPath` |
 | `frontend/src/test/server.js` | Default empty partner and milestone lists |
 | `frontend/src/components/ui/Badge.jsx` and its test | Status tones `success` and `danger` |
 | `frontend/src/components/form/formLooks.js`, `components/form/__tests__/fields.test.jsx` | The form look `app` (40 px fields, red required star), for Edit Project, Add Organization and Edit Organization |
