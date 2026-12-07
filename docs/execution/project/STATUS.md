@@ -37,6 +37,7 @@ Shared files this module changed, additively (product owner, 2026-12-07). projec
 | `frontend/src/constants/routePaths.js` | `editProject`, `newPartner`, `partner`, `editPartner`, `editProjectPath`, `organizationPath` |
 | `frontend/src/test/server.js` | Default empty partner and milestone lists |
 | `frontend/src/components/ui/Badge.jsx` and its test | Status tones `success` and `danger` |
+| `frontend/src/components/form/formLooks.js`, `components/form/__tests__/fields.test.jsx` | The form look `app` (40 px fields, red required star), for Edit Project, Add Organization and Edit Organization |
 | `frontend/src/components/layout/__tests__/AppLayout.test.jsx`, `e2e/tests/appLayout.spec.js` | The project page's heading is the project's name, not "Project" |
 | `backend/src/middlewares/rateLimiter.js` | `limitRequestsPerUser` and `REQUESTS_PER_USER_PER_MINUTE` (stage 8) |
 | `shared/src/constants/auth.constants.js` | `partnersManage`, `milestonesManage` in `PERMISSIONS` |

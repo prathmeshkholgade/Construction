@@ -188,6 +188,7 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PROJ-TC-182 | PROJ-012 | Look at every size | E2E visual | Open from Edit Project at 1440x970, 1366x768, 1280x720, 1024x768, 768x1024, 375x812 | No sideways scroll; matches the stored screenshots (based on the Add Organization layout, no Figma frame) | e2e/tests/project/editProject.spec.js | pass (2026-12-07) |
 | PROJ-TC-183 | PROJ-012 | Empty required fields on screen | E2E | Clear name and location, Save Changes | projectMessages.name.required and location.required on screen; URL unchanged | e2e/tests/project/editProject.spec.js | pass (2026-12-07) |
 | PROJ-TC-184 | PROJ-012 | Save and Back end to end | E2E | Change name then Back; then set manager and On Hold, save | Back keeps the old name; after saving the project page shows Priya Nair and ON HOLD | e2e/tests/project/editProject.spec.js | pass (2026-12-07) |
+| PROJ-TC-185 | PROJ-012 | Form look `app` (Add Organization field style) | component | Render a required input and an optional select in `<FormLook value="app">` | One `*` with text-destructive; "Optional" with text-placeholder; the input has h-10, bg-control-soft, text-sm | frontend/src/components/form/__tests__/fields.test.jsx | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

@@ -173,6 +173,7 @@ test.each([
   ['auth', 0, null],
   ['onboarding', 1, 'Optional'],
   ['project', 1, '(Optional)'],
+  ['app', 1, 'Optional'],
 ])('the look %s marks required and optional fields as in Figma', (look, stars, optionalText) => {
   renderFields(
     { name: '', kind: '' },
@@ -186,4 +187,20 @@ test.each([
   );
   expect(screen.queryAllByText('*')).toHaveLength(stars);
   expect(screen.queryByText(/optional/i)?.textContent ?? null).toBe(optionalText);
+});
+
+test('the look app has 40 px fields, a red star and the placeholder color for "Optional"', () => {
+  renderFields(
+    { name: '', kind: '' },
+    (control) => (
+      <>
+        <FormInput name="name" control={control} label="Name" />
+        <FormSelect name="kind" control={control} label="Kind" options={[]} optional />
+      </>
+    ),
+    { look: 'app' },
+  );
+  expect(screen.getByLabelText('Name')).toHaveClass('h-10', 'bg-control-soft', 'text-sm');
+  expect(screen.getByText('*')).toHaveClass('text-destructive');
+  expect(screen.getByText('Optional')).toHaveClass('text-placeholder');
 });

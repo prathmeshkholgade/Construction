@@ -107,14 +107,15 @@ function EditProjectForm({ project, reloadProject, backTo }) {
   return (
     <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit(submit)}>
       {alert && <Alert>{alert}</Alert>}
-      <FormLook value="onboarding">
+      <FormLook value="app">
         <NumberedFormCard
           part={1}
           icon={projectIcon}
           title="Project Information"
           description="Name, classification, location, value and the planned dates of the project."
         >
-          <div className="grid gap-x-6 gap-y-4 pt-1 md:grid-cols-2 xl:grid-cols-3">
+          {/* text-sm: FormDate shows its date in the inherited size. */}
+          <div className="grid gap-x-6 gap-y-4 pt-1 text-sm text-text md:grid-cols-2 xl:grid-cols-3">
             <FormInput name="name" control={control} label="Project Name" icon={buildingIcon} />
             <FormSelect
               name="type"
