@@ -1,4 +1,4 @@
-import { QueryTypes } from 'sequelize';
+import { QueryTypes, Transaction } from 'sequelize';
 import { createOrganization, createProject, createUser } from '../../test/factories.js';
 import {
   Project,
@@ -10,10 +10,12 @@ import {
 } from '../index.js';
 
 // What the database itself enforces for the project structure (docs/modules/project-structure/db.md).
-// Every test runs in one transaction that is rolled back, so nothing is left behind.
+// Every test runs in one transaction that is rolled back, so nothing is left behind. READ COMMITTED,
+// like the services and the auth test helpers: the default REPEATABLE READ takes gap locks that
+// deadlock other test files inserting at the end of the same indexes (docs/execution/wiki/gotchas.md).
 let t;
 beforeEach(async () => {
-  t = await sequelize.transaction();
+  t = await sequelize.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED });
 });
 afterEach(() => t.rollback());
 afterAll(() => sequelize.close());
