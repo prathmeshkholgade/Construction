@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { addItem, editItem } from '../../slices/projectStructureSlice.js';
+import { addItem, editItem, saveSpecifications } from '../../slices/projectStructureSlice.js';
 import { ItemDialog } from './ItemDialog.jsx';
+import { SpecificationDialog } from './SpecificationDialog.jsx';
 
 /**
  * The actions of the tree's buttons and ⋯ menus, for the editor and the published page:
@@ -16,6 +17,7 @@ export function useStructureActions(projectId, { onShown } = {}) {
   const onAction = (action, item) => {
     if (action === 'addChild') setDialog({ type: 'add', parent: item });
     else if (action === 'edit') setDialog({ type: 'edit', item });
+    else if (action === 'specifications') setDialog({ type: 'specifications', item });
   };
 
   let dialogs = null;
@@ -38,6 +40,19 @@ export function useStructureActions(projectId, { onShown } = {}) {
         onClose={close}
         onSave={async (values) => {
           await dispatch(editItem({ projectId, itemId: dialog.item.id, values })).unwrap();
+          close();
+        }}
+      />
+    );
+  } else if (dialog?.type === 'specifications') {
+    dialogs = (
+      <SpecificationDialog
+        item={dialog.item}
+        onClose={close}
+        onSave={async (specifications) => {
+          await dispatch(
+            saveSpecifications({ projectId, itemId: dialog.item.id, specifications }),
+          ).unwrap();
           close();
         }}
       />
