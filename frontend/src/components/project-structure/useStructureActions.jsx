@@ -4,6 +4,7 @@ import {
   addItem,
   deleteItem,
   editItem,
+  generateItems,
   moveErrorCleared,
   moveItem,
   saveSpecifications,
@@ -11,6 +12,7 @@ import {
 } from '../../slices/projectStructureSlice.js';
 import { Alert } from '../ui/Alert.jsx';
 import { DeleteItemDialog } from './DeleteItemDialog.jsx';
+import { GenerateDialog } from './GenerateDialog.jsx';
 import { ItemDialog } from './ItemDialog.jsx';
 import { SpecificationDialog } from './SpecificationDialog.jsx';
 
@@ -42,6 +44,7 @@ export function useStructureActions(projectId, { structure, onShown } = {}) {
     else if (action === 'edit') setDialog({ type: 'edit', item });
     else if (action === 'specifications') setDialog({ type: 'specifications', item });
     else if (action === 'delete') setDialog({ type: 'delete', item });
+    else if (action === 'generate') setDialog({ type: 'generate', parent: item });
     else if (action === 'moveUp') moveBy(item, -1);
     else if (action === 'moveDown') moveBy(item, 1);
   };
@@ -92,6 +95,20 @@ export function useStructureActions(projectId, { structure, onShown } = {}) {
         onDelete={async () => {
           await dispatch(deleteItem({ projectId, itemId: dialog.item.id })).unwrap();
           close();
+        }}
+      />
+    );
+  }
+
+  if (dialog?.type === 'generate') {
+    dialogs = (
+      <GenerateDialog
+        parent={dialog.parent}
+        onClose={close}
+        onGenerate={(values) => dispatch(generateItems({ projectId, values })).unwrap()}
+        onDone={() => {
+          close();
+          if (dialog.parent) onShown?.(dialog.parent.id);
         }}
       />
     );
