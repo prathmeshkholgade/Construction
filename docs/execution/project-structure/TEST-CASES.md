@@ -58,6 +58,14 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-052 | Stage 4 | Generated numbers and letters | unit | two_digit from 0, 1, 98, 9999; letters from A, Y, Z; 27 → AA, 703 → AAA | "00", "01", "100", "10098"; "A", "AA", "DU" | `shared/src/__tests__/projectStructureNumbers.test.js` | pass (2026-12-07) |
 | PSTR-TC-053 | Stage 4 | Generated name and code fit in 60 | unit | Item type and prefix of 54, start 9999, 100th item | Both exactly 60 characters | `shared/src/__tests__/projectStructureNumbers.test.js` | pass (2026-12-07) |
 | PSTR-TC-054 | Stage 4 | Generate total counts per parent | unit | 4; 4, 3, 5 | 4; 76 | `shared/src/__tests__/projectStructureNumbers.test.js` | pass (2026-12-07) |
+| PSTR-TC-055 | PSTR-001 | A project without a structure | integration | GET as Super Administrator, project code 7 | 200 empty draft: PRJ-007, WBS-PRJ-007, 0 items, levelCount 0 | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-056 | PSTR-001 | Whole tree in tree order | integration | 3-level tree, 5 items, specifications on one unit | Parents first, siblings in order; WBS-PRJ-001.01.01.01; specifications in their order; levelCount 3 | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-057 | PSTR-001 | Sibling order is the stored position | integration | Two level 1 items, positions swapped against their numbers | Order by position; WBS IDs keep the sequence numbers (.09, .05) | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-058 | PSTR-001 | A draft is hidden from users who cannot manage | integration | Same draft as Project Manager and as Member | Manager sees 5 items; Member gets the draft with items [] | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-059 | PSTR-001 | A published structure is shown to a Member | integration | Published tree, GET as Member | status published, publishedAt set, 5 items | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-060 | PSTR-001 | Another organization's project | integration | Other organization's project id; unknown id | 404 NOT_FOUND | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-061 | PSTR-001 | Project id not a number | integration | GET /projects/abc/structure | 422 on projectId with commonMessages.id.invalid | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-062 | PSTR-001 | No token | integration | Bad bearer token | 401 UNAUTHORIZED | `backend/src/modules/project-structure/__tests__/getStructure.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -76,5 +84,7 @@ No schemas yet: they are written in stage 4.
 
 ## Not tested
 
+- PSTR-001: 403 for a user without `projects.view`: every built-in role has it, and custom roles are not built yet.
+- PSTR-001: The whole tree is read in two queries (items, specifications): checked by reading the repository, not counted by a test.
 - No API, service or UI yet (stages 4 to 8). The rules the service keeps (never reuse a number, 500 per Generate, 2,000 per project, no empty publish, the lock order) are tested with the service.
 - Generate reading new ids back after a multi-row insert (DEC-033 risk) is tested with the repository.
