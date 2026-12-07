@@ -7,6 +7,8 @@ export const projectStructureMessages = {
   itemType: {
     required: 'Item type is required',
     max: `Item type must be at most ${item.itemType} characters`,
+    // Generate adds " <number>" to the item type, so its field stops earlier.
+    generateMax: `Item type must be at most ${generate.itemType} characters`,
   },
   name: {
     required: 'Name is required',
@@ -35,10 +37,6 @@ export const projectStructureMessages = {
     invalid: 'Add at least one level',
     max: 'Generate can create at most 3 levels',
     tooManyItems: `One Generate can create at most ${generate.maxItems} items. Lower the quantities`,
-  },
-  generateItemType: {
-    required: 'Level name is required',
-    max: `Level name must be at most ${generate.itemType} characters`,
   },
   quantity: {
     invalid: `Quantity must be a whole number from 1 to ${generate.maxQuantity}`,

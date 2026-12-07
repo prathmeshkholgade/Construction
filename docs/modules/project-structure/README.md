@@ -177,7 +177,7 @@ The 409 answers use the existing code `CONFLICT` with the module's message from 
 - **Generate numbers** come from `generatedItem` and `generatedNumber` in `shared/`, used by both the API and the dialog's preview, so the preview shows exactly the codes that are created. `generateTotal` counts the items (quantity per parent) for the 500 check and the preview.
 - **Reorder:** drag sends the drop place; "Move up" sends the item's place - 1, "Move down" its place + 1. If another user changed the siblings meanwhile, the answer's `itemIds` is the order to show.
 - **Delete:** the confirmation's counts ("1 Tower · 3 Floors · 8 Units") come from the tree already loaded in the browser; the answer returns the counts of what was really removed.
-- **Item type 54 in Generate:** the dialog's field is "Level Name" in Figma, so its messages say "Level name". In Add and Edit Level the field is "Item type".
+- **One name for the item type:** the field is labelled "Item type" everywhere, also in Generate (Figma: "Level Name"), with the shared `itemType` messages. Generate's limit is 54, so its "too long" message is `itemType.generateMax` (product owner, 2026-12-07).
 
 ### Objects
 

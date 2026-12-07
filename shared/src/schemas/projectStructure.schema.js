@@ -98,7 +98,7 @@ export const moveStructureItemSchema = Joi.object({
 // --- Generate ------------------------------------------------------------------------------------
 
 const generateLevelSchema = Joi.object({
-  itemType: field(generate.itemType, m.generateItemType),
+  itemType: field(generate.itemType, { ...m.itemType, max: m.itemType.generateMax }),
   quantity: Joi.number()
     .integer()
     .min(1)

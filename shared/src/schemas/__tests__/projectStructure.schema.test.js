@@ -191,7 +191,7 @@ describe('generateStructureSchema', () => {
   });
 
   test.each([
-    ['itemType', m.generateItemType],
+    ['itemType', { required: m.itemType.required, max: m.itemType.generateMax }],
     ['prefix', m.prefix],
   ])(`%s is required and at most ${generate.itemType} characters`, (field, messages) => {
     expect(validateLevel({ [field]: 'a'.repeat(54) }).fields).toBeNull();

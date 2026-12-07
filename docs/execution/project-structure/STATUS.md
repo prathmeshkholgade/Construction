@@ -7,11 +7,11 @@ Last updated: 2026-12-05
 - Stage 1 (Align) approved on 2026-12-05: `docs/modules/project-structure/README.md`, glossary terms, DEC-030 to DEC-035.
 - Stage 2 (Pages) approved on 2026-12-05, with all 12 design answers: `docs/modules/project-structure/figma.md`.
 - Stage 3 (Database): design approved on 2026-12-05, then built: 3 migrations (`project_structures`, `structure_items`, `structure_item_specifications`), 3 models, the `project_structure.manage` seeder, `docs/modules/project-structure/db.md`, `docs/database/SCHEMA.md`, DEC-036 to DEC-038. Migrated up, down, up and seeded on `construction_pstr_test`; migrated and seeded on `construction_pstr`. Reviewed by `/db-design-review` and the qa-reviewer. Approved on 2026-12-07.
-- Stage 4 (Contract) written on 2026-12-07: `git merge origin/testing` (nothing new). Shared schemas, messages and number helpers with their tests; the endpoint table and objects in the README, "Interfaces". Waiting for the product owner's approval.
+- Stage 4 (Contract) written on 2026-12-07: `git merge origin/testing` (nothing new). Shared schemas, messages and number helpers with their tests; the endpoint table and objects in the README, "Interfaces". Approved on 2026-12-07, with one change: the Generate field is labelled "Item type" with the shared `itemType` messages.
 
 ## Next actions
 
-- After approval: tickets (`/to-tickets`), then the backend one ticket at a time.
+- Tickets PSTR-001 to PSTR-017 written (board: README.md), waiting for the product owner's approval. Then the API tickets one at a time: 001 to 008. Page tickets 009 to 017 wait for `feature/app-layout` in `testing`.
 
 ## Blockers
 
@@ -29,7 +29,7 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 
 - `shared/src/constants/auth.constants.js`: both permission blocks, one after the other, at the end of `PERMISSIONS`.
 - `shared/src/index.js`: both modules' appended export lines. Our exported names (`structureParamsSchema`, `structureItemParamsSchema`, `projectStructureMessages`, …) do not clash with the project module's (`projectParamsSchema`, …).
-- `backend/src/routes/index.js` (stage 5): our line sits just above `/projects`; keep it there.
+- `backend/src/routes/index.js` (stage 5): our line `apiRoutes.use('/projects/:projectId/structure', projectStructureRoutes)` sits just above the `/projects` line, and `feature/project` changed the `/projects` import and line next to it, so git reports a conflict there. Resolve it by keeping both modules' imports and both lines, with the structure line first (it must stay above `/projects`; product owner, 2026-12-07).
 - `backend/src/models/index.js`: both import groups and both model blocks (`Project` first; `ProjectStructure` references it).
 - `backend/src/models/__tests__/constraints.test.js`: the permissions count becomes 4 (auth) + the project module's + 1 (this module); today 4 + 2 + 1 = 7. The Project Manager list gets both modules' permissions.
 - `backend/src/middlewares/__tests__/authorize.test.js`: `GRANTS` gets both modules' permissions.
