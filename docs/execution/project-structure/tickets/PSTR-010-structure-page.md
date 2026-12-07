@@ -27,7 +27,7 @@ Opening Project Structure shows the empty state, the editor of a draft or the pu
 - Pages: `pages/project-structure/StructurePage` (`/projects/:projectId/structure`) and `StructureEditorPage` (`/projects/:projectId/structure/edit`), both inside `ProjectRoute` with `useOpenProject`. New module parts: `StructureEmptyState` (product owner, 2026-12-07: the module's own, the shared `EmptyState` has no badge or footnote), `PublishedStructureCard`, `StructurePageTitle`, `useStructure` (load, open rows, search). Shared parts used: `SearchInput`, `CountPill`, `Button`, `Spinner`, `ProjectLoadProblem`/`LoadFailed`.
 - Leaving the editor (‹, Back, Save as draft): the Dashboard while the structure is a draft, the structure page once published (product owner, 2026-12-07).
 - Level 1 rows start open (Figma shows the first branch open); Expand All and Collapse All change that.
-- "Publish Structure" is shown disabled until PSTR-016; row and root buttons open their dialogs from PSTR-011 on.
+- "Publish Structure" was shown disabled until PSTR-016 (it works since then); row and root buttons open their dialogs from PSTR-011 on.
 - Screenshot check (2026-12-07): every page at 1440 px against its frame, and at 375, 768, 1024 and 1366 px; see figma.md "Built in PSTR-010".
 
 Test cases: PSTR-TC-150 to PSTR-TC-161.

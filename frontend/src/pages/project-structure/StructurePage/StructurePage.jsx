@@ -1,12 +1,13 @@
 import { PERMISSIONS } from '@construction/shared';
 import { useSelector } from 'react-redux';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { ProjectLoadProblem } from '../../../components/layout/ProjectLoadStatus.jsx';
 import { PublishedStructureCard } from '../../../components/project-structure/PublishedStructureCard.jsx';
 import { StructureEmptyState } from '../../../components/project-structure/StructureEmptyState.jsx';
 import { StructurePageTitle } from '../../../components/project-structure/StructurePageTitle.jsx';
 import { useStructure } from '../../../components/project-structure/useStructure.js';
 import { useStructureActions } from '../../../components/project-structure/useStructureActions.jsx';
+import { Alert } from '../../../components/ui/Alert.jsx';
 import { Spinner } from '../../../components/ui/Spinner.jsx';
 import { REQUEST_STATUS } from '../../../constants/requestStatus.js';
 import { projectStructureEditPath } from '../../../constants/routePaths.js';
@@ -17,13 +18,14 @@ import { selectHasPermission } from '../../../slices/authSlice.js';
  * Project Structure (README, "User workflows"): the published structure, or the empty state.
  * A user who can manage and has a draft with items goes straight to the editor. A user who
  * cannot manage gets a draft without items from the API, so sees the empty state without the
- * create button.
+ * create button. Coming from Publish, "Structure published." shows above the structure.
  */
 export function StructurePage() {
   const { project } = useOpenProject();
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
+  const justPublished = useLocation().state?.published === true;
   const actions = useStructureActions(project.id, {
     structure,
     onShown: view.open,
@@ -65,6 +67,9 @@ export function StructurePage() {
   return (
     <div className="flex flex-col gap-6 px-0 sm:px-1.25">
       <StructurePageTitle />
+      {justPublished && structure?.status === 'published' && (
+        <Alert tone="success">Structure published.</Alert>
+      )}
       {actions.moveAlert}
       {content}
       {actions.dialogs}

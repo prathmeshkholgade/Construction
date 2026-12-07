@@ -53,7 +53,7 @@ The parts match the frames in position (every row within 1 px), text (size, weig
 - **Open rows:** every level 1 row starts open; Figma shows only the first.
 - **Counts:** "1 Level" / "N Levels" and "1 Node Total" / "N Nodes Total".
 - **Search key:** the shared `SearchInput` shows "⌘F" on a Mac and "Ctrl F" elsewhere.
-- **Footer hint** only for users who can manage. "Publish Structure" is disabled until PSTR-016.
+- **Footer hint** only for users who can manage. "Publish Structure" works since PSTR-016.
 
 ### Built in PSTR-011 (2026-12-07): Add Level and Edit Level, screenshots pending
 

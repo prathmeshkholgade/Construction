@@ -1,6 +1,7 @@
 import { PERMISSIONS } from '@construction/shared';
-import { useSelector } from 'react-redux';
-import { Link, Navigate } from 'react-router';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, Navigate, useNavigate } from 'react-router';
 import backIcon from '../../../assets/project-structure/back.svg';
 import publishIcon from '../../../assets/project-structure/publish.svg';
 import { ProjectLoadProblem } from '../../../components/layout/ProjectLoadStatus.jsx';
@@ -8,11 +9,13 @@ import { StructureTree } from '../../../components/project-structure/StructureTr
 import { useStructure } from '../../../components/project-structure/useStructure.js';
 import { useStructureActions } from '../../../components/project-structure/useStructureActions.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog.jsx';
 import { Spinner } from '../../../components/ui/Spinner.jsx';
 import { REQUEST_STATUS } from '../../../constants/requestStatus.js';
 import { dashboardPath, projectStructurePath } from '../../../constants/routePaths.js';
 import { useOpenProject } from '../../../hooks/useOpenProject.js';
 import { selectHasPermission } from '../../../slices/authSlice.js';
+import { publishStructure } from '../../../slices/projectStructureSlice.js';
 
 const LINK =
   'flex items-center gap-2 rounded-xs text-primary-strong outline-none focus-visible:ring-2 focus-visible:ring-primary';
@@ -22,17 +25,32 @@ const LINK =
  * card, the tree with the row buttons, and the bar with Back, Save as draft and Publish
  * Structure. Every change is saved at once, so leaving saves nothing: while the structure is a
  * draft, ‹, Back and Save as draft go to the Dashboard, and once it is published to the
- * structure page (product owner, 2026-12-07). Only for users who can manage.
+ * structure page (product owner, 2026-12-07). Publish Structure asks first, then shows the
+ * published page with "Structure published."; the API's refusal (no items) stays in the
+ * dialog. Only for users who can manage.
  */
 export function StructureEditorPage() {
   const { project } = useOpenProject();
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [publish, setPublish] = useState(null);
   const actions = useStructureActions(project.id, {
     structure,
     onShown: view.open,
   });
+
+  const confirmPublish = async () => {
+    setPublish({ isPublishing: true, error: null });
+    try {
+      await dispatch(publishStructure(project.id)).unwrap();
+      navigate(projectStructurePath(project.id), { state: { published: true } });
+    } catch (apiError) {
+      setPublish({ isPublishing: false, error: apiError.message });
+    }
+  };
 
   if (!canManage) return <Navigate to={projectStructurePath(project.id)} replace />;
 
@@ -98,18 +116,30 @@ export function StructureEditorPage() {
           >
             Save as draft
           </Button>
-          {/* Publishing comes with PSTR-016. */}
           <Button
             variant="primary"
             size="dialog"
             startIcon={publishIcon}
             className="bg-primary-strong! font-semibold shadow-control"
-            disabled
+            disabled={!structure}
+            onClick={() => setPublish({ isPublishing: false, error: null })}
           >
             Publish Structure
           </Button>
         </div>
       </div>
+      {publish && (
+        <ConfirmDialog
+          title="Publish the structure?"
+          confirmLabel="Publish"
+          isLoading={publish.isPublishing}
+          error={publish.error}
+          onConfirm={confirmPublish}
+          onCancel={() => setPublish(null)}
+        >
+          Everyone who can view this project will see it. You can still change it after publishing.
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

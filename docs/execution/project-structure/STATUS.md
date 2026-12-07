@@ -11,7 +11,7 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-015 done (2026-12-07); next PSTR-016.
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-016 done (2026-12-07); next PSTR-017.
 
 ## Waiting for testing
 

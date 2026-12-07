@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@construction/shared';
+import { ERROR_CODES, projectStructureMessages as m } from '@construction/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -164,7 +164,7 @@ describe('the editor', () => {
     await screen.findByRole('heading', { level: 2, name: 'Create Project Structure' });
     expect(within(card()).getByRole('button', { name: 'Add Level 1' })).toBeVisible();
     expect(within(card()).getByRole('button', { name: 'Edit Tower A' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publish Structure' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Publish Structure' })).toBeEnabled();
     for (const name of ['Back to the dashboard', 'Back', 'Save as draft']) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/projects/7/dashboard');
     }
@@ -202,5 +202,69 @@ describe('the editor', () => {
     expect(await screen.findByText(ERROR_CODES.INTERNAL_ERROR.message)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await within(card()).findByRole('button', { name: 'Add Level' })).toBeVisible();
+  });
+});
+
+describe('publishing', () => {
+  /** Answers POST .../publish; returns how many were sent. */
+  function answerPublish(respond) {
+    const sent = [];
+    server.use(
+      http.post(apiUrl('/projects/:id/structure/publish'), ({ params }) => {
+        sent.push(Number(params.id));
+        return respond();
+      }),
+    );
+    return sent;
+  }
+  const openPublish = async () => {
+    open('/projects/7/structure/edit');
+    await screen.findByRole('heading', { level: 2, name: 'Create Project Structure' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish Structure' }));
+    return screen.getByRole('dialog', { name: 'Publish the structure?' });
+  };
+
+  test('asks first; Cancel publishes nothing', async () => {
+    answerStructure(draft(makeStructure().items));
+    const sent = answerPublish(() => HttpResponse.json({ success: true, data: makeStructure() }));
+    const dialog = await openPublish();
+    expect(dialog).toHaveTextContent(
+      'Everyone who can view this project will see it. You can still change it after publishing.',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(sent).toEqual([]);
+  });
+
+  test('Publish: the published page with "Structure published."', async () => {
+    answerStructure(draft(makeStructure().items), makeStructure());
+    const sent = answerPublish(() => HttpResponse.json({ success: true, data: makeStructure() }));
+    const dialog = await openPublish();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText('Structure published.')).toBeVisible();
+    expect(screen.getByText('Structure published.')).toHaveAttribute('role', 'status');
+    expect(sent).toEqual([7]);
+    expect(screen.getByText('Hierarchy is published.')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Project Structure' })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test('without items: the shared publishEmpty message stays in the dialog', async () => {
+    answerStructure(draft());
+    answerPublish(() => errorResponse({ ...ERROR_CODES.CONFLICT, message: m.publishEmpty }));
+    const dialog = await openPublish();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    expect(await within(dialog).findByText(m.publishEmpty)).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Create Project Structure' }),
+    ).toBeVisible();
+  });
+
+  test('the structure page without coming from Publish has no message', async () => {
+    answerStructure(makeStructure());
+    open('/projects/7/structure');
+    await screen.findByText('Hierarchy is published.');
+    expect(screen.queryByText('Structure published.')).not.toBeInTheDocument();
   });
 });
