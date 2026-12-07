@@ -58,7 +58,7 @@ const open = (path = '/projects/7/dashboard', { user, ...options } = {}) =>
 const header = () => screen.getByRole('banner');
 const sidebar = () => screen.getAllByRole('navigation', { name: 'Main' })[0].parentElement;
 
-test('shows the real project, user and role; only Dashboard is a link', async () => {
+test('shows the real project, user and role; Dashboard, Project and Project Structure are links', async () => {
   const asked = answerProject();
   open();
   expect(screen.getByRole('status')).toHaveTextContent('Loading project…');
@@ -71,11 +71,16 @@ test('shows the real project, user and role; only Dashboard is a link', async ()
   expect(asked).toEqual(['7']);
 
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  expect(within(nav).getAllByRole('link')).toHaveLength(1);
+  expect(
+    within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['/projects/7/dashboard', '/projects/7', '/projects/7/structure']);
   expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
     'aria-current',
     'page',
   );
+  expect(within(nav).getByRole('link', { name: 'Project' })).not.toHaveAttribute('aria-current');
   expect(within(nav).getByText('Daily Site Reports')).toBeInTheDocument();
   expect(within(sidebar()).getByText('Asha Rao')).toBeInTheDocument();
   expect(screen.getByRole('searchbox', { name: 'Search' })).toBeDisabled();

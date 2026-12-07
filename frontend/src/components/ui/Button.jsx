@@ -5,6 +5,11 @@ const VARIANTS = {
   primary: 'bg-primary text-on-primary hover:bg-primary-strong',
   secondary: 'bg-secondary text-text hover:bg-tint-strong',
   outline: 'border border-primary bg-surface text-text hover:bg-control-soft',
+  /** Cancel of the Figma dialogs. */
+  quiet: 'border border-line-soft bg-surface hover:bg-control-soft', // text color from className
+  /** The action of an empty state. */
+  plain: 'border border-outline-cool/60 bg-surface text-primary-strong hover:bg-control-soft',
+  danger: 'bg-destructive text-on-primary hover:bg-destructive/90',
 };
 const SIZES = {
   small: 'gap-1.5 rounded-control px-4 py-3 text-action font-semibold',
@@ -13,6 +18,11 @@ const SIZES = {
   tall: 'h-12 gap-2 rounded-control px-6 font-ui text-sm font-semibold',
   large: 'h-12 gap-2 rounded-button px-6 text-base',
   social: 'h-12 gap-2.5 rounded-button px-2 text-action font-semibold',
+  /** The footer buttons of the Figma dialogs (44 px; delete: 40 px). Weight from className. */
+  dialog: 'h-11 gap-1.5 rounded-control px-4 text-action',
+  dialogSmall: 'h-10 gap-1.5 rounded-control px-3.5 text-action',
+  /** The action of an empty state. */
+  empty: 'h-9 gap-1.5 rounded-control px-3.25 text-action font-semibold',
 };
 
 /**

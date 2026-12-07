@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { Alert } from './Alert.jsx';
 import { Button } from './Button.jsx';
+import { DialogFrame } from './DialogFrame.jsx';
 
 /** Render it only while it is open. The browser keeps the focus inside, and Escape cancels. */
 export function ConfirmDialog({
@@ -12,24 +13,15 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
-  const ref = useRef(null);
   const id = useId();
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
 
   return (
-    <dialog
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-card bg-surface p-6 text-text backdrop:bg-text/40"
-      ref={ref}
+    <DialogFrame
+      className="w-[calc(100%-2rem)] max-w-sm rounded-card p-6"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
-      onCancel={(event) => {
-        event.preventDefault(); // the parent decides when it closes
-        if (!isLoading) onCancel();
-      }}
+      isBusy={isLoading}
+      onCancel={onCancel}
     >
       <div className="flex flex-col gap-4">
         <h2 className="text-xl font-bold" id={`${id}-title`}>
@@ -48,6 +40,6 @@ export function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </dialog>
+    </DialogFrame>
   );
 }
