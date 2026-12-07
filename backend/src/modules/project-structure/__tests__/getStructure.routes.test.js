@@ -152,6 +152,11 @@ describe('GET /api/projects/:projectId/structure', () => {
     expect(res.body.error.fields).toEqual({ projectId: [commonMessages.id.invalid] });
   });
 
+  // The project module moves this limiter into middlewares/rateLimiter.js; it is not in testing yet.
+  test.todo(
+    'after merging testing: the shared project rate limiter (300 a minute per user, one counter with /projects) applies to these routes',
+  );
+
   test('no token is refused', async () => {
     const { project } = await addProject();
     expect((await api('nope').get(project.id)).body).toEqual(errorBody('UNAUTHORIZED'));

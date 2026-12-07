@@ -13,6 +13,10 @@ Last updated: 2026-12-05
 
 - Tickets PSTR-001 to PSTR-017 written (board: README.md), waiting for the product owner's approval. Then the API tickets one at a time: 001 to 008. Page tickets 009 to 017 wait for `feature/app-layout` in `testing`.
 
+## Waiting for testing
+
+- **Shared project rate limiter** (product owner, 2026-12-07): the structure router must run `authenticate`, then the shared project limiter that the project module moves into `backend/src/middlewares/rateLimiter.js` (300 requests per minute per user, one counter shared with `/projects`). It is not in `testing` yet. After `git merge origin/testing`: add the limiter right after `authenticate` in `projectStructure.routes.js` (TODO there), and replace the `test.todo` in `getStructure.routes.test.js` with a test that the limit applies to these routes and shares the counter with `/projects`.
+
 ## Blockers
 
 - None
