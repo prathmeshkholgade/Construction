@@ -25,7 +25,7 @@ Approved by the product owner on 2026-12-05. API tickets first (each complete on
 | [PROJ-015](tickets/PROJ-015-edit-organization-page.md) | Edit an organization | done (2026-12-07) | PROJ-006, PROJ-014 |
 | [PROJ-016](tickets/PROJ-016-member-dialogs.md) | Add and edit members | done (2026-12-07) | PROJ-008, PROJ-014 |
 | [PROJ-017](tickets/PROJ-017-milestone-dialogs.md) | Manage milestones on the project page | done (2026-12-07) | PROJ-009, PROJ-011 |
-| [PROJ-018](tickets/PROJ-018-test-whole-project-journey.md) | Test the whole project journey in a browser | ready-for-agent | PROJ-011 to PROJ-017 |
+| [PROJ-018](tickets/PROJ-018-test-whole-project-journey.md) | Test the whole project journey in a browser | done (2026-12-07) | PROJ-011 to PROJ-017 |
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # PROJ-018: Test the whole project journey in a browser
 
-- **Status:** blocked
+- **Status:** done (2026-12-07)
 - **Module:** project
 - **Blocked by:** PROJ-011 to PROJ-017
 - **Cites:** README "Acceptance criteria"; .claude/rules/validation.md "Parity checks"
@@ -15,7 +15,7 @@ A Playwright journey proves the module end to end: open a project, edit it, add 
 The journey passes against the running app and the seeded test database, with 1 worker
 Each form submits invalid input and shows the shared message on screen (parity)
 A Member sees the project but none of the change buttons
-- [ ] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
+- [x] Tests listed in `docs/execution/project/TEST-CASES.md`; `npm run check` passes
 
 ## Out of scope
 
@@ -23,4 +23,6 @@ A Member sees the project but none of the change buttons
 
 ## Verification
 
-<Filled when done: test files and counts, screenshots, the commit.>
+Built on 2026-12-07. Tests: PROJ-TC-267 to PROJ-TC-269.
+
+Playwright journey `e2e/tests/project/journey.spec.js`, 2 tests, 1 worker, against the running app and the seeded test database. Uses `addOwner`, `addFigmaOrganization` and `openRowMenu` from `e2e/fixtures/project.js`.
