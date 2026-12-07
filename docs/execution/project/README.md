@@ -19,7 +19,7 @@ Approved by the product owner on 2026-12-05. API tickets first (each complete on
 | [PROJ-009](tickets/PROJ-009-manage-project-milestones.md) | Add, edit, list and delete milestones | done (2026-12-05) | PROJ-001 |
 | [PROJ-010](tickets/PROJ-010-build-module-only-screen-parts.md) | Build the screen parts used only by this module | done (2026-12-07) | PROJ-001, app-layout in `testing` (merged 2026-12-07) |
 | [PROJ-011](tickets/PROJ-011-show-project-detail-page.md) | Show the project detail page | done (2026-12-07) | PROJ-002, PROJ-003, PROJ-009, PROJ-010 |
-| [PROJ-012](tickets/PROJ-012-edit-project-page.md) | Edit a project | ready-for-agent | PROJ-002, PROJ-011 |
+| [PROJ-012](tickets/PROJ-012-edit-project-page.md) | Edit a project | done (2026-12-07) | PROJ-002, PROJ-011 |
 | [PROJ-013](tickets/PROJ-013-add-organization-to-project.md) | Add an organization to a project | ready-for-agent | PROJ-004, PROJ-005, PROJ-011 |
 | [PROJ-014](tickets/PROJ-014-show-organization-on-project.md) | Show an organization on a project | ready-for-agent | PROJ-003, PROJ-007, PROJ-011 |
 | [PROJ-015](tickets/PROJ-015-edit-organization-page.md) | Edit an organization | ready-for-agent | PROJ-006, PROJ-014 |

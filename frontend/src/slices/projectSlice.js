@@ -16,6 +16,8 @@ const callService = (name, call) =>
 export const loadPartners = callService('project/loadPartners', projectService.listPartners);
 /** projectId. Resolves to { milestones, meta }. */
 export const loadMilestones = callService('project/loadMilestones', projectService.listMilestones);
+/** { projectId, values }. Resolves to the saved project; the page loads the project again. */
+export const updateProject = callService('project/updateProject', projectService.updateProject);
 
 const emptyList = () => ({
   projectId: null,

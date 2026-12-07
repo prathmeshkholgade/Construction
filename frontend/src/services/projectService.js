@@ -15,3 +15,9 @@ export async function listMilestones(projectId) {
   const { data } = await axiosClient.get(API_ENDPOINTS.projects.milestones(projectId));
   return { milestones: data.data, meta: data.meta };
 }
+
+/** Saves the project's fields (updateProjectSchema). Resolves to the saved project. */
+export async function updateProject({ projectId, values }) {
+  const { data } = await axiosClient.put(API_ENDPOINTS.projects.one(projectId), values);
+  return data.data;
+}

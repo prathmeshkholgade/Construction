@@ -16,8 +16,8 @@ Last updated: 2026-12-07
 
 - Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003, PROJ-004, PROJ-005, PROJ-006, PROJ-007 and PROJ-008 (every API ticket) done on 2026-12-05.
 - API tickets one at a time: done.
-- Stage 7 (Frontend): PROJ-010 and PROJ-011 done on 2026-12-07.
-- Page tickets one at a time: PROJ-012 next, after the Badge tone question.
+- Stage 7 (Frontend): PROJ-010, PROJ-011 and PROJ-012 done on 2026-12-07.
+- Page tickets one at a time: PROJ-013 next.
 - Stage 8 (Review) of the API, 2026-12-07: qa-reviewer, /code-review and a security review done, every real finding fixed with tests (commits a46303a, 5e6b251 and the rate-limit commit). /db-design-review skipped: no migration, seeder or model changed since stage 3. The /security-review skill could not start (the repo has no `origin/HEAD`), so the same checks were run by a review agent on `f2a4129..HEAD`. To repeat once the pages are built.
 
 
