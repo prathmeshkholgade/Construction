@@ -19,13 +19,13 @@ Last updated: 2026-12-05
 
 ## Blockers
 
-- **Intermittent test failures (2026-12-07), cause not found.** In 2 of about 14 full runs, 1 to 4 tests that write `structure_items` failed, each time in a different place: the stage 3 constraints test, PSTR-003, PSTR-006 and a fixture insert, whose error had an empty message. Every one passes alone and in the 12 other runs. Suspected but not proven: a deadlock between test files running at the same time, all inserting at the end of the same `structure_items` indexes (the constraints test runs at REPEATABLE READ). The fixture now prints the MySQL error code if an insert fails again. Product owner (2026-12-07): the stage 3 database test now runs at READ COMMITTED; if a failure logs 1213 or 1205, add the auth retry pattern to the test-data writes and record it in gotchas.md; any other code, stop and ask. No failure in the 2 full runs since.
+- **Intermittent test failures (2026-12-07), cause not found.** In 2 of about 14 full runs, 1 to 4 tests that write `structure_items` failed, each time in a different place: the stage 3 constraints test, PSTR-003, PSTR-006 and a fixture insert, whose error had an empty message. Every one passes alone and in the 12 other runs. Suspected but not proven: a deadlock between test files running at the same time, all inserting at the end of the same `structure_items` indexes (the constraints test runs at REPEATABLE READ). The fixture now prints the MySQL error code if an insert fails again. Product owner (2026-12-07): the stage 3 database test now runs at READ COMMITTED; if a failure logs 1213 or 1205, add the auth retry pattern to the test-data writes and record it in gotchas.md; any other code, stop and ask. After that, one more failure in the check right after merging `testing` (2026-12-07): `specifications.routes.test.js`, in the fixture `addSpecifications` (bulkCreate), again with an empty message and no code, because only the item insert logged it. Now every fixture write (structure, item, specifications) logs the error name, MySQL code, errno and message. The rerun and the full `npm run check` passed. Waiting for a failure that shows a code.
 
 ## Dependencies on other modules
 
 - The project module (`feature/project`, not in `testing` yet) owns `projects` and the `/projects` router. This module only adds a foreign key to `projects.id`, and mounts its own router at `/api/projects/:projectId/structure`. Its terms (Partner, Project partner, Assigned person, Milestone, Execution stage) are not redefined here.
 - Decision numbers DEC-014 to DEC-029 belong to the project module; this module uses DEC-030 onward.
-- `feature/app-layout` (sidebar, top bar, Dialog, EmptyState, Badge, CountPill, Avatar, SearchInput, DataTableCard) is merged from `testing` before the frontend stage. This module does not build those parts.
+- `feature/app-layout` (sidebar, top bar, Dialog, EmptyState, Badge, CountPill, Avatar, SearchInput, DataTableCard) is in `testing` (d9cf340) and merged into this branch (2026-12-07). This module does not build those parts.
 
 ## Merge notes (when `feature/project` reaches `testing`)
 

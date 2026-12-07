@@ -64,9 +64,25 @@ export function createStructureFixtures() {
     return { owner, organization, project, token: tokenOf(owner, organization.id) };
   }
 
+  // Diagnostic (2026-12-07): fixture writes failed twice in full runs with an empty error message
+  // and could not be reproduced. Print the MySQL code and message if it happens again.
+  const logFailure = (what) => (error) => {
+    console.error(
+      `Structure fixture ${what} failed:`,
+      error.name,
+      error.parent?.code,
+      error.parent?.errno,
+      error.parent?.sqlMessage,
+      error.message,
+    );
+    throw error;
+  };
+
   /** Rows written straight to the database, for reading tests. */
   const addStructure = (project, overrides) =>
-    ProjectStructure.create({ projectId: project.id, ...overrides });
+    ProjectStructure.create({ projectId: project.id, ...overrides }).catch(
+      logFailure('structure insert'),
+    );
 
   async function addItem(structure, parent, overrides = {}) {
     const siblings = await StructureItem.count({
@@ -83,17 +99,7 @@ export function createStructureFixtures() {
       name: `Tower ${number}`,
       code: `T-${number}`,
       ...overrides,
-    }).catch((error) => {
-      // Diagnostic (2026-12-07): this insert failed once in a full run with an empty error
-      // message and could not be reproduced. Print the MySQL code if it happens again.
-      console.error(
-        'Structure fixture insert failed:',
-        error.name,
-        error.parent?.code,
-        error.parent?.sqlMessage,
-      );
-      throw error;
-    });
+    }).catch(logFailure('item insert'));
   }
 
   const addSpecifications = (item, list) =>
@@ -104,7 +110,7 @@ export function createStructureFixtures() {
         name,
         value,
       })),
-    );
+    ).catch(logFailure('specification insert'));
 
   /** supertest with the token: api(token).get(path). Paths start after /structure. */
   const api = (token) => {
