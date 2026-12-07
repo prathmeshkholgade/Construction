@@ -12,9 +12,15 @@ Last updated: 2026-12-07
   - migrated up, down (all 7 undone one by one, 0 planning tables and 0 D1 indexes left), up again on `construction_planning_test`; seeder seed, undo, seed.
   - `docs/database/SCHEMA.md` updated.
 
+- Stage 4 (Contract) written on 2026-12-07, **waiting for the product owner's approval**:
+  - `shared/src/schemas/planning.schema.js` (params, Add Activity, Add Sub-Activity, rename, move, the Sub Activity form with predecessors, locations, approve, reject), `shared/src/messages/planning.messages.js` (field messages and the 409 / API messages), `shared/src/planningDates.js` (codes, outline numbers, working days, dependency conflicts);
+  - tests `shared/src/schemas/__tests__/planning.schema.test.js` and `shared/src/__tests__/planningDates.test.js` (PLAN-TC-018 to 030);
+  - the API contract in `docs/modules/planning/README.md`, "Interfaces": router `/api/projects/:projectId/plan`, 13 endpoints for build stage 1, predecessors on the same PUT for stage 2, the import outline for stage 3, the Project Structure delete answer (DEC-043), the objects, and contract assumptions C1 to C8.
+
 ## Next actions
 
-- Stage 4 (Contract): `/shared-validation` (Joi schemas and messages) and the API contract. Waiting for the product owner to start it.
+- Product owner: approve stage 4, including C1 to C8 (C1: conflict date rules; C2: stale approvals refused with `planChanged`).
+- After approval: stage 5, tickets (`/to-tickets`), in the build order below.
 
 ## Dev-only second approver (product owner, 2026-12-07)
 
@@ -33,7 +39,7 @@ When `testing` (or another module) changes these, merge by hand and keep both si
 - **Project Structure delete check** (DEC-043, a later PLAN ticket): Project Structure's item delete must count `activity_locations` links in the branch and answer 409 before the RESTRICT key fires. This edits the Project Structure service and its messages.
 - `backend/src/models/__tests__/schema.test.js`: 8 planning lines in the composite key list.
 - `backend/src/models/index.js`: the appended "Planning & Scheduling module" block.
-- `shared/src/index.js` (planning constants export) and `shared/src/constants/auth.constants.js` (`planningManage`, `planningApprove` in `PERMISSIONS`).
+- `shared/src/index.js` (the planning block: constants, messages, `planningDates.js`, schema exports) and `shared/src/constants/auth.constants.js` (`planningManage`, `planningApprove` in `PERMISSIONS`).
 - `backend/package.json`: script `dev:second-approver`.
 - `docs/database/SCHEMA.md`, `docs/DECISIONS.md` (DEC-039 to DEC-045), `GLOSSARY.md` ("Planning" section).
 

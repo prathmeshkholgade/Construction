@@ -23,6 +23,19 @@ Database tests run against `construction_planning_test`, each test in a transact
 | PLAN-TC-015 | Stage 3 | Built-in roles get exactly their permissions, planning ones included; a Project Manager's login lists them | integration | Existing auth tests with updated grant lists | Sorted lists include `planning.approve`, `planning.manage` | `backend/src/models/__tests__/constraints.test.js`, `backend/src/middlewares/__tests__/authorize.test.js`, `backend/src/modules/auth/__tests__/login.routes.test.js` | pass (2026-12-07) |
 | PLAN-TC-016 | Stage 3 | Shared constants: ENUM slugs and labels of approval statuses, decisions, dependency types; decisions are statuses; limits match the columns and README; the two permissions | unit | Jest on `planning.constants.js` | Slugs in ENUM order, limits as in db.md | `shared/src/__tests__/planning.constants.test.js` | pass (2026-12-07) |
 | PLAN-TC-017 | Stage 3 | The dev-only second-approver script refuses outside development | manual | `NODE_ENV=test MAIL_DRIVER=file node src/scripts/createSecondApprover.js` | "Refused: …", exit 1, no database touched | `backend/src/scripts/createSecondApprover.js` | pass (2026-12-07) |
+| PLAN-TC-018 | Stage 4 | Codes `ACT-001`…`ACT-1234` and outline numbers "3." / "3.2" | unit | `formatActivityCode`, `formatOutlineNumber` | As listed | `shared/src/__tests__/planningDates.test.js` | pass (2026-12-07) |
+| PLAN-TC-019 | Stage 4 | Working days: Monday–Saturday yes, Sunday and non-dates no; counts across Sundays, months, a year end and 29 February; a finish before the start gives null | unit | `isWorkingDay`, `countWorkingDays` with the week of 12 October 2026 | E.g. Mon–Mon 7, October 2026 27 | same | pass (2026-12-07) |
+| PLAN-TC-020 | Stage 4 | Adding working days forward and back over a Sunday and a year end | unit | `addWorkingDays` | Saturday + 1 = Monday, Monday − 1 = Saturday | same | pass (2026-12-07) |
+| PLAN-TC-021 | Stage 4 | Dependency conflicts (C1): FS, SS, FF, SF with lag 0, a lag and a lead, on both sides of the limit; FS over a Sunday; no dates means no conflict; unknown type throws | unit | `hasDependencyConflict` | As in the table of the test | same | pass (2026-12-07) |
+| PLAN-TC-022 | Stage 4 | Params: ids accepted as text, anything else refused | unit | `planParamsSchema`, `activityParamsSchema`, `subActivityParamsSchema` | `commonMessages.id.invalid` | `shared/src/schemas/__tests__/planning.schema.test.js` | pass (2026-12-07) |
+| PLAN-TC-023 | Stage 4 | Add Activity: blocks with and without sub-activities, trimmed; missing or empty list; 200 / 201 activities; 2,000 / 2,001 sub-activities over all blocks; required and 150/151-character names with the row's path; sub-activities not a list; unknown fields | unit | `createActivitiesSchema` | `activities.invalid`, `activities.max`, `subActivities.max`, `activityName.*`, `subActivityName.*` on `activities.<n>…` | same | pass (2026-12-07) |
+| PLAN-TC-024 | Stage 4 | Add Sub-Activity, rename and move: required list, 2,000 / 2,001, names; positions 1 and 2,000 accepted, 0, −1, 1.5, text, empty and 2,001 refused | unit | `createSubActivitiesSchema`, `renameActivitySchema`, `movePlanItemSchema` | `subActivities.required`, `subActivities.max`, `position.invalid` | same | pass (2026-12-07) |
+| PLAN-TC-025 | Stage 4 | Sub Activity form: full plan; only a name (all else null); empty fields become null; name required; same-day dates; invalid dates; Sunday on each date; one date without the other (message on the missing one); finish before start; a wrong date gets only its own message | unit | `updateSubActivitySchema` | `plannedStart.*`, `plannedFinish.*` under the right field | same | pass (2026-12-07) |
+| PLAN-TC-026 | Stage 4 | Sub Activity form: organization and person ids; a person without an organization; estimated cost 0, negative, 3 decimals, too large, text; the largest cost and a cost as text accepted; server fields refused | unit | `updateSubActivitySchema` | `responsiblePartnerId.invalid`, `assignedPersonId.*`, `estimatedCost.*`, `unknownField` | same | pass (2026-12-07) |
+| PLAN-TC-027 | Stage 4 | Predecessors: left out means unchanged; defaults FS and 0; the four types with lead and lag; wrong id, type, lag ±366 and 1.5; the same predecessor twice (later row); 20 / 21; not a list | unit | `updateSubActivitySchema.predecessors` | `predecessorId.*`, `dependencyType.invalid`, `lagDays.invalid`, `predecessors.*` | same | pass (2026-12-07) |
+| PLAN-TC-028 | Stage 4 | Locations: 0 to 20 ids in order, 21 refused; missing or not a list; a wrong id and a repeated id at their place | unit | `subActivityLocationsSchema` | `structureItemIds.*` | same | pass (2026-12-07) |
+| PLAN-TC-029 | Stage 4 | Approve and reject: note optional, trimmed, null when empty, 1,000 / 1,001, not text; reason required, 1,000 limit; `lastEditedAt` required ISO text, normalized | unit | `approveSubActivitySchema`, `rejectSubActivitySchema` | `note.*`, `reason.*`, `lastEditedAt.invalid` | same | pass (2026-12-07) |
+| PLAN-TC-030 | Stage 4 | API messages with values: the loop names its codes; the linked-item count in singular and plural with a thousands separator | unit | `planningMessages.predecessors.cycle`, `structureItemLinked` | Exact text | same | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -36,10 +49,18 @@ For every form field rule: the same invalid input, the message from `shared/`, a
 
 | Field | Invalid input | Shared message key | Schema test (shared) | API test (`error.fields`) | UI test (on screen) |
 | ----- | ------------- | ------------------ | -------------------- | ------------------------- | ------------------- |
-
-None yet: the Joi schemas are written in stage 4.
+| Activity name (Add Activity, Rename) | empty, 151 characters | `activityName.required`, `.max` | PLAN-TC-023, 024 | to do (backend ticket) | to do (screen ticket) |
+| Sub-activity name (Add Activity, Add Sub-Activity, form) | empty, 151 characters | `subActivityName.required`, `.max` | PLAN-TC-023, 024, 025 | to do | to do |
+| Planned start / finish | Sunday, one without the other, finish before start | `plannedStart.*`, `plannedFinish.*` | PLAN-TC-025 | to do | to do |
+| Responsible organization / Assigned To | person without organization | `assignedPersonId.withoutOrganization` | PLAN-TC-026 | to do | to do |
+| Estimated cost | 0, 10.555, too large | `estimatedCost.*` | PLAN-TC-026 | to do | to do |
+| Predecessors (build stage 2) | same twice, lag 366 | `predecessorId.duplicate`, `lagDays.invalid` | PLAN-TC-027 | to do | to do |
+| Locations | 21 items | `structureItemIds.max` | PLAN-TC-028 | to do | to do |
+| Approve note | 1,001 characters | `note.max` | PLAN-TC-029 | to do | to do |
+| Rejection reason | empty, 1,001 characters | `reason.required`, `.max` | PLAN-TC-029 | to do | to do |
 
 ## Not tested
 
 - The second-approver script's create path (development database): it runs only when the product owner asks, so it was not run. Only its refusal was checked.
 - Concurrency (plan lock, retry after deadlock): no service exists yet; tested with the backend tickets.
+- The API answers of the contract (404, 403, 409, field 422s from the service) and the Excel import rules: written and tested with the backend tickets (import in build stage 3).

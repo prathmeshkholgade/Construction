@@ -13,7 +13,8 @@ Written in stage 5, after the database (stage 3) and the contract (stage 4) are 
 
 | ID  | Question | Blocks |
 | --- | -------- | ------ |
-| –   | None open. D1 (three unique indexes on `project_partners`, `assigned_people`, `project_structures`) answered 2026-12-07: yes ([db.md](../../modules/planning/db.md#d1-three-indexes-on-other-modules-tables)) | – |
+| C1–C8 | Contract assumptions of stage 4 ([README, "Contract assumptions"](../../modules/planning/README.md#contract-assumptions-to-approve-with-stage-4)) | Stage 5 tickets |
+| –   | D1 (three unique indexes on `project_partners`, `assigned_people`, `project_structures`) answered 2026-12-07: yes ([db.md](../../modules/planning/db.md#d1-three-indexes-on-other-modules-tables)) | – |
 
 ## Decisions
 

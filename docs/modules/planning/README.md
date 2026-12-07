@@ -183,7 +183,82 @@ Designed in stage 3, approved and migrated on 2026-12-07: [db.md](db.md).
 
 ## Interfaces
 
-Written in stage 4.
+**Contract written in stage 4 (2026-12-07), waiting for the product owner's approval.** Schemas, messages and helpers are in `shared/` and tested there: `schemas/planning.schema.js`, `messages/planning.messages.js`, `planningDates.js`, `constants/planning.constants.js`. Contract assumptions C1 to C8 are at the end of this section.
+
+- **Own router.** Every endpoint lives in `backend/src/modules/planning/` (routes, controller, service, repository, tests). Its router (`Router({ mergeParams: true })`) is mounted at **`/api/projects/:projectId/plan`** with one added line in `backend/src/routes/index.js`, above the `/projects` line, as Project Structure's (the `/projects` router runs `authenticate` for every path before it passes a request on).
+- Every route uses `authenticate`, then `authorize(<permission>)`. The service first loads the project by `:projectId` **and** `req.auth.organizationId`; a project of another organization, or one that does not exist, is a 404 `NOT_FOUND` (DEC-002, DEC-012). An activity or sub-activity that is not in this project's plan is a 404 too. Missing permission is a 403 `FORBIDDEN`. Success and error bodies are those of `.claude/rules/backend.md` and `.claude/rules/validation.md`.
+- Every write runs in one transaction under the plan lock, READ COMMITTED, retried after a deadlock ([db.md, "Locks and transactions"](db.md#locks-and-transactions)).
+- 409 answers use the existing code `CONFLICT` with the module's message from `planningMessages` as `error.message`; no new error code. The frontend shows it in an `Alert` at the top of the dialog. 422 answers put the shared message under the field path shown, so the form shows it under that field.
+
+### Endpoints
+
+All paths start with `/api/projects/:projectId/plan`. Params: `planParamsSchema`; with an activity `activityParamsSchema`; with a sub-activity `subActivityParamsSchema`. Bodies are JSON.
+
+**Build stage 1 (core):**
+
+| Method and path | Permission | Body (shared schema) | Success | Errors besides 401, 403, 404 and 422 |
+| --- | --- | --- | --- | --- |
+| GET `/` | `projects.view` | none | 200 Plan. A project without a plan yet: a Plan with `activities: []` | |
+| POST `/activities` | `planning.manage` | `createActivitiesSchema` (`activities`: 1 to 200 blocks of `name` and `subActivities`: `[{ name }]`; at most 2,000 sub-activities in all) | 201 `{ activities }`: the new Activities with their sub-activities, last in the plan, in the order sent, with new codes. The first activity also creates the plan row | 409 `tooManyActivities` (the project would pass 200), `tooManySubActivities` (would pass 2,000) |
+| PUT `/activities/:activityId` | `planning.manage` | `renameActivitySchema` (`name`) | 200 Activity | |
+| PATCH `/activities/:activityId/position` | `planning.manage` | `movePlanItemSchema` (`position`: the place among the activities after the move, 1 = first) | 200 `{ activityIds }`: every activity's id in the new order. The same place again is a 200 without change | 422 on `position`: `positionOutOfRange` |
+| DELETE `/activities/:activityId` | `planning.manage` | none | 200 `{ removedSubActivities }`: how many sub-activities were deleted with it | 409 `activityHasApproved` |
+| POST `/activities/:activityId/sub-activities` | `planning.manage` | `createSubActivitiesSchema` (`subActivities`: 1 to 2,000 of `{ name }`) | 201 `{ subActivities }`: the new SubActivities, Not planned, last in the activity, with new codes | 409 `tooManySubActivities` |
+| GET `/sub-activities/:subActivityId` | `projects.view` | none | 200 SubActivity detail (with the approval history) | |
+| PUT `/sub-activities/:subActivityId` | `planning.manage` | `updateSubActivitySchema` (`name`, `plannedStart`, `plannedFinish`, `responsiblePartnerId`, `assignedPersonId`, `estimatedCost`; from build stage 2 also `predecessors`) | 200 SubActivity. Pending when it has both dates and an organization, else Not planned. A change to a planned field of an Approved or Rejected one makes it Pending; the user becomes its last editor. **Saving without any change is a 200 without change** (status, last editor and `lastEditedAt` stay) | 422 on `responsiblePartnerId`: `notActive` (not a partner of this project, or inactive on it, when newly chosen); on `assignedPersonId`: `notActive` (not a member of that partner on this project, or inactive, when newly chosen). Build stage 2: see `predecessors` below |
+| PUT `/sub-activities/:subActivityId/locations` | `planning.manage` | `subActivityLocationsSchema` (`structureItemIds`: the whole list, 0 to 20, in order) | 200 SubActivity. A change of the list is a change to a planned field (as above); the same list again changes nothing | 409 `structureNotPublished`. 422 on `structureItemIds.<n>`: `notInStructure` |
+| PATCH `/sub-activities/:subActivityId/position` | `planning.manage` | `movePlanItemSchema` (`position` among the sub-activities of its activity) | 200 `{ activityId, subActivityIds }` in the new order | 422 on `position`: `positionOutOfRange` |
+| DELETE `/sub-activities/:subActivityId` | `planning.manage` | none | 200 `null`. Its locations, dependencies (both sides) and history are deleted with it | 409 `approvedCannotBeDeleted` |
+| POST `/sub-activities/:subActivityId/approve` | `planning.approve` | `approveSubActivitySchema` (`lastEditedAt` as seen, optional `note`) | 200 SubActivity detail, Approved, with the new history row | 409 `notPending`, `selfApproval` (the user is the last editor), `planChanged` (`lastEditedAt` is not the stored one) |
+| POST `/sub-activities/:subActivityId/reject` | `planning.approve` | `rejectSubActivitySchema` (`lastEditedAt` as seen, `reason`) | 200 SubActivity detail, Rejected, with the new history row | 409 `notPending`, `selfApproval`, `planChanged` |
+
+Checks are made in this order, so one request gets one answer: project (404), sub-activity (404), self-approval, Pending, `planChanged`.
+
+**Build stage 2 (dependencies and Gantt):** no new endpoint. The Sub Activity form sends `predecessors` with PUT `/sub-activities/:subActivityId`: the whole list in order (0 to 20 of `{ predecessorId, type, lagDays }`, `type` FS by default, `lagDays` 0 by default). Left out, the predecessors do not change. A change of the list is a change to a planned field. Errors: 422 on `predecessors.<n>.predecessorId`: `self` (the sub-activity itself) or `notInPlan` (not a sub-activity of this project's plan); on `predecessors`: `cycle(codes)`, the loop named by codes, checked on the whole plan under the plan lock. Conflicts are computed, not stored: the API and the browser use the shared `hasDependencyConflict`.
+
+**Build stage 3 (Excel import), outline only:** `GET /import/template` (the `.xlsx` template), `POST /import/check` (multipart `file`, `.xlsx`, at most 25 MB: answers the errors per row and column, or a preview; saves nothing), `POST /import` (the same file again, checked again, imported all or nothing). All need `planning.manage`. The row rules, their messages and the answer shapes are written with build stage 3, after the product owner approves the Excel library.
+
+**Project Structure's delete (DEC-043, a later PLAN ticket):** DELETE `/api/projects/:projectId/structure/items/:itemId` counts the sub-activities linked to the item or an item below it, under the structure lock, before deleting. If there are any: 409 `CONFLICT` with `planningMessages.structureItemLinked(count)`, for example "This item or an item below it is linked to 3 sub-activities. Remove it from their locations first". The RESTRICT key stays as the safety net.
+
+### Objects
+
+Empty optional values are `null`. Dates are `YYYY-MM-DD`; times are ISO date-times (UTC). Codes come from the shared `formatActivityCode`. Money is text with two decimals (`"1250000.50"`), as the project value, so it stays exact.
+
+**Plan:** `projectId`, `projectCode`, `projectName`, `projectStartDate`, `projectExpectedCompletionDate` (for the "outside the project's dates" warning), `structurePublished` (true when locations can be assigned), `activities`: every Activity in plan order.
+
+**Activity:** `id`, `code` (`ACT-001`), `name`, `subActivities`: its SubActivities in order. Outline numbers, dates, cost and the status pill are computed in the browser from this order and the sub-activities (`formatOutlineNumber`, `countWorkingDays`; README "Approval", A5).
+
+**SubActivity:** `id`, `activityId`, `code`, `name`, `plannedStart`, `plannedFinish`, `responsibleOrganization` (`{ partnerId, code, name, status }` or null; `status` on this project, for the "Inactive" badge), `assignedPerson` (`{ id, fullName, status }` or null), `estimatedCost` (text or null), `approvalStatus` (`not_planned`, `pending`, `approved`, `rejected`), `lastEditedBy` (`{ id, name }`), `lastEditedAt`, `latestDecision` (`{ decision, note, decidedBy: { id, name }, decidedAt }` or null: the reason of a Rejected one is shown without another request), `locations` (`[{ structureItemId, wbsId, name, itemType, level, path }]` in the order saved; `path` the names from level 1 down to the item, shown "Tower A → Floor 01"), `predecessors` (`[{ predecessorId, type, lagDays }]` in order; `[]` until build stage 2).
+
+**SubActivity detail:** the SubActivity plus `approvals`: every decision, newest first, as `latestDecision`.
+
+### Where the form's lists come from
+
+No new endpoint: the Sub Activity form and the Assign dialog read other modules' existing endpoints (all need `projects.view`, which every planning user has):
+
+- Responsible organization: GET `/api/projects/:projectId/partners` (Partner rows; only `active` ones are offered). `responsiblePartnerId` is the row's `partnerId`.
+- Assigned To: GET `/api/projects/:projectId/partners/:partnerId` (Partner detail, `members`; only `active` ones are offered). `assignedPersonId` is the Member's `id`.
+- Locations: GET `/api/projects/:projectId/structure` (the published tree). `structureItemIds` are Item ids.
+
+### Rules shared by the API and the forms
+
+- **Working days:** `isWorkingDay` and `countWorkingDays` in `shared/`; the Joi date rule uses the same helper, so the API and the form refuse a Sunday with the same message.
+- **Both dates or neither**, the finish not before the start: each message goes under the date to fix (`plannedStart.required`, `plannedFinish.required`, `plannedFinish.beforeStart`), from the same schema in the API and the form.
+- **A person needs an organization:** `assignedPersonId.withoutOrganization`. Changing the organization in the form clears the person if it is not of the new one.
+- **Self-approval:** the review dialog hides Approve and Reject when `lastEditedBy.id` is the logged-in user, and shows `selfApproval` as information instead. The API checks again.
+- **Approved edit warning:** before saving a change to an Approved sub-activity, the form asks for confirmation (figma.md, "Change an approved sub-activity"). The API does not ask.
+- **Unique keys as field errors:** `uq_activity_locations_sub_activity_id_structure_item_id` → `structureItemIds.<n>` (Joi refuses repeats first), `uq_activity_dependencies_successor_id_predecessor_id` → `predecessors.<n>.predecessorId` (Joi first). The code keys are never hit by input: codes come from the counter under the plan lock.
+
+### Contract assumptions (to approve with stage 4)
+
+- C1. **Dependency conflict rules** (shared `hasDependencyConflict`, build stage 2), lag in working days, the successor may always be later: FS: successor start ≥ the working day after the predecessor's finish + lag; SS: successor start ≥ predecessor start + lag; FF: successor finish ≥ predecessor finish + lag; SF: successor finish ≥ the working day before the predecessor's start + lag. A sub-activity without dates has no conflict.
+- C2. **Stale approvals are refused:** approve and reject send the `lastEditedAt` the approver saw; if the plan changed since, 409 `planChanged`. Without it, an approver could approve a plan someone changed after they opened it.
+- C3. **Writes answer only what changed** (the new or changed objects, or the new order), not the whole plan, as Project Structure. After a 409 the browser loads the plan again.
+- C4. **The Sub Activity form sends every planned field each time** (PUT); an empty field clears it. `predecessors` is the exception: left out means unchanged, so build stage 1 needs no predecessor field.
+- C5. **The responsible organization is named by the partner's id**, as everywhere in the Project module's API; the service turns it into the project partner.
+- C6. **The plan carries only the latest decision per sub-activity;** the whole history is loaded when the review dialog opens (GET `/sub-activities/:subActivityId`).
+- C7. **An organization or person that became inactive stays** on a sub-activity that already has it (README); `notActive` is answered only when one is newly chosen.
+- C8. **Import is outlined only;** its rules and messages are written with build stage 3.
 
 ## UI/design references
 
