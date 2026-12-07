@@ -196,6 +196,7 @@ The 422 messages named above are `partnerMessages` and `partnerContactMessages` 
 - **Actual date "not after today":** today is the date in India (`APP_TIME_ZONE = 'Asia/Kolkata'`, `todayIn()` in `shared/`), used by both the API and the browser. One constant, so it can later become the organization's time zone.
 - **Gate codes** come from `projects.last_gate_number` under a row lock ([db.md, rule 1](db.md#1-partner-codes-and-gate-codes)). A deleted gate's code is never given again.
 - The tables are not paginated (design answer 10). The available-partner list is capped at 50 (`LIMITS.availablePartners.max`).
+- **Rate limit:** every `/projects` route, and every router mounted inside it, allows 300 requests per minute per logged-in user; above that the answer is 429 `TOO_MANY_REQUESTS` (stage 8 security review, 2026-12-07).
 
 ### Objects
 

@@ -148,6 +148,7 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PROJ-TC-142 | PROJ-006 | Two partners renamed to one name at the same moment | integration (concurrency) | 2 parallel PUTs with the same new name | one 200; the other 422 name taken with details.existingPartnerId of the saved one | `backend/src/modules/project/__tests__/editPartner.routes.test.js` | pass (2026-12-07) |
 | PROJ-TC-143 | PROJ-006 | Edit Organization while the organization is suspended meanwhile | integration | Locked organization read returns suspended | 403 ORGANIZATION_SUSPENDED, nothing changed | `backend/src/modules/project/__tests__/editPartner.routes.test.js` | pass (2026-12-07) |
 | PROJ-TC-144 | PROJ-005 | Choose an organization while the organization is suspended meanwhile | integration | Locked organization read returns suspended | 403 ORGANIZATION_SUSPENDED, nothing saved | `backend/src/modules/project/__tests__/choosePartner.routes.test.js` | pass (2026-12-07) |
+| PROJ-TC-145 | PROJ-001 | Per-user rate limit on the project routes (stage 8 security review) | integration | 300 GETs by one user, then one more; then another user | 300 × 200; then 429 TOO_MANY_REQUESTS; the other user 200 | `backend/src/modules/project/__tests__/rateLimit.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

@@ -16,6 +16,7 @@ Last updated: 2026-12-05
 
 - Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003, PROJ-004, PROJ-005, PROJ-006, PROJ-007 and PROJ-008 (every API ticket) done on 2026-12-05.
 - API tickets one at a time: done; page tickets PROJ-010 onward wait for feature/app-layout in testing.
+- Stage 8 (Review) of the API, 2026-12-07: qa-reviewer, /code-review and a security review done, every real finding fixed with tests (commits a46303a, 5e6b251 and the rate-limit commit). /db-design-review skipped: no migration, seeder or model changed since stage 3. The /security-review skill could not start (the repo has no `origin/HEAD`), so the same checks were run by a review agent on `f2a4129..HEAD`. To repeat once the pages are built.
 
 
 ## Blockers
@@ -27,6 +28,8 @@ Last updated: 2026-12-05
 - **Shared app layout (`feature/app-layout`)**, product owner, 2026-12-05: the sidebar and top bar move into `components/layout/` in a separate shared change merged into `testing`, because project-structure needs them too. This module does not move or copy them. Before any frontend work: `git merge origin/testing` and use those components. If the frontend stage starts before `feature/app-layout` is in `testing`, stop and tell the product owner.
 
 ## Notes
+
+- For project-structure (stage 8 security review): its router must be mounted inside `projectRoutes` (`projectRoutes.use('/:projectId/structure', ...)`), after `authenticate` and the per-user rate limit, never on its own in `routes/index.js`.
 
 - `PERMISSIONS` in `shared/src/constants/auth.constants.js`: this module's two entries are one block at the end, under one comment, because project-structure adds its own there too (product owner, 2026-12-05).
 - Decision numbers (product owner, 2026-12-05): this module uses DEC-014 and up; project-structure starts at DEC-030. A conflict in `docs/execution/README.md` when both merge into `testing` is resolved by keeping both rows.

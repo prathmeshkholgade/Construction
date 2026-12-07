@@ -414,6 +414,7 @@ Checked against the MySQL 8.0 reference manual (FOREIGN KEY constraints, CHECK c
 | Integer types of a foreign key and its target must match in size and sign | Every id and copy column is INT UNSIGNED |
 | Identifiers at most 64 characters | The longest name, `uq_assigned_people_project_partner_id_partner_contact_id`, has 56 |
 | ADD COLUMN NOT NULL with a DEFAULT fills existing rows | `execution_stage` = `planning` and `last_gate_number` = 0 for existing projects |
+| The partner search escapes `\`, `%` and `_` with a backslash, MySQL's default `LIKE` escape character | The server must not run with `sql_mode` `NO_BACKSLASH_ESCAPES`; with it, the search would over-match (never inject: values are bound). Found at the stage 8 security review, 2026-12-07 |
 
 ## Assumptions
 
