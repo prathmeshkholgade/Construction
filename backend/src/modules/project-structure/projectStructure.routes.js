@@ -1,5 +1,6 @@
 import {
   createStructureItemSchema,
+  generateStructureSchema,
   PERMISSIONS,
   structureParamsSchema,
 } from '@construction/shared';
@@ -29,4 +30,11 @@ projectStructureRoutes.post(
   manage,
   validate({ params: structureParamsSchema, body: createStructureItemSchema }),
   asyncWrap(controller.createItem),
+);
+
+projectStructureRoutes.post(
+  '/generate',
+  manage,
+  validate({ params: structureParamsSchema, body: generateStructureSchema }),
+  asyncWrap(controller.generate),
 );

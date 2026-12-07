@@ -15,3 +15,12 @@ export async function createItem(req, res) {
   );
   sendSuccess(res, item, { status: 201 });
 }
+
+export async function generate(req, res) {
+  const structure = await service.generate(
+    req.auth,
+    req.validated.params.projectId,
+    req.validated.body,
+  );
+  sendSuccess(res, structure, { status: 201 });
+}

@@ -1,5 +1,7 @@
 import {
   formatWbsId,
+  generatedItem,
+  generateTotal,
   PERMISSIONS,
   PROJECT_STRUCTURE_LIMITS,
   projectStructureMessages as m,
@@ -254,6 +256,94 @@ export function createItem(auth, projectId, { parentId, itemType, name, code, sp
       }
       await saveSpecifications(item.id, specifications, transaction);
       return presentOneItem(project, structure.id, item, specifications, transaction);
+    },
+  );
+}
+
+/**
+ * Generate (README, "Generate"; db.md, "Generate"; DEC-033): up to three levels below the root or
+ * an item, the quantity per parent, all in one transaction or nothing. The first level continues
+ * its parent's counter and goes after the existing siblings; deeper levels sit under new parents
+ * and start at 1. Each level is one multi-row INSERT, and its ids are read back, never computed.
+ */
+export function generate(auth, projectId, { parentId, levels }) {
+  return withStructureLock(
+    auth,
+    projectId,
+    { create: true },
+    async ({ project, structure, transaction }) => {
+      let parent = null;
+      if (parentId !== null) {
+        parent = await repository.findItem(structure.id, parentId, transaction);
+        if (!parent) throw new ExpressError('NOT_FOUND');
+      }
+      const firstLevel = parent ? parent.level + 1 : 1;
+      if (firstLevel + levels.length - 1 > STRUCTURE_MAX_LEVEL) throw conflict(m.tooDeep);
+      const count = await repository.countItems(structure.id, transaction);
+      if (count + generateTotal(levels) > PROJECT_STRUCTURE_LIMITS.maxItemsPerProject) {
+        throw conflict(m.tooManyItems);
+      }
+
+      // Only the first level has existing siblings; deeper levels are under new parents.
+      const firstCodes = Array.from(
+        { length: levels[0].quantity },
+        (_, i) => generatedItem(levels[0], i).code,
+      );
+      const taken = await repository.findSiblingCodes(
+        structure.id,
+        parentId,
+        firstCodes,
+        transaction,
+      );
+      if (taken.length > 0) {
+        const takenKeys = new Set(taken.map(comparable));
+        throw conflict(m.codesTaken(firstCodes.filter((code) => takenKeys.has(comparable(code)))));
+      }
+
+      const holder = parent ?? structure;
+      const firstNumber = holder.lastChildNumber + 1;
+      await repository.saveLastChildNumber(
+        holder,
+        holder.lastChildNumber + levels[0].quantity,
+        transaction,
+      );
+      const firstPosition =
+        (await repository.findLastPosition(structure.id, parentId, transaction)) + 1;
+
+      // parents: [{ id, sequenceNumber }] of the level above, in order; [null] for the first level.
+      let parents = [parentId];
+      for (const [depth, level] of levels.entries()) {
+        const isFirst = depth === 0;
+        const childQuantity = levels[depth + 1]?.quantity ?? 0;
+        const rows = parents.flatMap((pid) =>
+          Array.from({ length: level.quantity }, (_, i) => ({
+            projectStructureId: structure.id,
+            parentId: pid,
+            level: firstLevel + depth,
+            sequenceNumber: (isFirst ? firstNumber : 1) + i,
+            position: (isFirst ? firstPosition : 1) + i,
+            ...generatedItem(level, i),
+            // The counter of a new parent is its children's quantity, so no UPDATE is needed.
+            lastChildNumber: childQuantity,
+          })),
+        );
+        await repository.createItems(rows, transaction);
+        if (childQuantity === 0) break;
+        const created = await repository.findChildren(
+          structure.id,
+          parents,
+          isFirst ? firstNumber : 1,
+          transaction,
+        );
+        // In the order of their parents, then by number, so the next level follows the tree.
+        const order = new Map(parents.map((pid, index) => [pid, index]));
+        created.sort(
+          (a, b) =>
+            order.get(a.parentId) - order.get(b.parentId) || a.sequenceNumber - b.sequenceNumber,
+        );
+        parents = created.map(({ id }) => id);
+      }
+      return readStructure(project, structure, transaction);
     },
   );
 }

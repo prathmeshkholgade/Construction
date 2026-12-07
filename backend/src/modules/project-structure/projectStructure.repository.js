@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import {
   Project,
   ProjectStructure,
@@ -115,4 +116,39 @@ export function createSpecifications(structureItemId, specifications, transactio
     })),
     { transaction },
   );
+}
+
+/** Codes among the siblings that equal one of codes, ignoring case and accents. */
+export async function findSiblingCodes(projectStructureId, parentId, codes, transaction) {
+  const rows = await StructureItem.findAll({
+    attributes: ['code'],
+    where: { projectStructureId, parentId, code: codes },
+    raw: true,
+    transaction,
+  });
+  return rows.map(({ code }) => code);
+}
+
+/** One multi-row INSERT. The ids it returns are not used (db.md, "Generate", step 5). */
+export function createItems(rows, transaction) {
+  return StructureItem.bulkCreate(rows, { transaction });
+}
+
+/** The new items of one Generate level, read back by parent and sequence number. */
+export function findChildren(projectStructureId, parentIds, minSequenceNumber, transaction) {
+  return StructureItem.findAll({
+    attributes: ['id', 'parentId', 'sequenceNumber'],
+    where: {
+      projectStructureId,
+      // One parent may be null (level 1): IN (NULL) would match nothing.
+      parentId: parentIds.length === 1 ? parentIds[0] : parentIds,
+      sequenceNumber: { [Op.gte]: minSequenceNumber },
+    },
+    order: [
+      ['parentId', 'ASC'],
+      ['sequenceNumber', 'ASC'],
+    ],
+    raw: true,
+    transaction,
+  });
 }
