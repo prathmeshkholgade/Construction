@@ -41,6 +41,20 @@ export const setPartnerStatus = callService(
   'project/setPartnerStatus',
   projectService.setPartnerStatus,
 );
+/** { projectId, partnerId }. Resolves to the list of Contact. */
+export const loadAvailableContacts = callService(
+  'project/loadAvailableContacts',
+  projectService.listAvailableContacts,
+);
+/** { projectId, partnerId, values }. Resolves to the Member. */
+export const addMember = callService('project/addMember', projectService.addMember);
+/** { projectId, partnerId, memberId, values }. Resolves to the Member. */
+export const updateMember = callService('project/updateMember', projectService.updateMember);
+/** { projectId, partnerId, memberId, status }. Resolves to the Member. */
+export const setMemberStatus = callService(
+  'project/setMemberStatus',
+  projectService.setMemberStatus,
+);
 
 const emptyList = () => ({
   projectId: null,

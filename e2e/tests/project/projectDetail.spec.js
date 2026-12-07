@@ -6,7 +6,7 @@ import {
   createProjectPartner,
 } from '../../../backend/src/test/factories.js';
 import { checkLook, sizes } from '../../fixtures/checkLook.js';
-import { addOwner, openProject } from '../../fixtures/project.js';
+import { addOwner, openProject, openRowMenu } from '../../fixtures/project.js';
 import { expect, test } from '../../fixtures/test.js';
 
 /** The three partners and four milestones of the filled frame. */
@@ -87,4 +87,19 @@ test('the empty project page matches Figma at every size', async ({ page, addUse
   for (const size of sizes(1269)) {
     await checkLook(page, 'project-detail-empty', size, { canScroll: true });
   }
+});
+
+test('at 1280 px (the default window) the Organizations row menu opens and View Details works', async ({
+  page,
+  addUser,
+}) => {
+  const owner = await addOwner(addUser);
+  await addFigmaRows(owner);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openProject(page, owner.user, owner.project);
+  await openRowMenu(page, 'Actions for Delta Consultants');
+  await expect(page.getByRole('menuitem', { name: 'Deactivate' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'View Details' }).click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${owner.project.id}/organizations/\\d+$`));
+  await expect(page.getByRole('heading', { level: 3, name: 'Delta Consultants' })).toBeVisible();
 });

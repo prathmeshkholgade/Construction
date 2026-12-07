@@ -16,8 +16,8 @@ Last updated: 2026-12-07
 
 - Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003, PROJ-004, PROJ-005, PROJ-006, PROJ-007 and PROJ-008 (every API ticket) done on 2026-12-05.
 - API tickets one at a time: done.
-- Stage 7 (Frontend): PROJ-010 to PROJ-015 done on 2026-12-07.
-- Page tickets one at a time: PROJ-016 next.
+- Stage 7 (Frontend): PROJ-010 to PROJ-016 done on 2026-12-07.
+- Page tickets one at a time: PROJ-017 next.
 - Stage 8 (Review) of the API, 2026-12-07: qa-reviewer, /code-review and a security review done, every real finding fixed with tests (commits a46303a, 5e6b251 and the rate-limit commit). /db-design-review skipped: no migration, seeder or model changed since stage 3. The /security-review skill could not start (the repo has no `origin/HEAD`), so the same checks were run by a review agent on `f2a4129..HEAD`. To repeat once the pages are built.
 
 
@@ -41,6 +41,7 @@ Shared files this module changed, additively (product owner, 2026-12-07). projec
 | `frontend/src/components/form/FormPhone.jsx` | Optional prop `optional`, passed to the label |
 | `frontend/src/components/layout/AppSidebar.jsx`, `components/layout/__tests__/AppSidebar.test.jsx`, the comment in `AppLayout.test.jsx` | One rule for both modules: Project Structure is marked on `/structure` and below; Project on `/projects/:id` and below except `/structure` and `/dashboard`; Dashboard unchanged |
 | `frontend/src/components/layout/__tests__/AppLayout.test.jsx`, `e2e/tests/appLayout.spec.js` | The project page's heading is the project's name, not "Project" |
+| `frontend/src/components/ui/RowMenu.jsx` and its test | The first menu item is focused with `focus({ preventScroll: true })`, so a browser that scrolls the table to the item cannot close the menu (product owner, 2026-12-07). Not needed in Chrome, where the menu already stayed open |
 | `backend/src/middlewares/rateLimiter.js` | `limitRequestsPerUser` and `REQUESTS_PER_USER_PER_MINUTE` (stage 8) |
 | `shared/src/constants/auth.constants.js` | `partnersManage`, `milestonesManage` in `PERMISSIONS` |
 | `shared/src/index.js`, `shared/src/limits.js`, `shared/src/errors/codes.js` | Exports of the module's schemas, messages and constants; partner and milestone limits; `PROJECT_PARTNER_INACTIVE` (stage 4) |

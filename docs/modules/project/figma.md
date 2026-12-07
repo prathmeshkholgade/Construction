@@ -76,7 +76,7 @@ No Figma, build our own.
 - Phone fields use auth's country and number field instead of one text box.
 - The header project switcher, search, help, notifications and user menu work as on the dashboard (auth); this module adds nothing to them.
 - Add Organization (PROJ-013): the extra row Project Role (optional) under Designation. Empty selects show their placeholder in grey (`FormSelect`), Figma in the text color: kept (product owner, 2026-12-07).
-- Organization Detail (PROJ-014): the "Email" under Primary Contact is the primary contact's email (Figma's sample repeats the company email). The Project Members header and cells use the shared `DataTableCard` paddings (16 px, Figma 24 px). The "Actions" column comes with the member row menu (PROJ-016).
+- Organization Detail (PROJ-014): the "Email" under Primary Contact is the primary contact's email (Figma's sample repeats the company email). The Project Members header and cells use the shared `DataTableCard` paddings (16 px, Figma 24 px). The "Actions" column and the "Add Member" button (transparent in Figma, built visible) came with PROJ-016.
 
 ## Design questions
 

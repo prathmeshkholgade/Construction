@@ -1,9 +1,11 @@
+import addMemberIcon from '../../../assets/project/add-member.svg';
 import starIcon from '../../../assets/project/primary-star.svg';
 import { orDash } from '../../../components/project/emptyValue.js';
 import { activeStatusBadge } from '../../../components/project/labels.js';
 import { AccessPill, RolePill } from '../../../components/project/MemberPills.jsx';
 import { Avatar } from '../../../components/ui/Avatar.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
+import { Button } from '../../../components/ui/Button.jsx';
 import { DataTableCard } from '../../../components/ui/DataTableCard.jsx';
 
 const greyed = (row) => (row.status === 'inactive' ? 'opacity-60' : '');
@@ -62,15 +64,45 @@ const columns = [
   },
 ];
 
-/** The people assigned on this project, the primary first (README, "Partner detail"). */
-export function MembersTable({ members }) {
+/**
+ * The people assigned on this project, the primary first (README, "Partner detail"). With
+ * partners.manage: "Add Member" (hidden while the organization is inactive here, figma.md) and a
+ * row menu with Edit and Deactivate or Activate.
+ */
+export function MembersTable({ members, canManage, canAdd, onAdd, onEdit, onToggleStatus }) {
   return (
     <DataTableCard
       headingLevel={3}
       title="Project Members"
       description="Users from this organization assigned to this project."
+      actions={
+        canManage &&
+        canAdd && (
+          <Button
+            size="compact"
+            className="h-8 gap-1 px-3 whitespace-nowrap"
+            startIcon={addMemberIcon}
+            onClick={onAdd}
+          >
+            Add Member
+          </Button>
+        )
+      }
       columns={columns}
       rows={members}
+      rowMenu={
+        canManage
+          ? (row) => ({
+              label: `Actions for ${row.fullName}`,
+              items: [
+                { label: 'Edit', onSelect: () => onEdit(row) },
+                row.status === 'inactive'
+                  ? { label: 'Activate', onSelect: () => onToggleStatus(row) }
+                  : { label: 'Deactivate', tone: 'danger', onSelect: () => onToggleStatus(row) },
+              ],
+            })
+          : undefined
+      }
     />
   );
 }

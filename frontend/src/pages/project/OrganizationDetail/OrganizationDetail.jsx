@@ -4,6 +4,11 @@ import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router';
 import { BackTitle } from '../../../components/project/BackTitle.jsx';
 import {
+  AddMemberDialog,
+  EditMemberDialog,
+  MemberStatusDialog,
+} from '../../../components/project/MemberDialogs.jsx';
+import {
   PartnerLoading,
   PartnerLoadProblem,
 } from '../../../components/project/PartnerLoadStatus.jsx';
@@ -28,7 +33,8 @@ export function OrganizationDetail() {
   const canManage = usePermission(PERMISSIONS.partnersManage);
   const projectId = String(project.id);
   const [state, setState] = useState({ partner: null, error: null });
-  const [isConfirming, setIsConfirming] = useState(false);
+  // null, 'partnerStatus', 'addMember', { edit: member } or { toggle: member }.
+  const [dialog, setDialog] = useState(null);
 
   const load = useCallback(async () => {
     setState({ partner: null, error: null });
@@ -41,6 +47,13 @@ export function OrganizationDetail() {
     load();
   }, [load]);
 
+  // After a member change: loads the partner again (order, counts, primary), keeping the page.
+  const reload = async () => {
+    setDialog(null);
+    const result = await dispatch(loadPartner({ projectId, partnerId }));
+    if (loadPartner.fulfilled.match(result)) setState({ partner: result.payload, error: null });
+  };
+
   const { partner, error } = state;
   let content = <PartnerLoading />;
   if (error) content = <PartnerLoadProblem projectId={projectId} error={error} onRetry={load} />;
@@ -51,19 +64,53 @@ export function OrganizationDetail() {
           projectId={projectId}
           partner={partner}
           canManage={canManage}
-          onToggleStatus={() => setIsConfirming(true)}
+          onToggleStatus={() => setDialog('partnerStatus')}
         />
         <OrganizationInformation partner={partner} />
-        <MembersTable members={partner.members} />
-        {isConfirming && (
+        <MembersTable
+          members={partner.members}
+          canManage={canManage}
+          canAdd={partner.status !== 'inactive'}
+          onAdd={() => setDialog('addMember')}
+          onEdit={(member) => setDialog({ edit: member })}
+          onToggleStatus={(member) => setDialog({ toggle: member })}
+        />
+        {dialog === 'partnerStatus' && (
           <PartnerStatusDialog
             projectId={projectId}
             partner={partner}
             onChanged={(row) => {
-              setIsConfirming(false);
+              setDialog(null);
               setState({ partner: { ...partner, status: row.status }, error: null });
             }}
-            onCancel={() => setIsConfirming(false)}
+            onCancel={() => setDialog(null)}
+          />
+        )}
+        {dialog === 'addMember' && (
+          <AddMemberDialog
+            projectId={projectId}
+            partnerId={partnerId}
+            onAdded={reload}
+            onCancel={() => setDialog(null)}
+          />
+        )}
+        {dialog?.edit && (
+          <EditMemberDialog
+            projectId={projectId}
+            partnerId={partnerId}
+            partnerName={partner.name}
+            member={dialog.edit}
+            onSaved={reload}
+            onCancel={() => setDialog(null)}
+          />
+        )}
+        {dialog?.toggle && (
+          <MemberStatusDialog
+            projectId={projectId}
+            partnerId={partnerId}
+            member={dialog.toggle}
+            onChanged={reload}
+            onCancel={() => setDialog(null)}
           />
         )}
       </>

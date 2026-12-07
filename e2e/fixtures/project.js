@@ -1,7 +1,11 @@
 import {
+  createAssignedPerson,
   createMembership,
   createOrganization,
+  createPartner,
+  createPartnerContact,
   createProject,
+  createProjectPartner,
   findBuiltInRole,
 } from '../../backend/src/test/factories.js';
 import { LoginPage } from '../pages/auth/Login.page.js';
@@ -47,4 +51,66 @@ export async function openProject(page, user, project) {
   await expect(
     page.getByRole('heading', { level: 2, name: 'ABC Residential Tower' }),
   ).toBeVisible();
+}
+
+/** The organization of Figma 2019:35008 with its four members, the first one primary. */
+export async function addFigmaOrganization({ user, organization, project }) {
+  const partner = await createPartner(
+    undefined,
+    organization,
+    user,
+    {
+      name: 'ABC Construction',
+      type: 'contractor',
+      email: 'contact@abcconstruction.com',
+      phoneCountry: 'IN',
+      phoneNumber: '7894561238',
+      city: 'Mumbai',
+      country: 'IN',
+    },
+    {
+      fullName: 'Rahul Sharma',
+      email: 'rahul@abcconstruction.com',
+      phoneCountry: 'IN',
+      phoneNumber: '98765 43210',
+      designation: 'Consultant',
+    },
+  );
+  const projectPartner = await createProjectPartner(undefined, project, partner, {
+    partnerRole: 'main_contractor',
+  });
+  await createAssignedPerson(
+    undefined,
+    projectPartner,
+    { id: partner.primaryContactId },
+    { projectRole: 'Project Manager' },
+  );
+  const others = [
+    ['Amit Verma', 'amit', 'Site Engineer'],
+    ['Priya Singh', 'priya', 'Site Supervisor'],
+    ['Vikram Patel', 'vikram', 'Engineer'],
+  ];
+  for (const [fullName, mail, projectRole] of others) {
+    const contact = await createPartnerContact(undefined, partner, {
+      fullName,
+      email: `${mail}@abcconstruction.com`,
+    });
+    await createAssignedPerson(undefined, projectPartner, contact, { projectRole });
+  }
+  return partner;
+}
+
+/**
+ * Opens a row menu ("⋮"). The button is scrolled into view first and the scroll is let settle:
+ * a click in the same frame lets the scroll event arrive after the menu opened, and any scroll
+ * closes the menu (RowMenu).
+ */
+export async function openRowMenu(page, label) {
+  const button = page.getByRole('button', { name: label });
+  await button.scrollIntoViewIfNeeded();
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  await button.click();
+  await expect(page.getByRole('menu')).toBeVisible();
 }

@@ -65,3 +65,38 @@ export async function setPartnerStatus({ projectId, partnerId, status }) {
   );
   return data.data;
 }
+
+/** Add Member: the partner's contacts not assigned on this project, by full name. */
+export async function listAvailableContacts({ projectId, partnerId }) {
+  const { data } = await axiosClient.get(
+    API_ENDPOINTS.projects.availableContacts(projectId, partnerId),
+  );
+  return data.data;
+}
+
+/** Add Member: an existing contact (contactId) or a new one (contact), with a project role. */
+export async function addMember({ projectId, partnerId, values }) {
+  const { data } = await axiosClient.post(
+    API_ENDPOINTS.projects.members(projectId, partnerId),
+    values,
+  );
+  return data.data;
+}
+
+/** Edit Member: the contact's details (every project of the partner) and the role here. */
+export async function updateMember({ projectId, partnerId, memberId, values }) {
+  const { data } = await axiosClient.put(
+    API_ENDPOINTS.projects.member(projectId, partnerId, memberId),
+    values,
+  );
+  return data.data;
+}
+
+/** Deactivates or activates a member on this project. Resolves to the Member. */
+export async function setMemberStatus({ projectId, partnerId, memberId, status }) {
+  const { data } = await axiosClient.patch(
+    API_ENDPOINTS.projects.memberStatus(projectId, partnerId, memberId),
+    { status },
+  );
+  return data.data;
+}
