@@ -4,6 +4,7 @@ import {
   PERMISSIONS,
   structureItemParamsSchema,
   structureParamsSchema,
+  updateStructureItemSchema,
 } from '@construction/shared';
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
@@ -49,4 +50,11 @@ projectStructureRoutes.delete(
   manage,
   validate({ params: structureItemParamsSchema }),
   asyncWrap(controller.deleteItem),
+);
+
+projectStructureRoutes.put(
+  '/items/:itemId',
+  manage,
+  validate({ params: structureItemParamsSchema, body: updateStructureItemSchema }),
+  asyncWrap(controller.updateItem),
 );

@@ -101,6 +101,13 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-095 | PSTR-006 | Not found | integration | Item of another project; unknown id | 404; the other project's item is still there | `backend/src/modules/project-structure/__tests__/deleteItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-096 | PSTR-006 | Item id not a number | integration | DELETE /items/x | 422 on itemId with commonMessages.id.invalid | `backend/src/modules/project-structure/__tests__/deleteItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-097 | PSTR-006 | Permissions and organization | integration | Member; Project Manager; another organization | 403; 200; 404 | `backend/src/modules/project-structure/__tests__/deleteItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-098 | PSTR-003 | Edit type, name and code | integration | Floor 01 to Level / Level 1 / L-1 | 200 Item; id, parent, level, number 1, WBS-PRJ-001.01.01 and specifications unchanged; place among siblings unchanged | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-099 | PSTR-003 | Own code kept | integration | Tower T-A saved as t-a | 200, code t-a | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-100 | PSTR-003 | Code of another sibling | integration | T-B, t-b, Ť-B on tower T-A | 422 on code with code.taken; stored code unchanged | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-101 | PSTR-003 | Code used under another parent | integration | Floor gets T-B | 200 | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-102 | PSTR-003 | Validation and no parent change | integration | 61-char item type, empty name, no code, parentId | 422 with max, required, required and unknownField | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-103 | PSTR-003 | Not found | integration | Another project's item; unknown id | 404 | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-104 | PSTR-003 | Permissions and organization | integration | Member; another organization | 403; 404 | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

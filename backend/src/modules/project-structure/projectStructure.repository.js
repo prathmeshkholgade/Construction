@@ -187,3 +187,17 @@ export function deleteItems(projectStructureId, ids, transaction) {
     { replacements: { projectStructureId, ids }, transaction },
   );
 }
+
+export function findItemSpecifications(structureItemId, transaction) {
+  return StructureItemSpecification.findAll({
+    attributes: ['name', 'value'],
+    where: { structureItemId },
+    order: [['position', 'ASC']],
+    raw: true,
+    transaction,
+  });
+}
+
+export function updateItem(item, changes, transaction) {
+  return item.update(changes, { transaction });
+}

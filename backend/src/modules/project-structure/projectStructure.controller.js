@@ -29,3 +29,8 @@ export async function deleteItem(req, res) {
   const { projectId, itemId } = req.validated.params;
   sendSuccess(res, await service.deleteItem(req.auth, projectId, itemId));
 }
+
+export async function updateItem(req, res) {
+  const { projectId, itemId } = req.validated.params;
+  sendSuccess(res, await service.updateItem(req.auth, projectId, itemId, req.validated.body));
+}

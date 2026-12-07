@@ -382,3 +382,27 @@ export function deleteItem(auth, projectId, itemId) {
     };
   });
 }
+
+/** 422 on code when another sibling (not the item itself) uses it, ignoring case and accents. */
+async function assertCodeFree(structure, parentId, code, itemId, transaction) {
+  const sibling = await repository.findSiblingByCode(structure.id, parentId, code, transaction);
+  if (sibling && sibling.id !== itemId) throw fieldError('code', m.code.taken);
+}
+
+/** Changes item type, name and code. The level, place, number and WBS ID stay. */
+export function updateItem(auth, projectId, itemId, { itemType, name, code }) {
+  return withStructureLock(auth, projectId, {}, async ({ project, structure, transaction }) => {
+    const item = await loadItem(structure, itemId, transaction);
+    await assertCodeFree(structure, item.parentId, code, item.id, transaction);
+    try {
+      await repository.updateItem(item, { itemType, name, code }, transaction);
+    } catch (error) {
+      if (duplicateKey(error) === 'uq_structure_items_project_structure_id_scope_id_code') {
+        throw fieldError('code', m.code.taken);
+      }
+      throw error;
+    }
+    const specifications = await repository.findItemSpecifications(item.id, transaction);
+    return presentOneItem(project, structure.id, item, specifications, transaction);
+  });
+}
