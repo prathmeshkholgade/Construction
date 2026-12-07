@@ -24,7 +24,10 @@ export function StructurePage() {
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
-  const actions = useStructureActions(project.id, { onShown: view.open });
+  const actions = useStructureActions(project.id, {
+    structure,
+    onShown: view.open,
+  });
 
   let content;
   if (!structure && status === REQUEST_STATUS.failed) {
@@ -46,6 +49,7 @@ export function StructurePage() {
         view={view}
         canManage={canManage}
         onAction={actions.onAction}
+        onMove={actions.onMove}
       />
     );
   } else if (canManage && structure.items.length > 0) {
@@ -61,6 +65,7 @@ export function StructurePage() {
   return (
     <div className="flex flex-col gap-6 px-0 sm:px-1.25">
       <StructurePageTitle />
+      {actions.moveAlert}
       {content}
       {actions.dialogs}
     </div>

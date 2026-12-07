@@ -177,6 +177,11 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-171 | PSTR-012 | Each row shows its shared message; the duplicate name on the later row | component (MSW) | Row 3 named "TYPE" with no value; row 2 value cleared; Save | `specificationName.taken` on row 3 name, `specificationValue.required` on rows 2 and 3, row 1 clean; nothing sent | `frontend/src/components/project-structure/__tests__/SpecificationDialog.test.jsx` | pass (2026-12-07) |
 | PSTR-TC-172 | PSTR-012 | API errors: row error under its field, others in the alert | component (MSW) | 422 with `specifications.1.name`; then 404 | `specificationName.taken` described on row 2 name; the NOT_FOUND message in the alert | `frontend/src/components/project-structure/__tests__/SpecificationDialog.test.jsx` | pass (2026-12-07) |
 | PSTR-TC-173 | PSTR-012 | Dialog matches Figma 2019:37685 and works at 375 px | visual (manual) | Vite dev server with the API mocked by Playwright; two rows; 1366x768 and 375x812 | 460x363 against 366 (the shared description line height); rows 48 px apart; Save at y 303 against 306; no horizontal scroll at 375 | manual | pass (2026-12-07) |
+| PSTR-TC-174 | PSTR-013 | Move down with the keyboard: the row moves at once and keeps the API order | component (MSW) | Focus "Actions for Tower A", Enter, focus Move down, Enter; answer held | PATCH `{ position: 2 }` for item 1; Tower B, Tower A, Clubhouse while saving and after the answer | `frontend/src/components/project-structure/__tests__/Reorder.test.jsx` | pass (2026-12-07) |
+| PSTR-TC-175 | PSTR-013 | Move up on the last item; no Move down there | component (MSW) | ⋯ on Clubhouse > Move up | No "Move down"; `{ position: 2 }` for item 10; Tower A, Clubhouse, Tower B | `frontend/src/components/project-structure/__tests__/Reorder.test.jsx` | pass (2026-12-07) |
+| PSTR-TC-176 | PSTR-013 | A failed move goes back and says why, until Dismiss | component (MSW) | ⋯ on Tower B > Move up; 422 `positionOutOfRange` | Alert "The item could not be moved." with the API message; order back to Tower A, Tower B, Clubhouse; Dismiss removes the alert | `frontend/src/components/project-structure/__tests__/Reorder.test.jsx` | pass (2026-12-07) |
+| PSTR-TC-177 | PSTR-013 | Drag in the editor: dropped on a sibling, the move is saved | component (MSW) | dragStart on Clubhouse, dragOver and drop on Tower A | Clubhouse first at once; PATCH `{ position: 1 }` for item 10 | `frontend/src/components/project-structure/__tests__/Reorder.test.jsx` | pass (2026-12-07) |
+| PSTR-TC-178 | PSTR-013 | Drag and drop in a real browser, among siblings only | e2e (manual, Playwright) | Chromium on the Vite dev server, API mocked by `page.route`; Clubhouse dragged onto Tower A, then Floor B1 onto Tower B | One request `{ itemId: 10, position: 1 }`; order Clubhouse, Tower A, Tower B; the drag across parents sends nothing | manual | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -197,7 +202,7 @@ No schemas yet: they are written in stage 4.
 
 - PSTR-011: The Figma screenshot check of Add Level and Edit Level, pending on the project module's "dialog" form look (STATUS). The on-screen parity of `code.taken` against the real API: in PSTR-017 (Playwright); the API side is PSTR-003's test.
 - PSTR-010: Playwright visual baselines (`toHaveScreenshot`) of the three pages against the real API: added in PSTR-017 with the whole journey, when the e2e test data for structures exists. The pages were compared with Figma by hand (row above).
-- PSTR-009: Drag and drop in a real browser (only the events are tested in jsdom); checked by hand in PSTR-013 with Playwright.
+- PSTR-009: Drag and drop in a real browser: done in PSTR-013 (PSTR-TC-178).
 - PSTR-009: The narrow-screen menu entry "Generate" (jsdom has no media queries); covered by the page tests of PSTR-010 at 375 px.
 - PSTR-009: Playwright visual baselines: added with the pages (PSTR-010 onward), because the parts have no route of their own.
 - PSTR-001: 403 for a user without `projects.view`: every built-in role has it, and custom roles are not built yet.

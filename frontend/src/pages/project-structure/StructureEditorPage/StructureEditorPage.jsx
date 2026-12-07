@@ -29,7 +29,10 @@ export function StructureEditorPage() {
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
-  const actions = useStructureActions(project.id, { onShown: view.open });
+  const actions = useStructureActions(project.id, {
+    structure,
+    onShown: view.open,
+  });
 
   if (!canManage) return <Navigate to={projectStructurePath(project.id)} replace />;
 
@@ -59,6 +62,7 @@ export function StructureEditorPage() {
         expandedIds={view.expandedIds}
         onToggle={view.toggle}
         onAction={actions.onAction}
+        onMove={actions.onMove}
       />
     );
   }
@@ -74,6 +78,7 @@ export function StructureEditorPage() {
         </h2>
       </div>
 
+      {actions.moveAlert}
       <section className="rounded-2xl bg-surface p-3 shadow-control" aria-label="Project structure">
         {content}
       </section>
