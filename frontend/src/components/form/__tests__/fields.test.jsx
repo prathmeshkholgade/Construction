@@ -158,6 +158,75 @@ test('the text area counts characters and does not cut the text', async () => {
   expect(form.getValues('description')).toBe('abcd');
 });
 
+describe('date looks', () => {
+  const renderDate = (props, startDate = '') =>
+    renderFields(
+      { startDate },
+      (control) => (
+        <FormDate
+          name="startDate"
+          control={control}
+          label="Start Date"
+          icon="icon.svg"
+          {...props}
+        />
+      ),
+      { schema: createProjectSchema },
+    );
+
+  test('by default the icon is at the left and an empty date shows no text', () => {
+    renderDate({});
+    const input = screen.getByLabelText('Start Date');
+    expect(input).toHaveClass('pl-11');
+    expect(input).not.toHaveClass('pr-10', 'text-transparent!');
+    expect(input.parentElement.querySelector('img').parentElement).toHaveClass('left-0', 'w-11');
+    expect(screen.queryByText('DD MMM YYYY')).not.toBeInTheDocument();
+  });
+
+  test('iconAtEnd and emptyText: icon at the right, "DD MMM YYYY" in grey until used', async () => {
+    renderDate({ iconAtEnd: true, emptyText: 'DD MMM YYYY' });
+    const input = screen.getByLabelText('Start Date');
+    expect(input).toHaveClass('pr-10', 'text-transparent!');
+    expect(input).not.toHaveClass('pl-11');
+    expect(input.parentElement.querySelector('img')).toHaveClass('right-3');
+    expect(screen.getByText('DD MMM YYYY')).toHaveClass('left-3.5', 'text-text-muted');
+    await userEvent.click(input);
+    expect(screen.queryByText('DD MMM YYYY')).not.toBeInTheDocument();
+    await userEvent.type(input, '2028-09-30');
+    await userEvent.tab();
+    expect(screen.getByText('30 Sep 2028')).not.toHaveClass('text-text-muted');
+  });
+});
+
+describe('checkbox looks', () => {
+  const renderBox = (props) =>
+    renderFields({ rememberDevice: false }, (control) => (
+      <FormCheckbox
+        name="rememberDevice"
+        control={control}
+        label="Remember this device"
+        {...props}
+      />
+    ));
+
+  test('by default a 16 px box, centred on its label', () => {
+    renderBox({});
+    const box = screen.getByRole('checkbox', { name: 'Remember this device' });
+    expect(box).toHaveClass('size-4');
+    expect(box.parentElement).toHaveClass('items-center', 'gap-2.5');
+  });
+
+  test('isSmallAtTop: a 13 px box at the top of its label, still a checkbox', async () => {
+    const form = renderBox({ isSmallAtTop: true });
+    const box = screen.getByRole('checkbox', { name: 'Remember this device' });
+    expect(box).toHaveClass('size-[13px]', 'mt-0.5');
+    expect(box).not.toHaveClass('size-4');
+    expect(box.parentElement).toHaveClass('items-start', 'gap-2');
+    await userEvent.click(screen.getByText('Remember this device'));
+    expect(form.getValues('rememberDevice')).toBe(true);
+  });
+});
+
 test('the checkbox gives true or false, also with the keyboard', async () => {
   const form = renderFields({ rememberDevice: false }, (control) => (
     <FormCheckbox name="rememberDevice" control={control} label="Remember this device" />

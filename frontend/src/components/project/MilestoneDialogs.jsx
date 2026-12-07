@@ -2,7 +2,7 @@ import { MILESTONE_STATUSES, milestoneSchema } from '@construction/shared';
 import { useId, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useDispatch } from 'react-redux';
-import calendarIcon from '../../assets/icons/calendar.svg';
+import calendarIcon from '../../assets/project/calendar-hint.svg';
 import { useAppForm } from '../../hooks/useAppForm.js';
 import { createMilestone, deleteMilestone, updateMilestone } from '../../slices/projectSlice.js';
 import { applyServerErrors } from '../../utils/applyServerErrors.js';
@@ -100,12 +100,15 @@ export function MilestoneDialog({ projectId, milestone, onSaved, onCancel }) {
             rows={3}
             placeholder="Full reinforcement verification, waterstop installation sign-off by Third-Party Quality Auditor, and structural sign-off prior to continuous raft pour."
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/* FormDate's date text takes the size of its wrapper: the field text size. */}
+          <div className="grid gap-4 text-cell text-text sm:grid-cols-2">
             <FormDate
               name="plannedDate"
               control={control}
               label="Planned Start"
               icon={calendarIcon}
+              iconAtEnd
+              emptyText="DD MMM YYYY"
             />
             <FormSelect
               name="status"
@@ -115,12 +118,22 @@ export function MilestoneDialog({ projectId, milestone, onSaved, onCancel }) {
             />
           </div>
           {status === 'completed' && (
-            <FormDate name="actualDate" control={control} label="Actual Date" icon={calendarIcon} />
+            <div className="text-cell text-text">
+              <FormDate
+                name="actualDate"
+                control={control}
+                label="Actual Date"
+                icon={calendarIcon}
+                iconAtEnd
+                emptyText="DD MMM YYYY"
+              />
+            </div>
           )}
           <div className="rounded-xs bg-control-soft p-2">
             <FormCheckbox
               name="criticalPathGate"
               control={control}
+              isSmallAtTop
               label={
                 <span className="flex flex-col">
                   <span className="text-action font-semibold text-text">Critical Path Gate</span>
