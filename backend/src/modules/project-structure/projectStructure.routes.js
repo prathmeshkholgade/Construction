@@ -2,6 +2,7 @@ import {
   createStructureItemSchema,
   generateStructureSchema,
   PERMISSIONS,
+  structureItemParamsSchema,
   structureParamsSchema,
 } from '@construction/shared';
 import { Router } from 'express';
@@ -41,4 +42,11 @@ projectStructureRoutes.post(
   manage,
   validate({ params: structureParamsSchema, body: generateStructureSchema }),
   asyncWrap(controller.generate),
+);
+
+projectStructureRoutes.delete(
+  '/items/:itemId',
+  manage,
+  validate({ params: structureItemParamsSchema }),
+  asyncWrap(controller.deleteItem),
 );

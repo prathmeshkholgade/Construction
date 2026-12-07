@@ -15,7 +15,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-003](tickets/PSTR-003-edit-structure-item.md) | Edit an item's type, name and code | todo | PSTR-002 |
 | [PSTR-004](tickets/PSTR-004-save-item-specifications.md) | Save an item's specifications as one list | todo | PSTR-002 |
 | [PSTR-005](tickets/PSTR-005-reorder-structure-item.md) | Move an item among its siblings | todo | PSTR-002 |
-| [PSTR-006](tickets/PSTR-006-delete-structure-branch.md) | Delete an item and everything below it | todo | PSTR-002 |
+| [PSTR-006](tickets/PSTR-006-delete-structure-branch.md) | Delete an item and everything below it | done (2026-12-07) | PSTR-002 |
 | [PSTR-007](tickets/PSTR-007-generate-structure-items.md) | Generate many items at once | done (2026-12-07) | PSTR-002 |
 | [PSTR-008](tickets/PSTR-008-publish-structure.md) | Publish the structure | todo | PSTR-002 |
 | [PSTR-009](tickets/PSTR-009-build-module-screen-parts.md) | Build the screen parts used only by this module | blocked | PSTR-001, `feature/app-layout` in `testing` |

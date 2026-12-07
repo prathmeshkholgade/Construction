@@ -152,3 +152,38 @@ export function findChildren(projectStructureId, parentIds, minSequenceNumber, t
     transaction,
   });
 }
+
+/** The item and everything below it (at most two levels down): id, level and item type. */
+export async function findBranch(projectStructureId, item, transaction) {
+  const attributes = ['id', 'level', 'itemType'];
+  const children = await StructureItem.findAll({
+    attributes,
+    where: { projectStructureId, parentId: item.id },
+    raw: true,
+    transaction,
+  });
+  const grandchildren = children.length
+    ? await StructureItem.findAll({
+        attributes,
+        where: { projectStructureId, parentId: children.map(({ id }) => id) },
+        raw: true,
+        transaction,
+      })
+    : [];
+  return [
+    { id: item.id, level: item.level, itemType: item.itemType },
+    ...children,
+    ...grandchildren,
+  ];
+}
+
+/**
+ * Deletes the rows deepest first in one statement: InnoDB checks the RESTRICT key to the parent
+ * row by row (db.md, rule 4). Specifications go by CASCADE.
+ */
+export function deleteItems(projectStructureId, ids, transaction) {
+  return StructureItem.sequelize.query(
+    'DELETE FROM structure_items WHERE project_structure_id = :projectStructureId AND id IN (:ids) ORDER BY level DESC',
+    { replacements: { projectStructureId, ids }, transaction },
+  );
+}

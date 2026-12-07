@@ -24,3 +24,8 @@ export async function generate(req, res) {
   );
   sendSuccess(res, structure, { status: 201 });
 }
+
+export async function deleteItem(req, res) {
+  const { projectId, itemId } = req.validated.params;
+  sendSuccess(res, await service.deleteItem(req.auth, projectId, itemId));
+}

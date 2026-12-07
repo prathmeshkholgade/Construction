@@ -1,6 +1,6 @@
 # PSTR-006: Delete an item and everything below it
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-07)
 - **Module:** project-structure
 - **Blocked by:** PSTR-002
 - **Cites:** README "Delete"; db.md rule 4; DEC-034, DEC-036
@@ -12,11 +12,11 @@ A user with `project_structure.manage` deletes an item; the item, every item bel
 
 ## Acceptance criteria
 
-- [ ] 200 with `{ total, byLevel: [{ level, itemType, count }] }`
-- [ ] A 3-level branch is removed deepest first; specifications go with their items; siblings keep their order
-- [ ] Deleted sequence numbers are not given again to the next new item
-- [ ] Errors: unknown item 404; Permissions: Member 403
-- [ ] Test cases listed in `docs/execution/project-structure/TEST-CASES.md`
+- [x] 200 with `{ total, byLevel: [{ level, itemType, count }] }`
+- [x] A 3-level branch is removed deepest first; specifications go with their items; siblings keep their order
+- [x] Deleted sequence numbers are not given again to the next new item
+- [x] Errors: unknown item 404; Permissions: Member 403
+- [x] Test cases listed in `docs/execution/project-structure/TEST-CASES.md`
 
 ## Out of scope
 
@@ -24,4 +24,6 @@ A user with `project_structure.manage` deletes an item; the item, every item bel
 
 ## Verification
 
-<Filled when done.>
+`backend/src/modules/project-structure/__tests__/deleteItem.routes.test.js`: 7 tests pass. One DELETE with ORDER BY level DESC (db.md rule 4). The removed counts are sorted by level, then item type A to Z (added to the README contract).
+
+Test cases: PSTR-TC-091 to PSTR-TC-097.

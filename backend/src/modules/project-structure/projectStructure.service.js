@@ -347,3 +347,38 @@ export function generate(auth, projectId, { parentId, levels }) {
     },
   );
 }
+
+/** The item of this structure, or 404 (also when the project has no structure yet). */
+async function loadItem(structure, itemId, transaction) {
+  const item = structure && (await repository.findItem(structure.id, itemId, transaction));
+  if (!item) throw new ExpressError('NOT_FOUND');
+  return item;
+}
+
+/**
+ * Deletes an item, everything below it and their specifications (README, "Delete"; DEC-034).
+ * Counters are not touched, so the numbers are never given again. Returns what was removed,
+ * counted per level and item type, by level and then item type A to Z.
+ */
+export function deleteItem(auth, projectId, itemId) {
+  return withStructureLock(auth, projectId, {}, async ({ structure, transaction }) => {
+    const item = await loadItem(structure, itemId, transaction);
+    const branch = await repository.findBranch(structure.id, item, transaction);
+    await repository.deleteItems(
+      structure.id,
+      branch.map(({ id }) => id),
+      transaction,
+    );
+    const counts = new Map();
+    for (const { level, itemType } of branch) {
+      const key = `${level} ${itemType}`;
+      counts.set(key, { level, itemType, count: (counts.get(key)?.count ?? 0) + 1 });
+    }
+    return {
+      total: branch.length,
+      byLevel: [...counts.values()].sort(
+        (a, b) => a.level - b.level || a.itemType.localeCompare(b.itemType),
+      ),
+    };
+  });
+}
