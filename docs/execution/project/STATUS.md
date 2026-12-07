@@ -1,6 +1,6 @@
 # Project: status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-07
 
 ## Now
 
@@ -15,13 +15,15 @@ Last updated: 2026-12-05
 ## Next actions
 
 - Stage 6 (Backend): PROJ-001, PROJ-002, PROJ-009, PROJ-003, PROJ-004, PROJ-005, PROJ-006, PROJ-007 and PROJ-008 (every API ticket) done on 2026-12-05.
-- API tickets one at a time: done; page tickets PROJ-010 onward wait for feature/app-layout in testing.
+- API tickets one at a time: done.
+- Stage 7 (Frontend): PROJ-010 done on 2026-12-07.
+- Page tickets one at a time: PROJ-011 next.
 - Stage 8 (Review) of the API, 2026-12-07: qa-reviewer, /code-review and a security review done, every real finding fixed with tests (commits a46303a, 5e6b251 and the rate-limit commit). /db-design-review skipped: no migration, seeder or model changed since stage 3. The /security-review skill could not start (the repo has no `origin/HEAD`), so the same checks were run by a review agent on `f2a4129..HEAD`. To repeat once the pages are built.
 
 
 ## Blockers
 
-- Frontend tickets: `feature/app-layout` is not in `testing` yet, and no such branch is on GitHub (checked 2026-12-05). API tickets are not blocked.
+- None. `feature/app-layout` is in `testing` and was merged into `feature/project` on 2026-12-07 (f521d59).
 
 ## Dependencies
 
