@@ -20,7 +20,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-008](tickets/PSTR-008-publish-structure.md) | Publish the structure | done (2026-12-07) | PSTR-002 |
 | [PSTR-009](tickets/PSTR-009-build-module-screen-parts.md) | Build the screen parts used only by this module | done (2026-12-07) | PSTR-001, `feature/app-layout` in `testing` |
 | [PSTR-010](tickets/PSTR-010-structure-page.md) | Show the structure page: empty, editor and published | done (2026-12-07) | PSTR-001, PSTR-009 |
-| [PSTR-011](tickets/PSTR-011-add-and-edit-level-dialogs.md) | Add and edit items in the dialogs | blocked | PSTR-002, PSTR-003, PSTR-010 |
+| [PSTR-011](tickets/PSTR-011-add-and-edit-level-dialogs.md) | Add and edit items in the dialogs | done (2026-12-07), screenshots pending | PSTR-002, PSTR-003, PSTR-010 |
 | [PSTR-012](tickets/PSTR-012-specification-dialog.md) | Add, change and remove specifications | blocked | PSTR-004, PSTR-010 |
 | [PSTR-013](tickets/PSTR-013-reorder-items-in-tree.md) | Reorder items by drag and by Move up and Move down | blocked | PSTR-005, PSTR-010 |
 | [PSTR-014](tickets/PSTR-014-delete-item-confirmation.md) | Delete an item after a confirmation | blocked | PSTR-006, PSTR-010 |

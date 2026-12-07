@@ -6,6 +6,7 @@ import { PublishedStructureCard } from '../../../components/project-structure/Pu
 import { StructureEmptyState } from '../../../components/project-structure/StructureEmptyState.jsx';
 import { StructurePageTitle } from '../../../components/project-structure/StructurePageTitle.jsx';
 import { useStructure } from '../../../components/project-structure/useStructure.js';
+import { useStructureActions } from '../../../components/project-structure/useStructureActions.jsx';
 import { Spinner } from '../../../components/ui/Spinner.jsx';
 import { REQUEST_STATUS } from '../../../constants/requestStatus.js';
 import { projectStructureEditPath } from '../../../constants/routePaths.js';
@@ -23,6 +24,7 @@ export function StructurePage() {
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
+  const actions = useStructureActions(project.id, { onShown: view.open });
 
   let content;
   if (!structure && status === REQUEST_STATUS.failed) {
@@ -43,7 +45,7 @@ export function StructurePage() {
         structure={structure}
         view={view}
         canManage={canManage}
-        onAction={() => {}}
+        onAction={actions.onAction}
       />
     );
   } else if (canManage && structure.items.length > 0) {
@@ -60,6 +62,7 @@ export function StructurePage() {
     <div className="flex flex-col gap-6 px-0 sm:px-1.25">
       <StructurePageTitle />
       {content}
+      {actions.dialogs}
     </div>
   );
 }

@@ -11,7 +11,7 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 and PSTR-010 done (2026-12-07); next PSTR-011.
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-011 done (2026-12-07); next PSTR-012.
 
 ## Waiting for testing
 
@@ -46,7 +46,7 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 ## Waiting for `feature/project` (frontend)
 
 - **Sidebar:** the project module changes `AppSidebar.jsx` so "Project Structure" stays marked on `/structure/edit` too (coordination note, 2026-12-07). Not changed here; until then the entry is not marked on the editor.
-- **Form looks:** the project module adds an "app" look and a "dialog" look (44 px fields on the page background, 12 to 13 px text). The Add Level, Edit Level and Add Specification dialogs (PSTR-011, PSTR-012) use the closest existing look if their fields match one of those, and switch after `feature/project` reaches `testing`; their screenshots stay pending on that.
+- **Form looks:** the project module adds an "app" look and a "dialog" look (`h-11`, `bg-page`, `text-cell`, red star; seen on `origin/feature/project` 2026-12-07). Add Level and Edit Level (PSTR-011) match "dialog" and use `onboarding` for now (`ItemDialog.jsx`, comment there): switch to `dialog` after `feature/project` reaches `testing`, then take their Figma screenshots (2019:36559, 2019:36626, 2019:37751), which are pending. The Add Specification dialog (PSTR-012) follows the same rule.
 
 ## Expected merge conflicts (frontend, from PSTR-009)
 

@@ -31,6 +31,10 @@ export function useStructure(projectId) {
     else next.add(id);
     setExpandedIds(next);
   };
+  /** Opens one row, for example after an item was added under it. */
+  const open = (id) => {
+    if (!shownIds.has(id)) setExpandedIds(new Set(shownIds).add(id));
+  };
   const expandAll = () => setExpandedIds(new Set(structure.items.map(({ id }) => id)));
   const collapseAll = () => setExpandedIds(new Set());
 
@@ -41,6 +45,7 @@ export function useStructure(projectId) {
     reload,
     expandedIds: shownIds,
     toggle,
+    open,
     expandAll,
     collapseAll,
     search,

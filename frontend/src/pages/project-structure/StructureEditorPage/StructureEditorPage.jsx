@@ -6,6 +6,7 @@ import publishIcon from '../../../assets/project-structure/publish.svg';
 import { ProjectLoadProblem } from '../../../components/layout/ProjectLoadStatus.jsx';
 import { StructureTree } from '../../../components/project-structure/StructureTree.jsx';
 import { useStructure } from '../../../components/project-structure/useStructure.js';
+import { useStructureActions } from '../../../components/project-structure/useStructureActions.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Spinner } from '../../../components/ui/Spinner.jsx';
 import { REQUEST_STATUS } from '../../../constants/requestStatus.js';
@@ -28,6 +29,7 @@ export function StructureEditorPage() {
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
+  const actions = useStructureActions(project.id, { onShown: view.open });
 
   if (!canManage) return <Navigate to={projectStructurePath(project.id)} replace />;
 
@@ -56,7 +58,7 @@ export function StructureEditorPage() {
         canManage
         expandedIds={view.expandedIds}
         onToggle={view.toggle}
-        onAction={() => {}}
+        onAction={actions.onAction}
       />
     );
   }
@@ -75,6 +77,7 @@ export function StructureEditorPage() {
       <section className="rounded-2xl bg-surface p-3 shadow-control" aria-label="Project structure">
         {content}
       </section>
+      {actions.dialogs}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface px-5 py-3">
         <Link to={leaveTo} className={`${LINK} text-back`}>

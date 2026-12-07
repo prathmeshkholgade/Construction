@@ -1,6 +1,6 @@
 # Project Structure: Figma pages
 
-Figma file `j2uIqUaCMYu3hH2MWpWn0l` (read-only), section `2019:35587`. Used by `/figma-to-module`. Status: `matches-figma` | `in-progress` | `matches-figma` | `needs-design-answer`.
+Figma file `j2uIqUaCMYu3hH2MWpWn0l` (read-only), section `2019:35587`. Used by `/figma-to-module`. Status: `matches-figma` | `in-progress` | `matches-figma` | `in-progress`.
 
 Page frames are 1440 px desktop frames. Dialogs are 460 px (add, edit, specification), 568 px (Generate), 440 px (delete) and 369 to 405 px (generating, generated). There are no tablet or mobile frames. Business rules: [README.md](README.md). Every frame was read on 2026-12-05.
 
@@ -55,6 +55,11 @@ The parts match the frames in position (every row within 1 px), text (size, weig
 - **Search key:** the shared `SearchInput` shows "⌘F" on a Mac and "Ctrl F" elsewhere.
 - **Footer hint** only for users who can manage. "Publish Structure" is disabled until PSTR-016.
 
+### Built in PSTR-011 (2026-12-07): Add Level and Edit Level, screenshots pending
+
+- Built on the shared `Dialog`; the three fields (design answer 1) are Item type across the dialog, then Name and Code side by side, as Figma's two fields.
+- The fields use the `onboarding` look until the project module's `dialog` look (44 px, page background, 13 px) reaches `testing`; the screenshot check of 2019:36559, 2019:37570, 2019:36626, 2019:37751 and 2019:37505 waits for that (STATUS).
+
 ## Pages with a Figma frame
 
 | Page | Figma frame | Route | Shared parts | Status | Notes |
@@ -63,10 +68,10 @@ The parts match the frames in position (every row within 1 px), text (size, weig
 | Editor, only the root | [2019:36147](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36147) | `/projects/:projectId/structure/edit` | Layout, `Badge`, `Button` | matches-figma | "‹ Create Project Structure". Root card with "Level 0" and "Generate"; under it "+ Add Level" and "Generate". The editor's bottom bar ("Back", "Save as draft", "Publish Structure") is in the next frame and shows here too |
 | Editor, with items | [2019:36237](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36237) | `/projects/:projectId/structure/edit` | Layout, `Badge`, `Button` | matches-figma | Rows with "Add Level 2" / "Add Level 3", "Generate" (levels 1 and 2), pencil, drag handle and ⋯. "+ Add Level 1" under the last level 1 item. Bottom bar: "Back", "Save as draft", "Publish Structure". After publishing, see design question 9 |
 | Published structure | [2019:35588](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35588) | `/projects/:projectId/structure` | Layout, `SearchInput`, `CountPill`, `Badge`, `Button` | todo | Search, "Expand All", "Collapse All", "3 Levels · 9 Nodes Total", root card ("Add Level"), rows with ⋯ only (the row buttons are hidden layers). The root pencil is not built (the project's name is edited in the project module). Footer: "Hierarchy is published." without the sync claim; the "Press ⌘F…" hint becomes "Drag to reorder · Use ⋯ for item actions" |
-| Add Level | [2019:36559](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36559) | Dialog | `Dialog`, form fields, `Button` | needs-design-answer | Title "Add Level" for level 1, "Add Level 2" or "Add Level 3" below. Fields become **Item type**, **Name** and **Code** (DEC-030), each with "0 / 60". "+ Add Specification" opens the rows below. Hidden layer "Field 4: Optional Technical Code" (WBS ID preview): not built |
-| Add Level 2, empty | [2019:37570](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37570) | Dialog | As above | needs-design-answer | Layer name says "Add Level 4", the title says "Add Level 2". Shows the disabled "Add" button while required fields are empty. Use "Add Level" as the button text everywhere (the next frame) |
-| Add Level with a specification | [2019:36626](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36626) | Dialog | As above, `CountPill` | needs-design-answer | `SpecificationRows` inside the dialog, "1 ROWS" counter becomes "1 row" / "2 rows" |
-| Edit Level | [2019:37751](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37751) | Dialog | `Dialog`, form fields, `Button` | needs-design-answer | "Update the details of this project structure." becomes "Update the details of this item." Same three fields as Add Level, filled in, "Save Changes" |
+| Add Level | [2019:36559](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36559) | Dialog | `Dialog`, form fields, `Button` | in-progress | Title "Add Level" for level 1, "Add Level 2" or "Add Level 3" below. Fields become **Item type**, **Name** and **Code** (DEC-030), each with "0 / 60". "+ Add Specification" opens the rows below. Hidden layer "Field 4: Optional Technical Code" (WBS ID preview): not built |
+| Add Level 2, empty | [2019:37570](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37570) | Dialog | As above | in-progress | Layer name says "Add Level 4", the title says "Add Level 2". Shows the disabled "Add" button while required fields are empty. Use "Add Level" as the button text everywhere (the next frame) |
+| Add Level with a specification | [2019:36626](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36626) | Dialog | As above, `CountPill` | in-progress | `SpecificationRows` inside the dialog, "1 ROWS" counter becomes "1 row" / "2 rows" |
+| Edit Level | [2019:37751](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37751) | Dialog | `Dialog`, form fields, `Button` | in-progress | "Update the details of this project structure." becomes "Update the details of this item." Same three fields as Add Level, filled in, "Save Changes" |
 | Edit Level, disabled save | [2019:37505](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37505) | Dialog | As above | needs-design-answer | "Save" disabled while nothing changed. Use the text "Save Changes" in both states |
 | Add Specification, one row | [2019:37635](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37635) | Dialog | `Dialog`, `CountPill`, `Button` | todo | Opens with the item's saved specifications. Title "Add Specification" when the item has none, "Specifications" when it has some. Button "Save" |
 | Add Specification, two rows | [2019:37685](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37685) | Dialog | As above | todo | The row number shows "1" on both rows in Figma: number them 1, 2, 3 |
