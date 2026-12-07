@@ -110,6 +110,35 @@ test('foreign keys and their delete rules match the associations', async () => {
   expect(actual.sort()).toEqual([...new Set(expected)].sort());
 });
 
+test('composite keys pair the right columns', async () => {
+  // The test above compares keys by their first column; this one pins every column of each
+  // composite key (auth role scope, the project module guards and the structure tree, DEC-011,
+  // DEC-017, DEC-037).
+  const rows = await select(
+    `SELECT constraint_name AS name, table_name AS tableName, referenced_table_name AS target,
+            GROUP_CONCAT(column_name ORDER BY ordinal_position) AS columns,
+            GROUP_CONCAT(referenced_column_name ORDER BY ordinal_position) AS targetColumns
+     FROM information_schema.key_column_usage
+     WHERE table_schema = :schema AND referenced_table_name IS NOT NULL
+     GROUP BY constraint_name, table_name, referenced_table_name
+     HAVING COUNT(*) > 1`,
+  );
+  const actual = rows.map(
+    (row) => `${row.name}: ${row.tableName}(${row.columns}) > ${row.target}(${row.targetColumns})`,
+  );
+  expect(actual.sort()).toEqual(
+    [
+      'fk_organization_members_roles: organization_members(role_id,role_scope_id) > roles(id,scope_id)',
+      'fk_partners_partner_contacts: partners(primary_contact_id,id) > partner_contacts(id,partner_id)',
+      'fk_project_partners_projects: project_partners(project_id,organization_id) > projects(id,organization_id)',
+      'fk_project_partners_partners: project_partners(partner_id,organization_id) > partners(id,organization_id)',
+      'fk_assigned_people_project_partners: assigned_people(project_partner_id,partner_id) > project_partners(id,partner_id)',
+      'fk_assigned_people_partner_contacts: assigned_people(partner_contact_id,partner_id) > partner_contacts(id,partner_id)',
+      'fk_structure_items_parent: structure_items(parent_id,project_structure_id,parent_level) > structure_items(id,project_structure_id,level)',
+    ].sort(),
+  );
+});
+
 test('text is utf8mb4, except the columns that hold only ascii', async () => {
   const rows = await select(
     `SELECT CONCAT(table_name, '.', column_name) AS name, collation_name AS collation
@@ -132,5 +161,12 @@ test('text is utf8mb4, except the columns that hold only ascii', async () => {
     'email_verification_codes.email': 'ascii_general_ci',
     'email_verification_codes.code_hash': 'ascii_bin',
     'password_resets.token_hash': 'ascii_bin',
+    'partners.email': 'ascii_general_ci',
+    'partners.phone_country': 'ascii_bin',
+    'partners.phone_number': 'ascii_bin',
+    'partners.country': 'ascii_bin',
+    'partner_contacts.email': 'ascii_general_ci',
+    'partner_contacts.phone_country': 'ascii_bin',
+    'partner_contacts.phone_number': 'ascii_bin',
   });
 });

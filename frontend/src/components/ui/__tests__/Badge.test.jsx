@@ -18,6 +18,15 @@ test.each([
   expect(screen.getByText('Label')).toHaveClass(background);
 });
 
+test.each([
+  ['success', 'bg-success-soft', 'text-success', 'bg-success'],
+  ['danger', 'bg-danger-soft', 'text-danger', 'bg-danger'],
+])('status tone %s: soft box, text and dot from the tokens', (tone, background, text, dot) => {
+  const { container } = render(<Badge tone={tone}>DONE</Badge>);
+  expect(screen.getByText('DONE')).toHaveClass(background, text);
+  expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(dot);
+});
+
 test('status is the default variant and progress the default tone', () => {
   render(<Badge>ACTIVE</Badge>);
   expect(screen.getByText('ACTIVE')).toHaveClass('bg-status-progress-soft');

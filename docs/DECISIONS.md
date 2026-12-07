@@ -145,6 +145,52 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Alternatives considered: Switching to the last used working organization on refresh (rejected: the user would land in another organization's data without noticing).
 - Consequences/trade-offs: Until the switcher exists, a member of a suspended organization can only log out. Nobody in this module can have a second organization, so nobody is stuck with a working one out of reach.
 
+## DEC-014: Partners are separate from organizations
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The project screens list "Organizations" (contractors, consultants) with contacts and "project members" who have "platform access". An auth organization is a customer's own workspace with members and logins. Figma's Add Organization note says contacts are registered once and given project membership when the firm is allocated to a project. Auth has no invitations. Details: `docs/modules/project/README.md`.
+- Decision:
+  - A **partner** is a firm kept once per organization, in its own tables, never in `organizations`. It can work on several projects.
+  - A **project partner** links a partner to one project, with its partner role and an active or inactive status for that project.
+  - A **partner contact** is a person at a partner, without a login. An **assigned person** is a contact working on one project partner, with a free-text project role and a status.
+  - Adding a partner to a project either chooses an existing partner or creates a new one. Partners, contacts and assignments are deactivated, never deleted.
+  - Giving contacts a login is later work. Until then "Platform access" shows "No access".
+- Alternatives considered: Partners as rows of `organizations` (would mix customer workspaces with firms that have no logins, and every permission check would have to tell them apart). One partner row per project (the same firm typed again for every project, and its details drift apart).
+- Consequences/trade-offs: Editing a partner changes it on every project. Inviting contacts later needs a link from a contact to a user. Procurement's planned `suppliers` overlaps with partners of type Supplier; that module decides whether to reuse partners.
+
+## DEC-015: Milestones belong to the project module and can be deleted
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The project detail screen has milestones with a gate code, a critical path flag and a "Schedule Baseline" footer. Planning & Scheduling is a later module. DEC-008 forbids deleting projects, users and organizations.
+- Decision:
+  - Milestones are stored by this module. The server numbers them per project (`GATE-01`), and a number is never used again after a delete.
+  - The critical path flag is only stored. Schedule baselines, critical path calculation and delay notifications belong to later modules.
+  - A milestone can be deleted by a user with `milestones.manage`, after a confirmation. It is the only record of this module that can be deleted. Nothing else links to a milestone yet.
+- Alternatives considered: Milestones as Planning & Scheduling activities (that module does not exist, and Figma puts milestones on the project page). Only "cancelling" milestones (no screen or status for it, and a gate entered by mistake would stay forever).
+- Consequences/trade-offs: When a later module links to milestones (tasks, progress), deleting a milestone must then be refused or reconsidered. Gate numbering needs a counter per project, because the highest remaining number may have been deleted.
+
+## DEC-016: Client and project manager are free text
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The project screen shows "Project Owner: ABC Enterprise" and "Project Manager: Rahul Sharma". Without invitations an organization has only one user, and "owner" already means the user who created an organization.
+- Decision: A project has an optional **client** (shown as "Project Owner", at most 150 characters) and an optional **project manager** name (at most 100 characters). Both are plain text, linked to no user, contact or partner.
+- Alternatives considered: The project manager as a user of the organization (the picker would list one person until invitations exist). The client as a partner (no partner type or screen fits a client).
+- Consequences/trade-offs: Linking the project manager to a user later needs a new column and a manual match of existing names. Projects created before this module have neither.
+
+## DEC-017: A child repeats its parent's scope, guarded by composite keys
+
+- Status: Accepted
+- Date: 2026-12-05
+- Context: The project module must guarantee in the database that a project partner joins a partner and a project of the same organization, that an assigned person is a contact of the same partner, and that a partner's primary contact is its own contact. Auth already does this for role scope (DEC-011).
+- Decision:
+  - A child row repeats its parent's scope column (`project_partners.organization_id`, `assigned_people.partner_id`). Composite foreign keys point at explicit UNIQUE (`id`, scope) targets, so the copy can only hold the right value.
+  - A required one-to-one back-pointer in a cycle (`partners.primary_contact_id`) stays nullable. The partner, its first contact and the pointer are written in one transaction, and services never set it back to NULL.
+- Alternatives considered: Checking scope only in services (one missed check leaks data across organizations). Triggers (harder to read and test than keys). A "primary" flag on contacts (needs a functional unique index to allow only one, and still not "at least one").
+- Consequences/trade-offs: One extra column and one extra unique index per guarded table. Later modules that hang records below a partner or project copy the same pattern. "At least one primary contact" is kept by the services, not the database. Details: [project/db.md](modules/project/db.md).
+
 ## DEC-030: A structure item has an item type, a name and a code
 
 - Status: Accepted

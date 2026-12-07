@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import sidebarLogo from '../../assets/brand/sidebar-logo.png';
 import auditIcon from '../../assets/icons/nav-audit.svg';
 import campIcon from '../../assets/icons/nav-camp.svg';
@@ -30,6 +30,22 @@ import { dashboardPath, projectPath, projectStructurePath } from '../../constant
 import { LogoutButton } from './LogoutButton.jsx';
 import { UserAvatar } from './UserAvatar.jsx';
 
+/** pathname is `path` or a page below it. */
+const isAtOrBelow = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
+
+/** Project Structure: /projects/:id/structure and every page below it (both modules). */
+const isStructurePage = (pathname, projectId) =>
+  isAtOrBelow(pathname, projectStructurePath(projectId));
+
+/**
+ * Project: /projects/:id and every page below it (Edit Project, the organizations...), except
+ * the pages of Project Structure and the Dashboard, which have their own entries.
+ */
+const isProjectPage = (pathname, projectId) =>
+  isAtOrBelow(pathname, projectPath(projectId)) &&
+  !isStructurePage(pathname, projectId) &&
+  !isAtOrBelow(pathname, dashboardPath(projectId));
+
 /**
  * The menu of Figma. An entry with `to` is a link (Dashboard, Project, Project Structure); the
  * others become links when their modules are built (auth figma.md, answer 10). The sections
@@ -39,8 +55,13 @@ const SECTIONS = [
   {
     title: 'Project Setup',
     items: [
-      { label: 'Project', icon: projectIcon, to: projectPath, end: true },
-      { label: 'Project Structure', icon: structureIcon, to: projectStructurePath },
+      { label: 'Project', icon: projectIcon, to: projectPath, isActiveAt: isProjectPage },
+      {
+        label: 'Project Structure',
+        icon: structureIcon,
+        to: projectStructurePath,
+        isActiveAt: isStructurePage,
+      },
       { label: 'Planning & Scheduling', icon: scheduleIcon },
     ],
   },
@@ -122,7 +143,21 @@ function NavIcon({ icon }) {
   );
 }
 
-function NavItem({ to, end, icon, label, onNavigate, leading }) {
+/** A menu link. isActive: given, it decides the marking; otherwise the link's own address does. */
+function NavItem({ to, end, isActive, icon, label, onNavigate, leading }) {
+  if (isActive !== undefined) {
+    return (
+      <Link
+        to={to}
+        aria-current={isActive ? 'page' : undefined}
+        className={`${ROW} ${LINK} ${isActive ? ACTIVE : INACTIVE}`}
+        onClick={onNavigate}
+      >
+        <NavIcon icon={icon} />
+        <span className={leading}>{label}</span>
+      </Link>
+    );
+  }
   return (
     <NavLink
       to={to}
@@ -141,6 +176,7 @@ function NavItem({ to, end, icon, label, onNavigate, leading }) {
  * onNavigate: called when a link is chosen, so the menu of small screens closes.
  */
 export function AppSidebar({ projectId, user, role, photoUrl, onNavigate }) {
+  const { pathname } = useLocation();
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-surface pt-[21px]">
       <div className="flex shrink-0 items-center gap-[5px] px-3 pb-[18px]">
@@ -178,7 +214,7 @@ export function AppSidebar({ projectId, user, role, photoUrl, onNavigate }) {
                   <li key={item.label}>
                     <NavItem
                       to={item.to(projectId)}
-                      end={item.end}
+                      isActive={item.isActiveAt?.(pathname, String(projectId))}
                       icon={item.icon}
                       label={item.label}
                       onNavigate={onNavigate}

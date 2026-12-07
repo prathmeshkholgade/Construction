@@ -73,6 +73,67 @@ A project that is not Completed or Cancelled.
 The contract value of a project, in its currency.
 _Avoid_: Budget, cost
 
+**Client**:
+The person or business a project is built for, such as "ABC Enterprise". Shown as "Project Owner".
+_Avoid_: Owner, project owner, employer (for this concept)
+
+**Project manager**:
+The person named as managing a project. A name only; it grants nothing.
+_Avoid_: Project Manager (that is a built-in role, with capitals)
+
+**Execution stage**:
+The construction phase a project is in, such as Substructure Works. Separate from the project's status.
+_Avoid_: Phase, project status
+
+## Partners
+
+**Partner**:
+A firm that an organization works with on its projects, such as a contractor or a consultant. It has no logins and owns no data. Shown as "Organization" in the project screens.
+_Avoid_: Organization (for a partner), vendor, firm
+
+**Partner type**:
+What kind of firm a partner is, such as Contractor or Consultant.
+_Avoid_: Contract type, organization type (that is the type of an organization)
+
+**Project partner**:
+A partner working on one project, with its partner role there. It is active or inactive on that project.
+_Avoid_: Allocation, assignment (for a partner)
+
+**Partner role**:
+What a partner does on one project, such as Architect or Main Contractor. Shown as "Organization role".
+_Avoid_: Role (that is a set of permissions)
+
+**Partner contact**:
+A person at a partner, without a login.
+_Avoid_: Member, user, project member
+
+**Primary contact**:
+The one partner contact who represents the partner.
+
+**Assigned person**:
+A partner contact working on one project for its partner, with a project role there.
+_Avoid_: Member, project member, personnel
+
+**Project role**:
+Free text saying what an assigned person does on the project, such as "Site Engineer". It grants nothing.
+_Avoid_: Role, job title
+
+**Inactive**:
+Said of a project partner or an assigned person that no longer works on the project. It is kept and can be made active again.
+_Avoid_: Deleted, removed
+
+## Milestones
+
+**Milestone**:
+A contractual gate of a project, with a planned date, such as Foundation Completion. Separate from the tasks that lead to it.
+_Avoid_: Task, activity, deadline
+
+**Gate code**:
+The short identifier of a milestone inside its project, such as GATE-01.
+
+**Critical path gate**:
+A milestone marked as lying on the project's critical path.
+
 ## Project structure
 
 **Project structure**:

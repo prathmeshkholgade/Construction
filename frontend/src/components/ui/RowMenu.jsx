@@ -35,7 +35,9 @@ export function RowMenu({ label, items }) {
     if (anchor.bottom + GAP + height > window.innerHeight && anchor.top - GAP - height >= 0) {
       menu.style.top = `${anchor.top - GAP - height}px`;
     }
-    menu.querySelector('[role="menuitem"]:not(:disabled)')?.focus();
+    // Without scrolling: a browser that scrolls the table to the focused item would fire a
+    // scroll, and any scroll closes the menu.
+    menu.querySelector('[role="menuitem"]:not(:disabled)')?.focus({ preventScroll: true });
   }, [isOpen, position]);
 
   useEffect(() => {

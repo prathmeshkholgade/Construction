@@ -97,3 +97,29 @@ test('the menu floats under the button, aligned to its right edge', async () => 
   expect(menu.style.top).toBe('132px');
   expect(menu.style.right).toBe(`${window.innerWidth - 928}px`);
 });
+
+test('in a table that scrolls sideways the menu stays open: focusing the item does not scroll', async () => {
+  // jsdom never scrolls on focus. Act like a browser that does: focus() without preventScroll
+  // scrolls the container around the element, which fires a scroll event (any scroll closes it).
+  const focus = HTMLElement.prototype.focus;
+  const spy = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (options) {
+    focus.call(this, options);
+    if (!options?.preventScroll) {
+      const scroller = this.closest('[data-scroller]');
+      if (scroller) fireEvent.scroll(scroller);
+    }
+  });
+  try {
+    render(
+      <div data-scroller className="overflow-x-auto">
+        <RowMenu label="Actions for Tower A" items={[{ label: 'Edit', onSelect: jest.fn() }]} />
+      </div>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Tower A' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
+    expect(spy).toHaveBeenCalledWith({ preventScroll: true });
+  } finally {
+    spy.mockRestore();
+  }
+});
