@@ -1,14 +1,22 @@
 import { sequelize } from '../config/sequelize.js';
+import { defineAssignedPerson } from './assignedPerson.model.js';
 import { defineEmailVerificationCode } from './emailVerificationCode.model.js';
 import { defineOrganization } from './organization.model.js';
 import { defineOrganizationMember } from './organizationMember.model.js';
+import { defineMilestone } from './milestone.model.js';
+import { definePartner } from './partner.model.js';
+import { definePartnerContact } from './partnerContact.model.js';
 import { definePasswordReset } from './passwordReset.model.js';
 import { definePermission } from './permission.model.js';
 import { defineProject } from './project.model.js';
+import { defineProjectPartner } from './projectPartner.model.js';
+import { defineProjectStructure } from './projectStructure.model.js';
 import { defineRefreshToken } from './refreshToken.model.js';
 import { defineRole } from './role.model.js';
 import { defineRolePermission } from './rolePermission.model.js';
 import { defineSession } from './session.model.js';
+import { defineStructureItem } from './structureItem.model.js';
+import { defineStructureItemSpecification } from './structureItemSpecification.model.js';
 import { defineUser } from './user.model.js';
 
 // One line per table. Associations are set below, once every model exists.
@@ -23,6 +31,16 @@ export const RefreshToken = defineRefreshToken(sequelize);
 export const EmailVerificationCode = defineEmailVerificationCode(sequelize);
 export const PasswordReset = definePasswordReset(sequelize);
 export const Project = defineProject(sequelize);
+// Project module
+export const Partner = definePartner(sequelize);
+export const PartnerContact = definePartnerContact(sequelize);
+export const ProjectPartner = defineProjectPartner(sequelize);
+export const AssignedPerson = defineAssignedPerson(sequelize);
+export const Milestone = defineMilestone(sequelize);
+// Project Structure module
+export const ProjectStructure = defineProjectStructure(sequelize);
+export const StructureItem = defineStructureItem(sequelize);
+export const StructureItemSpecification = defineStructureItemSpecification(sequelize);
 
 for (const model of Object.values(sequelize.models)) model.associate?.(sequelize.models);
 

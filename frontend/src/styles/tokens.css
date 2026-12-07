@@ -62,6 +62,17 @@
   --color-divider: #f1f5f9;
   --color-neutral: #444444;
 
+  /* Shared screen parts (components/ui), from the Figma sections "Project Management" and
+     "Project structure": dialog lines, delete, empty state, badges. */
+  --color-line-soft: #ededed;
+  --color-outline-cool: #c5c5d3;
+  --color-destructive: #ba1a1a;
+  --color-destructive-soft: #ffdad6;
+  --color-empty-icon: #d4e2ff;
+  --color-code-ink: #29418e;
+  --color-peach: #ffdcc3;
+  --color-on-peach: #2f1500;
+
   --color-brand-from: #002849;
   --color-brand-to: #2d4068;
   --color-brand-glow: #435aa7;
@@ -69,9 +80,20 @@
   --radius-control: 8px;
   --radius-button: 10px;
   --radius-card: 20px;
+  --radius-dialog: 24px;
+
+  /* Dialog widths of Figma: delete 440, add and edit 460, generate 568, detail 698. */
+  --container-dialog-sm: 440px;
+  --container-dialog: 460px;
+  --container-dialog-lg: 568px;
+  --container-dialog-xl: 698px;
+  /* The text under an empty state's title. */
+  --container-empty-text: 448px;
 
   --shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-header: 0 1px 8px 0 rgb(0 0 0 / 0.04);
+  /* No Figma value: the row menu floats above the table. */
+  --shadow-menu: 0 4px 16px 0 rgb(11 28 48 / 0.12);
 
   --font-body: 'Public Sans', system-ui, sans-serif;
   --font-ui: 'Inter', system-ui, sans-serif;
@@ -95,4 +117,82 @@
   --text-caption--line-height: 16px;
   --text-micro: 11px;
   --text-micro--line-height: 14px;
+
+  /* Shared screen parts (components/ui). */
+  --text-dialog-title: 18px;
+  --text-dialog-title--line-height: 24px;
+  --text-dialog-title--letter-spacing: -0.45px;
+  --text-section: 15px;
+  --text-section--line-height: 20px;
+  --text-section--letter-spacing: -0.15px;
+  --text-empty-title: 15px;
+  --text-empty-title--line-height: 22px;
+  --text-empty-text: 12px;
+  --text-empty-text--line-height: 22px;
+  --text-count: 14px;
+  --text-count--line-height: 20px;
+  --text-count--letter-spacing: -0.16px;
+  --text-cell: 13px;
+  --text-cell--line-height: 18px;
+  --text-menu: 13px;
+  --text-menu--line-height: 15px;
+  --text-menu--letter-spacing: 0.13px;
+  --text-table-head: 11px;
+  --text-table-head--line-height: 14px;
+  --text-table-head--letter-spacing: 0.55px;
+  --text-code: 11px;
+  --text-code--line-height: 14px;
+  --text-code--letter-spacing: 0.55px;
+  --text-badge: 10px;
+  --text-badge--line-height: 12px;
+  --text-badge--letter-spacing: 0.5px;
+  --text-kbd: 10px;
+  --text-kbd--line-height: 15px;
+
+  /* Project structure (components/project-structure), Figma section 2019:35587. */
+  --color-level-ink: #6e3900;
+  --text-tree-leaf: 12px;
+  --text-tree-leaf--line-height: 16px;
+  --text-tree-leaf--letter-spacing: 0.12px;
+  --text-chip: 10px;
+  --text-chip--line-height: 16px;
+  --text-chip--letter-spacing: 0.12px;
+  --text-level: 10px;
+  --text-level--line-height: 16px;
+  --text-level--letter-spacing: 0.25px;
+  --text-tree-count: 10px;
+  --text-tree-count--line-height: 12px;
+  --text-tree-count--letter-spacing: 0.6px;
+  --text-tool: 10px;
+  --text-tool--line-height: 12px;
+  --text-root-tag: 10px;
+  --text-root-tag--line-height: 15px;
+  --text-root-tag--letter-spacing: 0.5px;
+  --text-add: 11px;
+  --text-add--line-height: 14px;
+  --text-add--letter-spacing: 0.44px;
+  --text-field-caps: 11px;
+  --text-field-caps--line-height: 22px;
+  --text-field-caps--letter-spacing: 0.55px;
+  --text-preview: 12px;
+  --text-preview--line-height: 16px;
+  --text-preview--letter-spacing: 0.13px;
+  --text-level-tag: 10px;
+  --text-level-tag--line-height: 22px;
+  --text-tooltip: 11px;
+  --text-tooltip--line-height: 14.85px;
+  --text-page-title: 24px;
+  --text-page-title--line-height: 32px;
+  --text-page-title--letter-spacing: -0.6px;
+  --text-back-title: 18px;
+  --text-back-title--line-height: 21px;
+  --text-back-title--letter-spacing: -0.6px;
+  --text-back: 16px;
+  --text-back--line-height: 19px;
+  --text-back--letter-spacing: -0.6px;
+  --text-hero-title: 28px;
+  --text-hero-title--line-height: 40px;
+  --text-hero-title--letter-spacing: -0.8px;
+  --text-hero-tag: 11px;
+  --text-hero-tag--line-height: 16.5px;
 }

@@ -12,6 +12,7 @@ const DIAL_CODES = new Map(COUNTRIES.map(({ code, dialCode }) => [code, dialCode
 /**
  * Country code and number: two fields of the form under one label.
  * compact: the narrow country code with small text of the organization form.
+ * optional: the look marks the label as optional, as for the other fields.
  */
 export function FormPhone({
   countryName,
@@ -21,6 +22,7 @@ export function FormPhone({
   icon,
   placeholder,
   compact = false,
+  optional = false,
 }) {
   const look = useFormLook();
   const id = useId();
@@ -34,7 +36,7 @@ export function FormPhone({
   const code = country.field.value;
 
   return (
-    <FieldLayout id={id} label={label} errorId={errorId} error={error}>
+    <FieldLayout id={id} label={label} optional={optional} errorId={errorId} error={error}>
       <div className={`flex ${compact ? 'gap-1' : 'gap-2'}`}>
         <div className={`relative shrink-0 ${compact ? 'w-[86px]' : 'w-32'}`}>
           {/* The list shows full names. Closed, the text over it is short, as in Figma. */}

@@ -25,6 +25,9 @@ docs/execution/
 | Module | Prefix | Branch | Folder (git worktree) |
 | ------ | ------ | ------ | --------------------- |
 | auth | AUTH | `feature/auth` | `..\construction-auth` |
+| project | PROJ | `feature/project` | `..\construction-project` |
+| project-structure | PSTR | `feature/project-structure` | `..\construction-project-structure` |
+| app-layout (shared change, no tickets) | LAYOUT | `feature/app-layout` | `..\construction-app-layout` |
 
 ## Working on modules in parallel
 
@@ -45,7 +48,9 @@ Give each folder the next free row. Dev ports go up by 100 (web) and 10 (API); E
 | ------ | ------------- | ------------- | --------- |
 | 1st | 5173 / 5000 | 5174 / 5100 | `<project>`, `<project>_test` |
 | 2nd: `construction-auth` | 5273 / 5010 | 5274 / 5110 | `construction_auth`, `construction_auth_test` |
-| 3rd | 5373 / 5020 | 5374 / 5120 | `<project>_<module>`, `<project>_<module>_test` |
+| 3rd: `construction-project` | 5373 / 5020 | 5374 / 5120 | `construction_project`, `construction_project_test` |
+| 4th: `construction-project-structure` | 5473 / 5030 | 5474 / 5130 | `construction_pstr`, `construction_pstr_test` |
+| `construction-app-layout` (5040 is taken on the development laptop) | 5573 / 5050 | 5574 / 5150 | `construction_layout`, `construction_layout_test` |
 
 - Each folder has its own `backend/.env` (`PORT`, `DB_NAME`, `DB_NAME_TEST`, `CORS_ORIGINS`) and a root `.env.worktree`. Both are git-ignored. The Vite config, the Playwright config and the backend test setup must read `.env.worktree` when it exists; without it the first row's defaults apply.
 - `.env.worktree` holds these names:

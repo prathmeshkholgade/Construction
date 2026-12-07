@@ -23,7 +23,7 @@ import { authorize } from '../authorize.js';
 import { requireVerifiedEmail } from '../requireVerifiedEmail.js';
 
 const ALL = Object.values(PERMISSIONS);
-// The approved table in docs/modules/auth/db.md, typed again so the seeder is checked against it.
+// The approved tables in docs/modules/auth/db.md plus each module's "Permissions" section, typed again so the seeder is checked against it.
 const GRANTS = {
   [BUILT_IN_ROLES.superAdministrator]: ALL,
   [BUILT_IN_ROLES.administrator]: [
@@ -32,12 +32,18 @@ const GRANTS = {
     'projects.edit',
     'members.view',
     'members.manage',
+    'partners.manage', // project module (docs/modules/project/db.md)
+    'milestones.manage',
+    'project_structure.manage', // project-structure module (docs/modules/project-structure/db.md)
   ],
   [BUILT_IN_ROLES.projectManager]: [
     'projects.view',
     'projects.create',
     'projects.edit',
     'members.view',
+    'partners.manage',
+    'milestones.manage',
+    'project_structure.manage',
   ],
   [BUILT_IN_ROLES.member]: ['projects.view'],
 };

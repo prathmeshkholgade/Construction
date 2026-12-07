@@ -1,10 +1,15 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import {
+  AssignedPerson,
   EmailVerificationCode,
+  Milestone,
   Organization,
   OrganizationMember,
+  Partner,
+  PartnerContact,
   PasswordReset,
   Project,
+  ProjectPartner,
   RefreshToken,
   Role,
   Session,
@@ -93,6 +98,81 @@ export const createProject = (transaction, organization, creator, overrides) =>
       value: '1000000.00',
       startDate: '2026-12-04',
       expectedCompletionDate: '2027-12-04',
+      ...overrides,
+    },
+    { transaction },
+  );
+
+// Project module. A partner is never left without its primary contact: like the service, the
+// factory creates the partner, its first contact and the pointer in the caller's transaction.
+export async function createPartner(
+  transaction,
+  organization,
+  creator,
+  overrides,
+  contactOverrides,
+) {
+  const partner = await Partner.create(
+    {
+      organizationId: organization.id,
+      createdByUserId: creator.id,
+      codeNumber: 1,
+      name: `Partner ${randomUUID()}`,
+      type: 'contractor',
+      email: 'office@partner.test',
+      city: 'Pune',
+      country: 'IN',
+      ...overrides,
+    },
+    { transaction },
+  );
+  const contact = await createPartnerContact(transaction, partner, contactOverrides);
+  await partner.update({ primaryContactId: contact.id }, { transaction });
+  return partner;
+}
+
+export const createPartnerContact = (transaction, partner, overrides) =>
+  PartnerContact.create(
+    {
+      partnerId: partner.id,
+      fullName: 'Ravi Kumar',
+      email: `${randomUUID()}@partner.test`,
+      ...overrides,
+    },
+    { transaction },
+  );
+
+export const createProjectPartner = (transaction, project, partner, overrides) =>
+  ProjectPartner.create(
+    {
+      organizationId: project.organizationId,
+      projectId: project.id,
+      partnerId: partner.id,
+      partnerRole: 'main_contractor',
+      ...overrides,
+    },
+    { transaction },
+  );
+
+export const createAssignedPerson = (transaction, projectPartner, contact, overrides) =>
+  AssignedPerson.create(
+    {
+      projectPartnerId: projectPartner.id,
+      partnerId: projectPartner.partnerId,
+      partnerContactId: contact.id,
+      ...overrides,
+    },
+    { transaction },
+  );
+
+export const createMilestone = (transaction, project, overrides) =>
+  Milestone.create(
+    {
+      projectId: project.id,
+      gateNumber: 1,
+      name: 'Foundation Completion',
+      plannedDate: '2027-03-01',
+      status: 'upcoming',
       ...overrides,
     },
     { transaction },

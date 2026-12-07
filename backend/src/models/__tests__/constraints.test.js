@@ -386,7 +386,7 @@ describe('associations', () => {
     });
     expect(membership.user.id).toBe(owner.id);
     expect(membership.organization.id).toBe(organization.id);
-    expect(membership.role.permissions).toHaveLength(4);
+    expect(membership.role.permissions).toHaveLength(7);
   });
 
   test('a user loads everything that belongs to them', async () => {
@@ -438,7 +438,15 @@ describe('seeded roles and permissions', () => {
       include: ['permissions'],
       transaction: t,
     });
-    const projectManager = ['members.view', 'projects.create', 'projects.edit', 'projects.view'];
+    const projectManager = [
+      'members.view',
+      'milestones.manage',
+      'partners.manage',
+      'project_structure.manage',
+      'projects.create',
+      'projects.edit',
+      'projects.view',
+    ];
     const administrator = ['members.manage', ...projectManager];
     expect(
       Object.fromEntries(

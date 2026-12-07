@@ -1,5 +1,6 @@
 import { authMessages } from '../messages/auth.messages.js';
 import { commonMessages } from '../messages/common.messages.js';
+import { partnerMessages } from '../messages/partner.messages.js';
 
 const define = (code, status, message) => ({ code, status, message });
 
@@ -35,6 +36,12 @@ export const ERROR_CODES = {
     'RESET_LINK_INVALID',
     400,
     'This reset link is not valid or has expired. Request a new one',
+  ),
+  // Project module: Add Member on a partner that is inactive on this project.
+  PROJECT_PARTNER_INACTIVE: define(
+    'PROJECT_PARTNER_INACTIVE',
+    409,
+    partnerMessages.inactiveOnProject,
   ),
   NOT_FOUND: define('NOT_FOUND', 404, 'The requested resource was not found'),
   CONFLICT: define('CONFLICT', 409, 'This conflicts with existing data'),

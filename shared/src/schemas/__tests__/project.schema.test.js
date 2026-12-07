@@ -3,8 +3,12 @@ import {
   createProjectSchema,
   LIMITS,
   listProjectsQuerySchema,
+  PROJECT_EXECUTION_STAGES,
+  PROJECT_STATUSES,
   PROJECT_TYPES,
+  projectParamsSchema,
   projectMessages as m,
+  updateProjectSchema,
   validateSchema,
 } from '../../index.js';
 
@@ -99,4 +103,61 @@ test('the list query has pages of 20 and refuses other keys', () => {
   expect(validateSchema(listProjectsQuerySchema, { organizationId: 2 }).fields).toEqual({
     organizationId: [commonMessages.unknownField],
   });
+});
+
+describe('updateProjectSchema (Edit Project)', () => {
+  const edit = (changes) =>
+    validateSchema(updateProjectSchema, {
+      ...project,
+      clientName: 'ABC Enterprise',
+      projectManagerName: 'Rahul Sharma',
+      executionStage: 'substructure_works',
+      status: 'in_progress',
+      ...changes,
+    });
+
+  test('accepts the create fields plus client, manager, stage and status', () => {
+    expect(edit().fields).toBeNull();
+    for (const { value } of PROJECT_EXECUTION_STAGES) {
+      expect(edit({ executionStage: value }).fields).toBeNull();
+    }
+    for (const { value } of PROJECT_STATUSES) expect(edit({ status: value }).fields).toBeNull();
+  });
+
+  test('client and project manager are optional and limited', () => {
+    expect(edit({ clientName: '', projectManagerName: '  ' }).value).toMatchObject({
+      clientName: null,
+      projectManagerName: null,
+    });
+    expect(
+      edit({
+        clientName: 'a'.repeat(LIMITS.project.clientName + 1),
+        projectManagerName: 'a'.repeat(LIMITS.project.projectManagerName + 1),
+      }).fields,
+    ).toEqual({ clientName: [m.clientName.max], projectManagerName: [m.projectManagerName.max] });
+  });
+
+  test('execution stage and status are required and from their lists', () => {
+    expect(edit({ executionStage: undefined, status: 'archived' }).fields).toEqual({
+      executionStage: [m.executionStage.invalid],
+      status: [m.status.invalid],
+    });
+  });
+
+  test('the create rules still apply', () => {
+    expect(edit({ expectedCompletionDate: '2026-09-30' }).fields).toEqual({
+      expectedCompletionDate: [m.expectedCompletionDate.beforeStart],
+    });
+  });
+
+  test.each(['code', 'currency', 'progressPercent', 'lastGateNumber'])(
+    '%s cannot be changed',
+    (field) => {
+      expect(edit({ [field]: 1 }).fields).toEqual({ [field]: [commonMessages.unknownField] });
+    },
+  );
+});
+
+test('project params are a positive id', () => {
+  expect(validateSchema(projectParamsSchema, { projectId: '7' }).value).toEqual({ projectId: 7 });
 });

@@ -18,8 +18,16 @@ import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Profile } from '../pages/auth/Profile/Profile.jsx';
+import { AddOrganization } from '../pages/project/AddOrganization/AddOrganization.jsx';
+import { EditProject } from '../pages/project/EditProject/EditProject.jsx';
+import { EditOrganization } from '../pages/project/EditOrganization/EditOrganization.jsx';
+import { OrganizationDetail } from '../pages/project/OrganizationDetail/OrganizationDetail.jsx';
+import { ProjectDetail } from '../pages/project/ProjectDetail/ProjectDetail.jsx';
+import { StructureEditorPage } from '../pages/project-structure/StructureEditorPage/StructureEditorPage.jsx';
+import { StructurePage } from '../pages/project-structure/StructurePage/StructurePage.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
+import { ProjectRoute } from './ProjectRoute.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 
 export function AppRoutes() {
@@ -53,8 +61,17 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.projects} element={<SelectProject />} />
           <Route path={ROUTE_PATHS.createProject} element={<CreateProject />} />
         </Route>
-        {/* The dashboard has its own sidebar and top bar. */}
-        <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
+        {/* The pages of one open project: the app layout with the sidebar and top bar. */}
+        <Route path={ROUTE_PATHS.project} element={<ProjectRoute />}>
+          <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
+          <Route index element={<ProjectDetail />} />
+          <Route path={ROUTE_PATHS.editProject} element={<EditProject />} />
+          <Route path={ROUTE_PATHS.newPartner} element={<AddOrganization />} />
+          <Route path={ROUTE_PATHS.partner} element={<OrganizationDetail />} />
+          <Route path={ROUTE_PATHS.editPartner} element={<EditOrganization />} />
+          <Route path={ROUTE_PATHS.projectStructure} element={<StructurePage />} />
+          <Route path={ROUTE_PATHS.projectStructureEdit} element={<StructureEditorPage />} />
+        </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}
       <Route path={ROUTE_PATHS.resetPassword} element={<ResetPassword />} />
