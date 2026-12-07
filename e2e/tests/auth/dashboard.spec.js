@@ -66,7 +66,11 @@ test('open a project, reload, come back from a saved link, and log out', async (
     await expect(dashboard.header).toContainText('Marcus Vance');
     await expect(dashboard.header).toContainText('Super Administrator');
     await expect(dashboard.header.getByText('MV')).toBeVisible();
-    await expect(dashboard.nav.getByRole('link')).toHaveText(['Dashboard']);
+    await expect(dashboard.nav.getByRole('link')).toHaveText([
+      'Dashboard',
+      'Project',
+      'Project Structure',
+    ]);
   };
   await check();
   await page.reload();
