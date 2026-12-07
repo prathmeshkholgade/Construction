@@ -29,7 +29,7 @@ Last updated: 2026-12-05
 
 ## Notes
 
-- For project-structure (stage 8 security review): its router must be mounted inside `projectRoutes` (`projectRoutes.use('/:projectId/structure', ...)`), after `authenticate` and the per-user rate limit, never on its own in `routes/index.js`.
+- For project-structure (corrected by the product owner, 2026-12-07): each module keeps its own router file and neither edits the other's. project-structure mounts its own router at `/projects/:projectId/structure`, above `/projects` in `backend/src/routes/index.js`, with `authenticate` and the same shared `limitRequestsPerUser` from `backend/src/middlewares/rateLimiter.js`, so both modules share one counter per user. The project router uses that limiter after `authenticate`.
 
 - `PERMISSIONS` in `shared/src/constants/auth.constants.js`: this module's two entries are one block at the end, under one comment, because project-structure adds its own there too (product owner, 2026-12-05).
 - Decision numbers (product owner, 2026-12-05): this module uses DEC-014 and up; project-structure starts at DEC-030. A conflict in `docs/execution/README.md` when both merge into `testing` is resolved by keeping both rows.

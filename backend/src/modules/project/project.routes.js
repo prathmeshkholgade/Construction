@@ -8,7 +8,7 @@ import {
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
 import { authorize } from '../../middlewares/authorize.js';
-import { createRateLimiter } from '../../middlewares/rateLimiter.js';
+import { limitRequestsPerUser } from '../../middlewares/rateLimiter.js';
 import { validate } from '../../middlewares/validate.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
 import { milestoneRoutes } from './milestone.routes.js';
@@ -17,18 +17,9 @@ import * as projectController from './project.controller.js';
 
 export const projectRoutes = Router();
 
-/** Requests per user per minute on /projects and every router mounted in it (stage 8 review). */
-export const PROJECT_REQUESTS_PER_MINUTE = 300;
-
 projectRoutes.use(asyncWrap(authenticate));
-// Counted per logged-in user, after authenticate, so users behind one address do not share it.
-projectRoutes.use(
-  createRateLimiter({
-    windowMs: 60 * 1000,
-    limit: PROJECT_REQUESTS_PER_MINUTE,
-    keyGenerator: (req) => `user:${req.auth.user.id}`,
-  }),
-);
+// The shared per-user limiter (one counter per user across the routers that use it).
+projectRoutes.use(limitRequestsPerUser);
 projectRoutes.get(
   '/',
   asyncWrap(authorize(PERMISSIONS.projectsView)),

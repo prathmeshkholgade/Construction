@@ -12,3 +12,17 @@ export function createRateLimiter({ windowMs, limit, ...options }) {
     ...options,
   });
 }
+
+/** Requests per logged-in user per minute on the app's data routes (project module, stage 8). */
+export const REQUESTS_PER_USER_PER_MINUTE = 300;
+
+/**
+ * One counter per logged-in user, shared by every router that uses this middleware (one instance,
+ * one store), so a user's requests to /projects and /projects/:projectId/structure count together.
+ * Put it after authenticate: the key is the user id.
+ */
+export const limitRequestsPerUser = createRateLimiter({
+  windowMs: 60 * 1000,
+  limit: REQUESTS_PER_USER_PER_MINUTE,
+  keyGenerator: (req) => `user:${req.auth.user.id}`,
+});
