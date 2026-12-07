@@ -9,6 +9,7 @@ import {
   localToday,
 } from '../MilestoneCountdown.jsx';
 import { MilestoneName } from '../MilestoneName.jsx';
+import { RolePill } from '../MemberPills.jsx';
 import { NumberedFormCard } from '../NumberedFormCard.jsx';
 
 describe('NumberedFormCard', () => {
@@ -173,5 +174,20 @@ describe('MilestoneName', () => {
     );
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+  });
+});
+
+describe('RolePill', () => {
+  test("the primary contact's role has the navy dot, another role none", () => {
+    const { container, rerender } = render(<RolePill hasDot>Project Manager</RolePill>);
+    expect(screen.getByText('Project Manager')).toBeInTheDocument();
+    expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+    rerender(<RolePill>Site Engineer</RolePill>);
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+  });
+
+  test('no role reads "—"', () => {
+    render(<RolePill>{null}</RolePill>);
+    expect(screen.getByText('—')).toBeInTheDocument();
   });
 });

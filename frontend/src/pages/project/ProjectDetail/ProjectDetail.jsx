@@ -2,6 +2,7 @@ import { PERMISSIONS } from '@construction/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { ChooseOrganizationDialog } from '../../../components/project/ChooseOrganizationDialog.jsx';
+import { PartnerStatusDialog } from '../../../components/project/PartnerStatusDialog.jsx';
 import { useOpenProject } from '../../../hooks/useOpenProject.js';
 import { usePermission } from '../../../hooks/usePermission.js';
 import {
@@ -28,8 +29,8 @@ export function ProjectDetail() {
   const canEdit = usePermission(PERMISSIONS.projectsEdit);
   const canManagePartners = usePermission(PERMISSIONS.partnersManage);
   const canManageMilestones = usePermission(PERMISSIONS.milestonesManage);
-  // The dialog open over the page: 'chooseOrganization' (PROJ-013); the milestone dialogs come
-  // with PROJ-017.
+  // The dialog open over the page: 'chooseOrganization' (PROJ-013), { partner } to deactivate or
+  // activate a partner (PROJ-014); the milestone dialogs come with PROJ-017.
   const [dialog, setDialog] = useState(null);
 
   const projectId = String(project.id);
@@ -58,6 +59,7 @@ export function ProjectDetail() {
         list={current(partners)}
         canManage={canManagePartners}
         onAdd={() => setDialog('chooseOrganization')}
+        onToggleStatus={(partner) => setDialog({ partner })}
         onRetry={reloadPartners}
       />
       <MilestonesTable
@@ -70,6 +72,17 @@ export function ProjectDetail() {
         <ChooseOrganizationDialog
           projectId={projectId}
           onAdded={() => {
+            setDialog(null);
+            reloadPartners();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog?.partner && (
+        <PartnerStatusDialog
+          projectId={projectId}
+          partner={dialog.partner}
+          onChanged={() => {
             setDialog(null);
             reloadPartners();
           }}

@@ -21,9 +21,10 @@ const nounOf = (total) => (total === 1 ? 'entity' : 'entities');
 /**
  * The partners of the project (design answers 9 and 12). A click anywhere on a row but "⋮" opens
  * Organization Detail: the name is the link for the keyboard; the other cells are the same link
- * for the mouse only.
+ * for the mouse only. The row menu has View Details, and with partners.manage Deactivate or
+ * Activate (on this project only, after confirming).
  */
-export function OrganizationsTable({ projectId, list, canManage, onAdd, onRetry }) {
+export function OrganizationsTable({ projectId, list, canManage, onAdd, onToggleStatus, onRetry }) {
   const navigate = useNavigate();
   const { items, meta, status, error } = list;
   const pathOf = (row) => organizationPath(projectId, row.partnerId);
@@ -103,7 +104,17 @@ export function OrganizationsTable({ projectId, list, canManage, onAdd, onRetry 
       getRowKey={(row) => row.partnerId}
       rowMenu={(row) => ({
         label: `Actions for ${row.name}`,
-        items: [{ label: 'View Details', onSelect: () => navigate(pathOf(row)) }],
+        items: [
+          { label: 'View Details', onSelect: () => navigate(pathOf(row)) },
+          // Hidden without partners.manage (figma.md, "Row menus").
+          ...(canManage
+            ? [
+                row.status === 'inactive'
+                  ? { label: 'Activate', onSelect: () => onToggleStatus(row) }
+                  : { label: 'Deactivate', tone: 'danger', onSelect: () => onToggleStatus(row) },
+              ]
+            : []),
+        ],
       })}
       isLoading={status === 'loading' || status === 'idle'}
       error={status === 'failed' ? error : null}

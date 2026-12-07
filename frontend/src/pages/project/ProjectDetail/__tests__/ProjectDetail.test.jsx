@@ -1,5 +1,5 @@
 import { ERROR_CODES } from '@construction/shared';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes, useParams } from 'react-router';
@@ -201,6 +201,46 @@ describe('Organizations table', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Actions for Zenith Steel' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'View Details' }));
     expect(await screen.findByText('Organization page 12')).toBeVisible();
+  });
+
+  test('Deactivate in the row menu asks first, saves "inactive" and loads the list again', async () => {
+    const asked = answer();
+    const patches = [];
+    server.use(
+      http.patch(
+        apiUrl('/projects/:id/partners/:partnerId/status'),
+        async ({ request, params }) => {
+          patches.push({ partnerId: params.partnerId, ...(await request.json()) });
+          return HttpResponse.json({ success: true, data: { partnerId: 11, status: 'inactive' } });
+        },
+      ),
+    );
+    open();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Actions for ABC Construction' }),
+    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Deactivate' }));
+    const dialog = screen.getByRole('dialog', { name: 'Deactivate ABC Construction?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Deactivate' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(patches).toEqual([{ partnerId: '11', status: 'inactive' }]);
+    await waitFor(() => expect(asked.partners).toBe(2));
+  });
+
+  test('an inactive partner offers Activate; without partners.manage only View Details', async () => {
+    answer();
+    const { unmount } = open();
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Zenith Steel' }));
+    expect(screen.getByRole('menuitem', { name: 'Activate' })).toBeVisible();
+    expect(screen.queryByRole('menuitem', { name: 'Deactivate' })).not.toBeInTheDocument();
+    unmount();
+
+    answer();
+    open({ permissions: ['projects.view'] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Zenith Steel' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'View Details',
+    ]);
   });
 
   test('no partner: the empty state with "Add Organization"', async () => {

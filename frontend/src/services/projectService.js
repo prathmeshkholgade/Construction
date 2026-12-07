@@ -41,3 +41,18 @@ export async function createPartner({ projectId, values }) {
   const { data } = await axiosClient.post(API_ENDPOINTS.projects.newPartner(projectId), values);
   return data.data;
 }
+
+/** Partner detail: the partner on this project, its primary contact and its members. */
+export async function getPartner({ projectId, partnerId }) {
+  const { data } = await axiosClient.get(API_ENDPOINTS.projects.partner(projectId, partnerId));
+  return data.data;
+}
+
+/** Deactivates or activates the partner on this project only. Resolves to the Partner row. */
+export async function setPartnerStatus({ projectId, partnerId, status }) {
+  const { data } = await axiosClient.patch(
+    API_ENDPOINTS.projects.partnerStatus(projectId, partnerId),
+    { status },
+  );
+  return data.data;
+}

@@ -25,6 +25,10 @@ export const API_ENDPOINTS = {
     availablePartners: (projectId) =>
       `/projects/${encodeURIComponent(projectId)}/partners/available`,
     newPartner: (projectId) => `/projects/${encodeURIComponent(projectId)}/partners/new`,
+    partner: (projectId, partnerId) =>
+      `/projects/${encodeURIComponent(projectId)}/partners/${encodeURIComponent(partnerId)}`,
+    partnerStatus: (projectId, partnerId) =>
+      `/projects/${encodeURIComponent(projectId)}/partners/${encodeURIComponent(partnerId)}/status`,
   },
   account: {
     verifyEmail: '/account/email/verify',

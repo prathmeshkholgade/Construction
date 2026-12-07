@@ -11,7 +11,7 @@ Every page frame is a 1440 px desktop frame; the milestone dialog is 460 px wide
 | Project detail, empty | [2019:34387](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-34387) | `/projects/:projectId` | matches-figma | Same page as the row below, with no partners and no milestones: both empty states with their add buttons. Execution stage "Planning" |
 | Project detail, filled | [2019:34598](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-34598) | `/projects/:projectId` | matches-figma | Header (name, code, status badge, "<type> construction project", "Edit Project"), Project Information (8 tiles and description), Organizations table, Milestone table with footer count. Sidebar entry "Project" is the selected one |
 | Add Organization | [2019:35280](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35280) | `/projects/:projectId/organizations/new` | matches-figma | Part 01 Organization Information, Part 02 Primary Contact Details, "Back" and "Add Organization". Frame is named "Project detail" in Figma. "Save as draft" is a hidden layer: not built |
-| Organization Detail | [2019:35008](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35008) | `/projects/:projectId/organizations/:partnerId` | todo | Header (name, status, "<type> · <partner role>", "Edit Organization", "Deactivate"), Organization Information (two columns), Project Members table. The "Add Member" button is fully transparent in Figma: built visible, see the dialog below. Frame is named "Project detail" in Figma |
+| Organization Detail | [2019:35008](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35008) | `/projects/:projectId/organizations/:partnerId` | matches-figma | Header (name, status, "<type> · <partner role>", "Edit Organization", "Deactivate"), Organization Information (two columns), Project Members table. The "Add Member" button is fully transparent in Figma: built visible, see the dialog below. Frame is named "Project detail" in Figma |
 | Add Milestone | [2019:35491](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-35491) | Dialog over project detail | todo | Name, description, planned date ("Planned Start"), status, actual date, "Critical Path Gate", Cancel, "Add Milestone". The WBS code field is a hidden layer: not built. Frame is named "Add" in Figma |
 
 ## Screens without a Figma frame
@@ -76,6 +76,7 @@ No Figma, build our own.
 - Phone fields use auth's country and number field instead of one text box.
 - The header project switcher, search, help, notifications and user menu work as on the dashboard (auth); this module adds nothing to them.
 - Add Organization (PROJ-013): the extra row Project Role (optional) under Designation. Empty selects show their placeholder in grey (`FormSelect`), Figma in the text color: kept (product owner, 2026-12-07).
+- Organization Detail (PROJ-014): the "Email" under Primary Contact is the primary contact's email (Figma's sample repeats the company email). The Project Members header and cells use the shared `DataTableCard` paddings (16 px, Figma 24 px). The "Actions" column comes with the member row menu (PROJ-016).
 
 ## Design questions
 

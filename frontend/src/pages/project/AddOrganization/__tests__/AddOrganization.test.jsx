@@ -70,16 +70,22 @@ function open({ permissions = ['projects.view', 'partners.manage'] } = {}) {
 const part = (name) => screen.getByRole('heading', { level: 3, name }).closest('section');
 const submit = () => userEvent.click(screen.getByRole('button', { name: 'Add Organization' }));
 
+/** Pastes the text: typing letter by letter makes the long form too slow on a loaded machine. */
+async function fill(field, text) {
+  await userEvent.click(field);
+  await userEvent.paste(text);
+}
+
 async function fillRequired() {
-  await userEvent.type(await screen.findByLabelText('Organization Name'), 'Apex Infra');
+  await fill(await screen.findByLabelText('Organization Name'), 'Apex Infra');
   await userEvent.selectOptions(screen.getByLabelText('Organization Type'), 'contractor');
   await userEvent.selectOptions(screen.getByLabelText('Organization Role'), 'main_contractor');
   const one = within(part('Organization Information'));
-  await userEvent.type(one.getByLabelText('Company Email'), 'contact@apex.test');
-  await userEvent.type(one.getByLabelText('City'), 'Bhopal');
+  await fill(one.getByLabelText('Company Email'), 'contact@apex.test');
+  await fill(one.getByLabelText('City'), 'Bhopal');
   const two = within(part('Primary Contact Details'));
-  await userEvent.type(two.getByLabelText('Full Name'), 'Rajesh Kumar');
-  await userEvent.type(two.getByLabelText('Email Address'), 'rajesh@apex.test');
+  await fill(two.getByLabelText('Full Name'), 'Rajesh Kumar');
+  await fill(two.getByLabelText('Email Address'), 'rajesh@apex.test');
 }
 
 test('the two parts of Figma, the note, and India as the default country', async () => {
@@ -97,8 +103,8 @@ test('saving sends the partner and its primary contact, then opens the project p
   const asked = answer();
   open();
   await fillRequired();
-  await userEvent.type(screen.getByLabelText('Designation'), 'Director');
-  await userEvent.type(screen.getByLabelText('Project Role'), 'Site Lead');
+  await fill(screen.getByLabelText('Designation'), 'Director');
+  await fill(screen.getByLabelText('Project Role'), 'Site Lead');
   await submit();
   expect(await screen.findByText('Project page')).toBeVisible();
   expect(asked.created).toHaveLength(1);

@@ -32,6 +32,13 @@ export const addPartnerToProject = callService(
 );
 /** { projectId, values }. A name already used is rejected with details.existingPartnerId. */
 export const createPartner = callService('project/createPartner', projectService.createPartner);
+/** { projectId, partnerId }. Resolves to the Partner detail; the page keeps it. */
+export const loadPartner = callService('project/loadPartner', projectService.getPartner);
+/** { projectId, partnerId, status }. Resolves to the Partner row. */
+export const setPartnerStatus = callService(
+  'project/setPartnerStatus',
+  projectService.setPartnerStatus,
+);
 
 const emptyList = () => ({
   projectId: null,
