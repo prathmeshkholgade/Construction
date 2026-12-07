@@ -9,6 +9,7 @@ export function FormSelect({
   control,
   label,
   optional,
+  aside,
   options,
   placeholder,
   icon,
@@ -16,7 +17,7 @@ export function FormSelect({
 }) {
   const look = useFormLook();
   return (
-    <FormController name={name} control={control} label={label} optional={optional}>
+    <FormController name={name} control={control} label={label} optional={optional} aside={aside}>
       {(field) => (
         <div className="relative">
           <select

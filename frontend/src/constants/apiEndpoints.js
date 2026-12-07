@@ -26,4 +26,13 @@ export const API_ENDPOINTS = {
     changeEmail: '/account/email',
     profile: '/account/profile',
   },
+  // Project Structure module: one router at /projects/:projectId/structure.
+  projectStructure: {
+    structure: (projectId) => `/projects/${encodeURIComponent(projectId)}/structure`,
+    items: (projectId) => `/projects/${encodeURIComponent(projectId)}/structure/items`,
+    item: (projectId, itemId) =>
+      `/projects/${encodeURIComponent(projectId)}/structure/items/${encodeURIComponent(itemId)}`,
+    generate: (projectId) => `/projects/${encodeURIComponent(projectId)}/structure/generate`,
+    publish: (projectId) => `/projects/${encodeURIComponent(projectId)}/structure/publish`,
+  },
 };

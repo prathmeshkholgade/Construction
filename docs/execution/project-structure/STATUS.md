@@ -1,6 +1,6 @@
 # Project Structure: status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-07
 
 ## Now
 
@@ -11,7 +11,7 @@ Last updated: 2026-12-05
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). Page tickets PSTR-009 to PSTR-017 wait for `feature/app-layout` in `testing`; then merge `origin/testing`, add the shared project rate limiter (see "Waiting for testing"), and build the pages one at a time.
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 done (2026-12-07); next PSTR-010.
 
 ## Waiting for testing
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-05
 
 ## Blockers
 
-- **Intermittent test failures (2026-12-07), cause not found.** In 2 of about 14 full runs, 1 to 4 tests that write `structure_items` failed, each time in a different place: the stage 3 constraints test, PSTR-003, PSTR-006 and a fixture insert, whose error had an empty message. Every one passes alone and in the 12 other runs. Suspected but not proven: a deadlock between test files running at the same time, all inserting at the end of the same `structure_items` indexes (the constraints test runs at REPEATABLE READ). The fixture now prints the MySQL error code if an insert fails again. Product owner (2026-12-07): the stage 3 database test now runs at READ COMMITTED; if a failure logs 1213 or 1205, add the auth retry pattern to the test-data writes and record it in gotchas.md; any other code, stop and ask. After that, one more failure in the check right after merging `testing` (2026-12-07): `specifications.routes.test.js`, in the fixture `addSpecifications` (bulkCreate), again with an empty message and no code, because only the item insert logged it. Now every fixture write (structure, item, specifications) logs the error name, MySQL code, errno and message. The rerun and the full `npm run check` passed. Waiting for a failure that shows a code.
+- **Intermittent test failures (2026-12-07), cause not found.** In 2 of about 14 full runs, 1 to 4 tests that write `structure_items` failed, each time in a different place: the stage 3 constraints test, PSTR-003, PSTR-006 and a fixture insert, whose error had an empty message. Every one passes alone and in the 12 other runs. Suspected but not proven: a deadlock between test files running at the same time, all inserting at the end of the same `structure_items` indexes (the constraints test runs at REPEATABLE READ). The fixture now prints the MySQL error code if an insert fails again. Product owner (2026-12-07): the stage 3 database test now runs at READ COMMITTED; if a failure logs 1213 or 1205, add the auth retry pattern to the test-data writes and record it in gotchas.md; any other code, stop and ask. After that, one more failure in the check right after merging `testing` (2026-12-07): `specifications.routes.test.js`, in the fixture `addSpecifications` (bulkCreate), again with an empty message and no code, because only the item insert logged it. Now every fixture write (structure, item, specifications) logs the error name, MySQL code, errno and message. The rerun and the full `npm run check` passed. Waiting for a failure that shows a code. Again on 2026-12-07 (PSTR-009 check): 2 tests in one run, `generate.routes.test.js` (fixture `addItem`) and `getStructure.routes.test.js` (fixture `addSpecifications`). The fixture logged the code, but I lost it because I printed only the last 40 lines of the output. The next 4 full backend runs passed (565 passed, 1 todo). From now on the full check output is saved to a file, so the next failure keeps its code. PSTR-009 changes no backend code.
 
 ## Dependencies on other modules
 
@@ -42,3 +42,15 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 - The project module's "composite keys pair the right columns" test lists its composite keys by name; add `fk_structure_items_parent` to it after the merge if it asserts the full list.
 - `docs/database/SCHEMA.md`, `GLOSSARY.md`, `docs/DECISIONS.md`: keep both modules' sections (DEC-014 to DEC-029 are theirs, DEC-030 onward ours).
 - Migration timestamps: ours (20261205120000 to 20261205120200) run after theirs (20261205100000 to 20261205110000), so `fk_project_structures_projects` finds `projects`.
+
+## Expected merge conflicts (frontend, from PSTR-009)
+
+Each change only adds lines; keep both sides when `feature/project` (or another module) adds lines at the same place.
+
+- `frontend/src/app/store.js`: one import and one reducer line (`projectStructure`), after `health`.
+- `frontend/src/constants/apiEndpoints.js`: the `projectStructure` block, last in `API_ENDPOINTS`.
+- `frontend/src/constants/routePaths.js`: `projectStructureEdit` after `projectStructure`, and `projectStructureEditPath` at the end of the file.
+- `frontend/src/styles/tokens.css`: a "Project structure" block at the end of `@theme` (`--color-level-ink` and `--text-tree-*`, `--text-chip`, `--text-level`, `--text-level-tag`, `--text-tool`, `--text-root-tag`, `--text-add`, `--text-field-caps`, `--text-preview`, `--text-tooltip`). Checked against `origin/feature/project` on 2026-12-07: its `tokens.css` adds nothing beyond `testing`, so no token was reused and no name clashes.
+- `frontend/src/components/form/formLooks.js`: two new looks, `structureGenerate` and `structureRow`, after `project`, and one import (product owner, 2026-12-07). The project module adds its `app` look at the same place: keep all of them.
+- `frontend/src/components/form/FormSelect.jsx`: passes `aside` to the label row like `FormInput` (product owner, 2026-12-07); test in `components/form/__tests__/structureLooks.test.jsx`.
+- Later page tickets add their routes to `frontend/src/routes/AppRoutes.jsx` (replacing the "Project Structure" placeholder) and handlers to `frontend/src/test/server.js` only if needed; both listed here when made.

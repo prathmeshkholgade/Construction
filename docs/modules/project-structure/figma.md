@@ -31,6 +31,20 @@ Our own components, in `components/project-structure/`, built only for this modu
 | `GenerateLevelCard` | One level block of Generate: level and role labels, item type, quantity, prefix, number format, starting point, sequence preview |
 | `SpecificationRows` | The rows of name and value with delete icons, the row count and "Add Another Specification"; used in Add Level and Add Specification |
 
+### Built in PSTR-009 (2026-12-07): screenshot-checked against 2019:36237, 2019:35588, 2019:36973 and 2019:37685
+
+The parts match the frames in position (every row within 1 px), text (size, weight, line height, letter spacing and colour read from the browser) and icons (downloaded to `frontend/src/assets/project-structure/`). Differences, each from the spec or a design answer above:
+
+- **Code chip on every row.** Figma shows no code on level 3 rows; the README says every row shows its code, so units show it before their specification chips.
+- **Level label only on level 1** ("ROOT CONTAINER"), as in Figma. Levels 2 and 3 show no label in the tree; all three labels show in Generate.
+- **"Generate" on level 2 rows** (spec: Generate creates the levels below an item). Figma shows it only on level 1.
+- **When row tools show:** always on an open row, on level 3 rows and on touch screens; on other rows on hover and keyboard focus (Figma's "Hover for node actions").
+- **⋯ button:** the shared `RowMenu` with its ⋮ icon turned a quarter (12×3 px against Figma's 10.7×2.7), in Figma's white 32 px box (28 px on level 3).
+- **Narrow screens (below 640 px):** chips wrap under the name, rows keep only the ⋯ menu, and in the editor that menu also offers "Generate" for levels 1 and 2, so it stays reachable.
+- **Generate card columns** follow the card's width (container query, two and three columns from 448 px), so the card matches Figma inside the 568 px dialog and stacks in a narrow one.
+- **Sequence preview** shows the real codes ("PA-01 · PA-02 · …", "…" after four), not Figma's "PA - 01".
+- **Chips are the module's own.** No `Badge` variant matches them (the code chip is 10 px regular on `#e5eeff`, the level label 20 px high), and `Badge.jsx` is not changed here.
+
 ## Pages with a Figma frame
 
 | Page | Figma frame | Route | Shared parts | Status | Notes |

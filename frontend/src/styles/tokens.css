@@ -148,4 +148,37 @@
   --text-badge--letter-spacing: 0.5px;
   --text-kbd: 10px;
   --text-kbd--line-height: 15px;
+
+  /* Project structure (components/project-structure), Figma section 2019:35587. */
+  --color-level-ink: #6e3900;
+  --text-tree-leaf: 12px;
+  --text-tree-leaf--line-height: 16px;
+  --text-tree-leaf--letter-spacing: 0.12px;
+  --text-chip: 10px;
+  --text-chip--line-height: 16px;
+  --text-chip--letter-spacing: 0.12px;
+  --text-level: 10px;
+  --text-level--line-height: 16px;
+  --text-level--letter-spacing: 0.25px;
+  --text-tree-count: 10px;
+  --text-tree-count--line-height: 12px;
+  --text-tree-count--letter-spacing: 0.6px;
+  --text-tool: 10px;
+  --text-tool--line-height: 12px;
+  --text-root-tag: 10px;
+  --text-root-tag--line-height: 15px;
+  --text-root-tag--letter-spacing: 0.5px;
+  --text-add: 11px;
+  --text-add--line-height: 14px;
+  --text-add--letter-spacing: 0.44px;
+  --text-field-caps: 11px;
+  --text-field-caps--line-height: 22px;
+  --text-field-caps--letter-spacing: 0.55px;
+  --text-preview: 12px;
+  --text-preview--line-height: 16px;
+  --text-preview--letter-spacing: 0.13px;
+  --text-level-tag: 10px;
+  --text-level-tag--line-height: 22px;
+  --text-tooltip: 11px;
+  --text-tooltip--line-height: 14.85px;
 }

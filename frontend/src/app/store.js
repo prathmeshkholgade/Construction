@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authReducer } from '../slices/authSlice.js';
 import { healthReducer } from '../slices/healthSlice.js';
+import { projectStructureReducer } from '../slices/projectStructureSlice.js';
 
 export function makeStore(preloadedState) {
   return configureStore({
@@ -8,6 +9,7 @@ export function makeStore(preloadedState) {
     reducer: {
       auth: authReducer,
       health: healthReducer,
+      projectStructure: projectStructureReducer,
     },
     preloadedState,
   });
