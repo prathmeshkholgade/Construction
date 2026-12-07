@@ -22,6 +22,23 @@ export const server = setupServer(
       data: { id: Number(params.id), code: 'PRJ-001', name: 'Example Project', status: 'planning' },
     }),
   ),
+  // The Project Structure page loads the structure: by default a draft without items.
+  http.get(apiUrl('/projects/:id/structure'), ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        projectId: Number(params.id),
+        projectName: 'Example Project',
+        projectCode: 'PRJ-001',
+        wbsId: 'WBS-PRJ-001',
+        status: 'draft',
+        publishedAt: null,
+        itemCount: 0,
+        levelCount: 0,
+        items: [],
+      },
+    }),
+  ),
 );
 
 /** A response in the API's standard error shape; pass an entry of ERROR_CODES. */

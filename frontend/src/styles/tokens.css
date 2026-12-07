@@ -181,4 +181,18 @@
   --text-level-tag--line-height: 22px;
   --text-tooltip: 11px;
   --text-tooltip--line-height: 14.85px;
+  --text-page-title: 24px;
+  --text-page-title--line-height: 32px;
+  --text-page-title--letter-spacing: -0.6px;
+  --text-back-title: 18px;
+  --text-back-title--line-height: 21px;
+  --text-back-title--letter-spacing: -0.6px;
+  --text-back: 16px;
+  --text-back--line-height: 19px;
+  --text-back--letter-spacing: -0.6px;
+  --text-hero-title: 28px;
+  --text-hero-title--line-height: 40px;
+  --text-hero-title--letter-spacing: -0.8px;
+  --text-hero-tag: 11px;
+  --text-hero-tag--line-height: 16.5px;
 }

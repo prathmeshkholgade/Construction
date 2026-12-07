@@ -11,7 +11,7 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 done (2026-12-07); next PSTR-010.
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 and PSTR-010 done (2026-12-07); next PSTR-011.
 
 ## Waiting for testing
 
@@ -43,6 +43,11 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 - `docs/database/SCHEMA.md`, `GLOSSARY.md`, `docs/DECISIONS.md`: keep both modules' sections (DEC-014 to DEC-029 are theirs, DEC-030 onward ours).
 - Migration timestamps: ours (20261205120000 to 20261205120200) run after theirs (20261205100000 to 20261205110000), so `fk_project_structures_projects` finds `projects`.
 
+## Waiting for `feature/project` (frontend)
+
+- **Sidebar:** the project module changes `AppSidebar.jsx` so "Project Structure" stays marked on `/structure/edit` too (coordination note, 2026-12-07). Not changed here; until then the entry is not marked on the editor.
+- **Form looks:** the project module adds an "app" look and a "dialog" look (44 px fields on the page background, 12 to 13 px text). The Add Level, Edit Level and Add Specification dialogs (PSTR-011, PSTR-012) use the closest existing look if their fields match one of those, and switch after `feature/project` reaches `testing`; their screenshots stay pending on that.
+
 ## Expected merge conflicts (frontend, from PSTR-009)
 
 Each change only adds lines; keep both sides when `feature/project` (or another module) adds lines at the same place.
@@ -53,4 +58,6 @@ Each change only adds lines; keep both sides when `feature/project` (or another 
 - `frontend/src/styles/tokens.css`: a "Project structure" block at the end of `@theme` (`--color-level-ink` and `--text-tree-*`, `--text-chip`, `--text-level`, `--text-level-tag`, `--text-tool`, `--text-root-tag`, `--text-add`, `--text-field-caps`, `--text-preview`, `--text-tooltip`). Checked against `origin/feature/project` on 2026-12-07: its `tokens.css` adds nothing beyond `testing`, so no token was reused and no name clashes.
 - `frontend/src/components/form/formLooks.js`: two new looks, `structureGenerate` and `structureRow`, after `project`, and one import (product owner, 2026-12-07). The project module adds its `app` look at the same place: keep all of them.
 - `frontend/src/components/form/FormSelect.jsx`: passes `aside` to the label row like `FormInput` (product owner, 2026-12-07); test in `components/form/__tests__/structureLooks.test.jsx`.
-- Later page tickets add their routes to `frontend/src/routes/AppRoutes.jsx` (replacing the "Project Structure" placeholder) and handlers to `frontend/src/test/server.js` only if needed; both listed here when made.
+- `frontend/src/routes/AppRoutes.jsx` (PSTR-010): two imports, the "Project Structure" placeholder element replaced by `StructurePage`, and the `projectStructureEdit` route added. The project module replaces the index placeholder next to it: keep both.
+- `frontend/src/test/server.js` (PSTR-010): a default handler for GET `/projects/:id/structure` (a draft without items), so tests that open the structure page through the app need no handler of their own.
+- `frontend/src/styles/tokens.css` (PSTR-010): `--text-page-title`, `--text-back-title`, `--text-back`, `--text-hero-title`, `--text-hero-tag` at the end of the same block. Checked against `origin/feature/project` on 2026-12-07: it adds no tokens (it writes `text-[24px]`, `text-[18px]` inline), so nothing to reuse and no clash.

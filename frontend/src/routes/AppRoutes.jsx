@@ -19,6 +19,8 @@ import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Profile } from '../pages/auth/Profile/Profile.jsx';
 import { ComingSoon } from '../pages/ComingSoon/ComingSoon.jsx';
+import { StructureEditorPage } from '../pages/project-structure/StructureEditorPage/StructureEditorPage.jsx';
+import { StructurePage } from '../pages/project-structure/StructurePage/StructurePage.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
 import { ProjectRoute } from './ProjectRoute.jsx';
@@ -60,10 +62,8 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
           {/* Placeholders until the project and project-structure modules replace them. */}
           <Route index element={<ComingSoon title="Project" />} />
-          <Route
-            path={ROUTE_PATHS.projectStructure}
-            element={<ComingSoon title="Project Structure" />}
-          />
+          <Route path={ROUTE_PATHS.projectStructure} element={<StructurePage />} />
+          <Route path={ROUTE_PATHS.projectStructureEdit} element={<StructureEditorPage />} />
         </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}
