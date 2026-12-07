@@ -30,15 +30,12 @@ const PROJECT_STATUS_BADGES = {
 export const projectStatusBadge = (status) =>
   PROJECT_STATUS_BADGES[status] ?? { tone: 'closed', text: String(status ?? '').toUpperCase() };
 
-/**
- * Milestone status badge tones (figma.md design answer 7). Badge has no success or danger tone
- * yet, so Completed and Delayed use the nearest existing tones until that is decided.
- */
+/** Milestone status badge tones (figma.md design answer 7, product owner 2026-12-07). */
 const MILESTONE_TONES = {
   upcoming: 'closed',
   in_progress: 'progress',
-  completed: 'progress',
-  delayed: 'hold',
+  completed: 'success',
+  delayed: 'danger',
 };
 export const milestoneStatusTone = (status) => MILESTONE_TONES[status] ?? 'closed';
 

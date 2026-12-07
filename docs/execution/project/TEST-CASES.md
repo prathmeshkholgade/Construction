@@ -175,6 +175,7 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PROJ-TC-169 | PROJ-011 | Sidebar "Project" opens the project page | component | /projects/7 and the Project link | h2 with the project's name, Project marked current | `frontend/src/components/layout/__tests__/AppLayout.test.jsx` | pass (2026-12-07) |
 | PROJ-TC-170 | PROJ-011 | Filled project page look | e2e visual | Figma's project, 3 partners, 4 milestones; countdown masked | No sideways scroll; screenshots at 1440, 1366, 1280, 1024, 768, 375 | `e2e/tests/project/projectDetail.spec.js` | pass (2026-12-07) |
 | PROJ-TC-171 | PROJ-011 | Empty project page look | e2e visual | Project without partners and milestones | Both empty states; screenshots at the six sizes | `e2e/tests/project/projectDetail.spec.js` | pass (2026-12-07) |
+| PROJ-TC-172 | PROJ-011 | Badge status tones success and danger (milestone Completed and Delayed) | component | Render a status Badge with each tone; a completed milestone row | Soft box, text and dot from the success or danger tokens; COMPLETED row badge has bg-success-soft | `frontend/src/components/ui/__tests__/Badge.test.jsx`, `frontend/src/pages/project/ProjectDetail/__tests__/ProjectDetail.test.jsx` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

@@ -25,6 +25,30 @@ Last updated: 2026-12-07
 
 - None. `feature/app-layout` is in `testing` and was merged into `feature/project` on 2026-12-07 (f521d59).
 
+## Expected merge conflicts
+
+Shared files this module changed, additively (product owner, 2026-12-07). project-structure adds lines to several of them, so a merge into `testing` may conflict there: keep both sides.
+
+| File | This module's change |
+| ---- | -------------------- |
+| `frontend/src/routes/AppRoutes.jsx` | The project page on the `ProjectRoute` index route (replaces the placeholder app-layout left for this module); later the module's child routes |
+| `frontend/src/app/store.js` | `project: projectReducer` |
+| `frontend/src/constants/apiEndpoints.js` | `projects.partners`, `projects.milestones` (and the module's later endpoints) |
+| `frontend/src/constants/routePaths.js` | `editProject`, `newPartner`, `partner`, `editPartner`, `editProjectPath`, `organizationPath` |
+| `frontend/src/test/server.js` | Default empty partner and milestone lists |
+| `frontend/src/components/ui/Badge.jsx` and its test | Status tones `success` and `danger` |
+| `frontend/src/components/layout/__tests__/AppLayout.test.jsx`, `e2e/tests/appLayout.spec.js` | The project page's heading is the project's name, not "Project" |
+| `backend/src/middlewares/rateLimiter.js` | `limitRequestsPerUser` and `REQUESTS_PER_USER_PER_MINUTE` (stage 8) |
+| `shared/src/constants/auth.constants.js` | `partnersManage`, `milestonesManage` in `PERMISSIONS` |
+| `shared/src/index.js`, `shared/src/limits.js`, `shared/src/errors/codes.js` | Exports of the module's schemas, messages and constants; partner and milestone limits; `PROJECT_PARTNER_INACTIVE` (stage 4) |
+| `shared/src/constants/project.constants.js`, `shared/src/messages/project.messages.js`, `shared/src/schemas/project.schema.js`, `shared/src/schemas/fields.js` and their tests, `shared/src/__tests__/constants.test.js` | Execution stages and the Edit Project fields (stage 4) |
+| `backend/src/routes/index.js` | The project router (moved out of auth by PROJ-001) |
+| `backend/src/models/index.js`, `backend/src/models/project.model.js`, `backend/src/models/__tests__/schema.test.js`, `constraints.test.js` | The module's five models and the project's new columns (stage 3) |
+| `backend/src/modules/auth/` | The project API files moved to `modules/project/` (PROJ-001); `login.routes.test.js` |
+| `backend/src/test/factories.js`, `backend/src/test/committedUsers.js` | Partner, contact, project partner, assigned person and milestone factories |
+| `backend/src/utils/ExpressError.js`, `responseHandler.js`, `publicIds.js`; `backend/src/middlewares/__tests__/authorize.test.js` | `details` in the error body; partner and gate codes; the new permissions |
+| `GLOSSARY.md`, `docs/DECISIONS.md`, `docs/execution/README.md` | The module's terms, DEC-014 and up, its board rows |
+
 ## Dependencies
 
 - **Shared app layout (`feature/app-layout`)**, product owner, 2026-12-05: the sidebar and top bar move into `components/layout/` in a separate shared change merged into `testing`, because project-structure needs them too. This module does not move or copy them. Before any frontend work: `git merge origin/testing` and use those components. If the frontend stage starts before `feature/app-layout` is in `testing`, stop and tell the product owner.

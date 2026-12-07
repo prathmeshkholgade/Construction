@@ -240,12 +240,12 @@ describe('Milestone table', () => {
     expect(first).toHaveTextContent('30 Nov 2999');
     expect(within(first).getByText(/^in \d+ days$/)).toBeInTheDocument();
     expect(first).toHaveTextContent('—');
-    expect(within(first).getByText('UPCOMING')).toBeInTheDocument();
+    expect(within(first).getByText('UPCOMING')).toHaveClass('bg-status-closed-soft');
 
     const second = within(card).getByText('Ground Floor Completion').closest('tr');
     expect(within(second).queryByRole('img')).not.toBeInTheDocument();
     expect(second).toHaveTextContent('20 Jan 2020');
-    expect(within(second).getByText('COMPLETED')).toBeInTheDocument();
+    expect(within(second).getByText('COMPLETED')).toHaveClass('bg-success-soft');
     expect(within(second).queryByText(/ago$/)).not.toBeInTheDocument();
 
     expect(within(card).getByText('Showing 2 of 2 milestone checkpoints')).toBeVisible();
