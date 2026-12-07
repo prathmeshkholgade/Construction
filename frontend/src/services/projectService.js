@@ -48,6 +48,15 @@ export async function getPartner({ projectId, partnerId }) {
   return data.data;
 }
 
+/** Edit Organization: the partner, its role here and its primary contact. Resolves to Partner detail. */
+export async function updatePartner({ projectId, partnerId, values }) {
+  const { data } = await axiosClient.put(
+    API_ENDPOINTS.projects.partner(projectId, partnerId),
+    values,
+  );
+  return data.data;
+}
+
 /** Deactivates or activates the partner on this project only. Resolves to the Partner row. */
 export async function setPartnerStatus({ projectId, partnerId, status }) {
   const { data } = await axiosClient.patch(

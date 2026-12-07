@@ -34,6 +34,8 @@ export const addPartnerToProject = callService(
 export const createPartner = callService('project/createPartner', projectService.createPartner);
 /** { projectId, partnerId }. Resolves to the Partner detail; the page keeps it. */
 export const loadPartner = callService('project/loadPartner', projectService.getPartner);
+/** { projectId, partnerId, values }. Resolves to the Partner detail; 422 name taken keeps details. */
+export const updatePartner = callService('project/updatePartner', projectService.updatePartner);
 /** { projectId, partnerId, status }. Resolves to the Partner row. */
 export const setPartnerStatus = callService(
   'project/setPartnerStatus',
