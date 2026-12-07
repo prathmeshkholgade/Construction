@@ -83,6 +83,16 @@ export function createStructureFixtures() {
       name: `Tower ${number}`,
       code: `T-${number}`,
       ...overrides,
+    }).catch((error) => {
+      // Diagnostic (2026-12-07): this insert failed once in a full run with an empty error
+      // message and could not be reproduced. Print the MySQL code if it happens again.
+      console.error(
+        'Structure fixture insert failed:',
+        error.name,
+        error.parent?.code,
+        error.parent?.sqlMessage,
+      );
+      throw error;
     });
   }
 

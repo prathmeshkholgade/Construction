@@ -4,6 +4,7 @@ import {
   PERMISSIONS,
   structureItemParamsSchema,
   structureParamsSchema,
+  structureSpecificationsSchema,
   updateStructureItemSchema,
 } from '@construction/shared';
 import { Router } from 'express';
@@ -57,4 +58,11 @@ projectStructureRoutes.put(
   manage,
   validate({ params: structureItemParamsSchema, body: updateStructureItemSchema }),
   asyncWrap(controller.updateItem),
+);
+
+projectStructureRoutes.put(
+  '/items/:itemId/specifications',
+  manage,
+  validate({ params: structureItemParamsSchema, body: structureSpecificationsSchema }),
+  asyncWrap(controller.saveItemSpecifications),
 );

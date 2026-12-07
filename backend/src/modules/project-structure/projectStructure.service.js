@@ -406,3 +406,17 @@ export function updateItem(auth, projectId, itemId, { itemType, name, code }) {
     return presentOneItem(project, structure.id, item, specifications, transaction);
   });
 }
+
+/**
+ * Saves the whole list of an item's specifications (README, "Specifications"; DEC-038): the old
+ * rows are deleted and the new ones inserted with positions 1 … n, so no row has to swap a name
+ * or a place with another. An empty list removes them all.
+ */
+export function saveItemSpecifications(auth, projectId, itemId, { specifications }) {
+  return withStructureLock(auth, projectId, {}, async ({ project, structure, transaction }) => {
+    const item = await loadItem(structure, itemId, transaction);
+    await repository.deleteSpecifications(item.id, transaction);
+    await saveSpecifications(item.id, specifications, transaction);
+    return presentOneItem(project, structure.id, item, specifications, transaction);
+  });
+}

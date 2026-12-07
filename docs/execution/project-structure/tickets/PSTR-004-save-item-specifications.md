@@ -1,6 +1,6 @@
 # PSTR-004: Save an item's specifications as one list
 
-- **Status:** ready-for-agent
+- **Status:** done (2026-12-07)
 - **Module:** project-structure
 - **Blocked by:** PSTR-002
 - **Cites:** README "Specifications"; db.md "Specifications"; DEC-038
@@ -12,11 +12,11 @@ A user with `project_structure.manage` saves the whole list of an item's specifi
 
 ## Acceptance criteria
 
-- [ ] 200 with the Item and its list in the order sent; the old rows are replaced
-- [ ] Validation: more than 20 rows, empty or too long name or value, and a duplicate name (ignoring case and accents) return their shared messages on the right row
-- [ ] Errors: a duplicate that reaches the database returns 422 on `specifications.<n>.name` with `specificationName.taken`
-- [ ] Errors: unknown item 404; Permissions: Member 403
-- [ ] Test cases listed in `docs/execution/project-structure/TEST-CASES.md`
+- [x] 200 with the Item and its list in the order sent; the old rows are replaced
+- [x] Validation: more than 20 rows, empty or too long name or value, and a duplicate name (ignoring case and accents) return their shared messages on the right row
+- [x] Errors: a duplicate that reaches the database returns 422 on `specifications.<n>.name` with `specificationName.taken`
+- [x] Errors: unknown item 404; Permissions: Member 403
+- [x] Test cases listed in `docs/execution/project-structure/TEST-CASES.md`
 
 ## Out of scope
 
@@ -24,4 +24,6 @@ A user with `project_structure.manage` saves the whole list of an item's specifi
 
 ## Verification
 
-<Filled when done.>
+`backend/src/modules/project-structure/__tests__/specifications.routes.test.js`: 8 tests pass. Delete then insert under the structure lock; a UNIQUE key hit becomes a field error on the repeating row.
+
+Test cases: PSTR-TC-105 to PSTR-TC-112.

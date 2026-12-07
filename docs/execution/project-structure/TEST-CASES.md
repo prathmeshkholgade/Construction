@@ -108,6 +108,14 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-102 | PSTR-003 | Validation and no parent change | integration | 61-char item type, empty name, no code, parentId | 422 with max, required, required and unknownField | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-103 | PSTR-003 | Not found | integration | Another project's item; unknown id | 404 | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-104 | PSTR-003 | Permissions and organization | integration | Member; another organization | 403; 404 | `backend/src/modules/project-structure/__tests__/updateItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-105 | PSTR-004 | Replace the whole list | integration | Type, Area saved as Area (changed), Facing (new); Type removed | 200 Item with the list; stored positions 1, 2 in the order sent | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-106 | PSTR-004 | Names swap places | integration | Type, Area saved as Area, Type | 200; no clash (delete then insert) | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-107 | PSTR-004 | Empty list | integration | [] | 200; no rows left | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-108 | PSTR-004 | 20 and 21 rows | integration | 20 rows, then 21 | 20 saved; 21 gets specifications.max and nothing changes | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-109 | PSTR-004 | Validation on the right row | integration | Área, a 101-char value, AREA | 422: value.max on row 1, name.taken on row 2; nothing changed | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-110 | PSTR-004 | Duplicate reaching the database | integration | Service called directly with Area, Type, área | 422 on specifications.2.name with specificationName.taken; old rows kept (rollback) | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-111 | PSTR-004 | Not found | integration | Another project's item; unknown id | 404; rows unchanged | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-112 | PSTR-004 | Permissions and organization | integration | Member; another organization | 403; 404 | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

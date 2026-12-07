@@ -201,3 +201,7 @@ export function findItemSpecifications(structureItemId, transaction) {
 export function updateItem(item, changes, transaction) {
   return item.update(changes, { transaction });
 }
+
+export function deleteSpecifications(structureItemId, transaction) {
+  return StructureItemSpecification.destroy({ where: { structureItemId }, transaction });
+}
