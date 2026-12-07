@@ -205,3 +205,31 @@ export function updateItem(item, changes, transaction) {
 export function deleteSpecifications(structureItemId, transaction) {
   return StructureItemSpecification.destroy({ where: { structureItemId }, transaction });
 }
+
+/** The ids of an item's siblings (itself included), in their order. */
+export async function findSiblingIds(projectStructureId, parentId, transaction) {
+  const rows = await StructureItem.findAll({
+    attributes: ['id'],
+    where: { projectStructureId, parentId },
+    order: [
+      ['position', 'ASC'],
+      ['id', 'ASC'],
+    ],
+    raw: true,
+    transaction,
+  });
+  return rows.map(({ id }) => id);
+}
+
+/** Positions 1 … n in the order of ids, in one statement (db.md, rule 2). */
+export function savePositions(projectStructureId, ids, transaction) {
+  const cases = ids.map(() => 'WHEN ? THEN ?').join(' ');
+  return StructureItem.sequelize.query(
+    `UPDATE structure_items SET position = CASE id ${cases} END, updated_at = NOW()
+     WHERE project_structure_id = ? AND id IN (?)`,
+    {
+      replacements: [...ids.flatMap((id, index) => [id, index + 1]), projectStructureId, ids],
+      transaction,
+    },
+  );
+}

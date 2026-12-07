@@ -116,6 +116,13 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-110 | PSTR-004 | Duplicate reaching the database | integration | Service called directly with Area, Type, área | 422 on specifications.2.name with specificationName.taken; old rows kept (rollback) | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-111 | PSTR-004 | Not found | integration | Another project's item; unknown id | 404; rows unchanged | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-112 | PSTR-004 | Permissions and organization | integration | Member; another organization | 403; 404 | `backend/src/modules/project-structure/__tests__/specifications.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-113 | PSTR-005 | Drag to another place | integration | Tower D of A, B, C, D to position 2 | 200 { parentId: null, itemIds: A, D, B, C }; stored positions 1 to 4 in that order | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-114 | PSTR-005 | Move up and Move down at level 2 | integration | F3 to 2, then F1 to 2 | Order F1, F3, F2 then F3, F1, F2; every WBS ID unchanged | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-115 | PSTR-005 | Same place again | integration | B to position 2 | 200, order unchanged | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-116 | PSTR-005 | Gaps closed | integration | Delete B, move A to 3 | Order C, D, A with positions 1, 2, 3 | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-117 | PSTR-005 | Past the last sibling | integration | Floor to position 4 of 3 | 422 on position with positionOutOfRange | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-118 | PSTR-005 | Invalid position | integration | 0, 'up', missing | 422 on position with position.invalid | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-119 | PSTR-005 | Not found, permissions, organization | integration | Unknown id; Member; another organization | 404; 403; 404 | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).

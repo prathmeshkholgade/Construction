@@ -420,3 +420,23 @@ export function saveItemSpecifications(auth, projectId, itemId, { specifications
     return presentOneItem(project, structure.id, item, specifications, transaction);
   });
 }
+
+/**
+ * Moves an item to another place among its siblings (README, "Reorder"): position is its place
+ * after the move, 1 = first. The siblings get positions 1 … n again, which also closes the gaps
+ * left by deletes. The same place again changes nothing. Numbers and WBS IDs never change.
+ */
+export function moveItem(auth, projectId, itemId, { position }) {
+  return withStructureLock(auth, projectId, {}, async ({ structure, transaction }) => {
+    const item = await loadItem(structure, itemId, transaction);
+    const ids = await repository.findSiblingIds(structure.id, item.parentId, transaction);
+    if (position > ids.length) throw fieldError('position', m.positionOutOfRange);
+    const from = ids.indexOf(item.id);
+    if (from !== position - 1) {
+      ids.splice(from, 1);
+      ids.splice(position - 1, 0, item.id);
+      await repository.savePositions(structure.id, ids, transaction);
+    }
+    return { parentId: item.parentId, itemIds: ids };
+  });
+}

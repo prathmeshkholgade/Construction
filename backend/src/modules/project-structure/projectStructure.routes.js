@@ -1,6 +1,7 @@
 import {
   createStructureItemSchema,
   generateStructureSchema,
+  moveStructureItemSchema,
   PERMISSIONS,
   structureItemParamsSchema,
   structureParamsSchema,
@@ -65,4 +66,11 @@ projectStructureRoutes.put(
   manage,
   validate({ params: structureItemParamsSchema, body: structureSpecificationsSchema }),
   asyncWrap(controller.saveItemSpecifications),
+);
+
+projectStructureRoutes.patch(
+  '/items/:itemId/position',
+  manage,
+  validate({ params: structureItemParamsSchema, body: moveStructureItemSchema }),
+  asyncWrap(controller.moveItem),
 );

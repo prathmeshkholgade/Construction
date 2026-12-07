@@ -14,7 +14,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-002](tickets/PSTR-002-add-structure-item.md) | Add one item to the structure | done (2026-12-07) | PSTR-001 |
 | [PSTR-003](tickets/PSTR-003-edit-structure-item.md) | Edit an item's type, name and code | done (2026-12-07) | PSTR-002 |
 | [PSTR-004](tickets/PSTR-004-save-item-specifications.md) | Save an item's specifications as one list | done (2026-12-07) | PSTR-002 |
-| [PSTR-005](tickets/PSTR-005-reorder-structure-item.md) | Move an item among its siblings | todo | PSTR-002 |
+| [PSTR-005](tickets/PSTR-005-reorder-structure-item.md) | Move an item among its siblings | done (2026-12-07) | PSTR-002 |
 | [PSTR-006](tickets/PSTR-006-delete-structure-branch.md) | Delete an item and everything below it | done (2026-12-07) | PSTR-002 |
 | [PSTR-007](tickets/PSTR-007-generate-structure-items.md) | Generate many items at once | done (2026-12-07) | PSTR-002 |
 | [PSTR-008](tickets/PSTR-008-publish-structure.md) | Publish the structure | todo | PSTR-002 |
