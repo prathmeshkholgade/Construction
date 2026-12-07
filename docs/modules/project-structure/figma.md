@@ -60,6 +60,11 @@ The parts match the frames in position (every row within 1 px), text (size, weig
 - Built on the shared `Dialog`; the three fields (design answer 1) are Item type across the dialog, then Name and Code side by side, as Figma's two fields.
 - The fields use the `onboarding` look until the project module's `dialog` look (44 px, page background, 13 px) reaches `testing`; the screenshot check of 2019:36559, 2019:37570, 2019:36626, 2019:37751 and 2019:37505 waits for that (STATUS).
 
+### Built in PSTR-014 (2026-12-07): screenshot-checked against 2019:37816
+
+- `DeleteItemDialog` on the shared `Dialog` (tone "danger"), with the downloaded trash icons `delete-header.svg` and `delete-white.svg`. Text as in the row below; the name in straight quotes as in Figma.
+- 440x260 against 440x262: the box text uses the `tree-leaf` token (12/16), Figma 12/16.5.
+
 ## Pages with a Figma frame
 
 | Page | Figma frame | Route | Shared parts | Status | Notes |
@@ -82,7 +87,7 @@ The parts match the frames in position (every row within 1 px), text (size, weig
 | Number format options | [2019:37077](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37077) | Select in Generate | `FormSelect` | todo | "01, 02, 03…" and "A, B, C…" |
 | Item menu, level 1 and 2 | [2019:37089](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37089) | ⋯ menu | `StructureItemMenu` | needs-design-answer | Figma: View Activity, Add specification, Add Level, Edit, Delete. Built: Add specification, Add Level, Edit, **Move up**, **Move down**, Delete. "View Activity" is not built |
 | Item menu, level 3 | [2019:37084](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37084) | ⋯ menu | `StructureItemMenu` | needs-design-answer | Figma: Add specification, Delete. Built: Add specification, Edit, Move up, Move down, Delete |
-| Delete confirmation | [2019:37816](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37816) | Dialog | `ConfirmDialog`, `CountPill` | todo | "Delete Structure?" becomes "Delete item?". "You are about to delete 'Tower A'." The red box names the direct children and counts everything below; "IMPACT:" shows one pill per item type with its count, the deleted item first. Without children: "This item has no items below it." Button "Delete" |
+| Delete confirmation | [2019:37816](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37816) | Dialog | `Dialog` (danger), `CountPill`, `DeleteItemDialog` | matches-figma | "Delete Structure?" becomes "Delete item?". "You are about to delete 'Tower A'." The red box names the direct children and counts everything below; "IMPACT:" shows one pill per item type with its count, the deleted item first. Without children: "This item has no items below it." Button "Delete" |
 | Generating | [2019:37858](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37858) | Dialog | `Dialog`, `Spinner` | needs-design-answer | "Generating Project Structure", "Please wait while we create your project structure." The "65%" ring becomes the spinner without a number (DEC-033); the "PROCESSING WORK PACKAGES…" pill becomes "Creating N items…" |
 | Structure generated | [2019:37880](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-37880) | Dialog | `Dialog` | todo | "Structure Generated", "Your project structure has been created successfully." Closes by itself after 2 seconds, or on click or Escape |
 | Item detail (Assigned Activities) | [2019:36749](https://www.figma.com/design/j2uIqUaCMYu3hH2MWpWn0l/Construction--Claude-?node-id=2019-36749) | Not built | | out of scope | Shows Planning & Scheduling activities and "View In Gantt Chart". Hidden layers: KPI cards, overall progress, per-activity progress bars. Belongs to a later module |

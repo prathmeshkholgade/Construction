@@ -23,7 +23,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-011](tickets/PSTR-011-add-and-edit-level-dialogs.md) | Add and edit items in the dialogs | done (2026-12-07), screenshots pending | PSTR-002, PSTR-003, PSTR-010 |
 | [PSTR-012](tickets/PSTR-012-specification-dialog.md) | Add, change and remove specifications | done (2026-12-07) | PSTR-004, PSTR-010 |
 | [PSTR-013](tickets/PSTR-013-reorder-items-in-tree.md) | Reorder items by drag and by Move up and Move down | done (2026-12-07) | PSTR-005, PSTR-010 |
-| [PSTR-014](tickets/PSTR-014-delete-item-confirmation.md) | Delete an item after a confirmation | blocked | PSTR-006, PSTR-010 |
+| [PSTR-014](tickets/PSTR-014-delete-item-confirmation.md) | Delete an item after a confirmation | done (2026-12-07) | PSTR-006, PSTR-010 |
 | [PSTR-015](tickets/PSTR-015-generate-dialog.md) | Generate items in the Generate dialog | blocked | PSTR-007, PSTR-010 |
 | [PSTR-016](tickets/PSTR-016-publish-structure-page.md) | Publish the structure from the editor | blocked | PSTR-008, PSTR-010 |
 | [PSTR-017](tickets/PSTR-017-test-whole-structure-journey.md) | Test the whole structure journey in a browser | blocked | PSTR-011 to PSTR-016 |

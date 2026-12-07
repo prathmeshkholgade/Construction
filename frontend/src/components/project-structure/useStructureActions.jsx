@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   addItem,
+  deleteItem,
   editItem,
   moveErrorCleared,
   moveItem,
@@ -9,6 +10,7 @@ import {
   selectMoveError,
 } from '../../slices/projectStructureSlice.js';
 import { Alert } from '../ui/Alert.jsx';
+import { DeleteItemDialog } from './DeleteItemDialog.jsx';
 import { ItemDialog } from './ItemDialog.jsx';
 import { SpecificationDialog } from './SpecificationDialog.jsx';
 
@@ -39,6 +41,7 @@ export function useStructureActions(projectId, { structure, onShown } = {}) {
     if (action === 'addChild') setDialog({ type: 'add', parent: item });
     else if (action === 'edit') setDialog({ type: 'edit', item });
     else if (action === 'specifications') setDialog({ type: 'specifications', item });
+    else if (action === 'delete') setDialog({ type: 'delete', item });
     else if (action === 'moveUp') moveBy(item, -1);
     else if (action === 'moveDown') moveBy(item, 1);
   };
@@ -76,6 +79,18 @@ export function useStructureActions(projectId, { structure, onShown } = {}) {
           await dispatch(
             saveSpecifications({ projectId, itemId: dialog.item.id, specifications }),
           ).unwrap();
+          close();
+        }}
+      />
+    );
+  } else if (dialog?.type === 'delete') {
+    dialogs = (
+      <DeleteItemDialog
+        item={dialog.item}
+        structure={structure}
+        onClose={close}
+        onDelete={async () => {
+          await dispatch(deleteItem({ projectId, itemId: dialog.item.id })).unwrap();
           close();
         }}
       />
