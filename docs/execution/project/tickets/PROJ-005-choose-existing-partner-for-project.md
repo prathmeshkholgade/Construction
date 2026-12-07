@@ -12,12 +12,12 @@ A user with `partners.manage` searches the organization's partners that are not 
 
 ## Acceptance criteria
 
-GET `/projects/:projectId/partners/available?search=` returns at most 50 partners not on this project whose name contains the search, by name then code; `meta.total` counts every match
-`%` and `_` in the search are taken literally
-POST `/projects/:projectId/partners` adds the partner as active with its role and assigns its primary contact; 201 with the Partner detail
-A partner of another organization, or one that does not exist, is a 422 on `partnerId` with `partnerMessages.partnerId.invalid`
-A partner already on this project (also when two requests race) is a 422 on `partnerId` with `partnerMessages.partnerId.alreadyOnProject`
-A partner inactive on another project starts active here
+- [x] GET `/projects/:projectId/partners/available?search=` returns at most 50 partners not on this project whose name contains the search, by name then code; `meta.total` counts every match
+- [x] `%` and `_` in the search are taken literally
+- [x] POST `/projects/:projectId/partners` adds the partner as active with its role and assigns its primary contact; 201 with the Partner detail
+- [x] A partner of another organization, or one that does not exist, is a 422 on `partnerId` with `partnerMessages.partnerId.invalid`
+- [x] A partner already on this project (also when two requests race) is a 422 on `partnerId` with `partnerMessages.partnerId.alreadyOnProject`
+- [x] A partner inactive on another project starts active here
 - [x] Permissions: Super Administrator, Administrator and Project Manager may list and add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md

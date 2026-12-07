@@ -1,6 +1,16 @@
 import { Op } from 'sequelize';
 import { AssignedPerson, Partner, PartnerContact, ProjectPartner } from '../../models/index.js';
 
+/** Locks a partner of the organization; null when it is not one. */
+export function lockPartner(organizationId, partnerId, transaction) {
+  return Partner.findOne({
+    attributes: ['id'],
+    where: { id: partnerId, organizationId },
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
+}
+
 /** The partner on this project; with a transaction the row is locked (db.md rule 4, Add Member). */
 export function findProjectPartner(organizationId, projectId, partnerId, transaction) {
   return ProjectPartner.findOne({

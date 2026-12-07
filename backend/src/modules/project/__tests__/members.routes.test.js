@@ -200,7 +200,7 @@ describe('POST .../partners/:partnerId/members', () => {
 
   describe('validation: the same shared messages as the form', () => {
     test.each([
-      ['_form', {}, cm.choice],
+      ['_form', { projectRole: 'QA' }, cm.choice],
       ['_form', { contactId: 1, contact: NEW.contact, projectRole: 'QA' }, cm.choice],
       ['contactId', { contactId: 'x', projectRole: 'QA' }, cm.contactId.invalid],
       ['contact', { contact: 'Meera', projectRole: 'QA' }, cm.contact.required],
@@ -221,7 +221,7 @@ describe('POST .../partners/:partnerId/members', () => {
       const { token, project, partner } = await setUp();
       const res = await addMember(token, project, partner, body);
       expect(res.status).toBe(422);
-      expect(res.body.error.fields[field]).toEqual([message]);
+      expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message].flat() }));
     });
   });
 });
@@ -272,6 +272,45 @@ describe('PUT and PATCH .../members/:memberId', () => {
 
   test.each([
     ['contact', { projectRole: 'QA' }, cm.contact.required],
+    [
+      'contact.fullName',
+      { ...EDIT, contact: { ...EDIT.contact, fullName: '' } },
+      cm.fullName.required,
+    ],
+    [
+      'contact.fullName',
+      { ...EDIT, contact: { ...EDIT.contact, fullName: 'a'.repeat(101) } },
+      cm.fullName.max,
+    ],
+    ['contact.email', { ...EDIT, contact: { ...EDIT.contact, email: '' } }, am.email.required],
+    ['contact.email', { ...EDIT, contact: { ...EDIT.contact, email: 'x' } }, am.email.invalid],
+    [
+      'contact.email',
+      { ...EDIT, contact: { ...EDIT.contact, email: `${'a'.repeat(250)}@x.test` } },
+      [am.email.max, am.email.invalid],
+    ],
+    [
+      'contact.phoneNumber',
+      { ...EDIT, contact: { ...EDIT.contact, phoneNumber: '1' } },
+      am.phoneNumber.invalid,
+    ],
+    [
+      'contact.phoneCountry',
+      { ...EDIT, contact: { ...EDIT.contact, phoneCountry: undefined } },
+      am.phoneCountry.invalid,
+    ],
+    [
+      'contact.designation',
+      { ...EDIT, contact: { ...EDIT.contact, designation: 'a'.repeat(101) } },
+      cm.designation.max,
+    ],
+    [
+      'contact.designation',
+      { ...EDIT, contact: { ...EDIT.contact, designation: 5 } },
+      cm.designation.invalid,
+    ],
+    ['projectRole', { ...EDIT, projectRole: ' ' }, cm.projectRole.required],
+    ['projectRole', { ...EDIT, projectRole: 'a'.repeat(101) }, cm.projectRole.max],
     ['projectRole', { contact: EDIT.contact }, cm.projectRole.required],
     [
       'contact.contactId',
@@ -284,7 +323,7 @@ describe('PUT and PATCH .../members/:memberId', () => {
       .call(token)
       .put(memberUrl(project, partner, primaryMember))
       .send(body);
-    expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message] }));
+    expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message].flat() }));
   });
 
   test('status: deactivate, activate, and the same status again', async () => {
@@ -312,16 +351,8 @@ describe('PUT and PATCH .../members/:memberId', () => {
   });
 
   test('a member of another project partner is a 404 and nothing changes', async () => {
-    const {
-      token,
-      project,
-      otherProject,
-      partner,
-      otherProjectPartner,
-      primary,
-      organization,
-      owner,
-    } = await setUp();
+    const { token, project, partner, otherProjectPartner, primary, organization, owner } =
+      await setUp();
     const elsewhere = await createAssignedPerson(undefined, otherProjectPartner, primary);
     // The member exists, but on the other project.
     const wrongProject = await api
@@ -340,7 +371,6 @@ describe('PUT and PATCH .../members/:memberId', () => {
     expect(wrongPartner.body).toEqual(errorBody('NOT_FOUND'));
     expect(await AssignedPerson.findByPk(elsewhere.id)).toMatchObject({ status: 'active' });
     expect((await PartnerContact.findByPk(primary.id)).fullName).toBe('Rajesh');
-    expect(otherProject.id).not.toBe(project.id);
   });
 });
 

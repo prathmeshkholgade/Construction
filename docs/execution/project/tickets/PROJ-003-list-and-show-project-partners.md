@@ -12,10 +12,10 @@ Anyone who can view the project gets its partners in the order they were added, 
 
 ## Acceptance criteria
 
-GET `/projects/:projectId/partners` returns Partner rows in the order added; `meta` has `total` and `activeCount`
-`activeMemberCount` counts active assigned people only, from one grouped query (no query per row)
-GET `/projects/:projectId/partners/:partnerId` returns the Partner detail; members are the primary contact first, then by full name
-A partner of the organization that is not on this project is a 404
+- [x] GET `/projects/:projectId/partners` returns Partner rows in the order added; `meta` has `total` and `activeCount`
+- [x] `activeMemberCount` counts active assigned people only, from one grouped query (no query per row)
+- [x] GET `/projects/:projectId/partners/:partnerId` returns the Partner detail; members are the primary contact first, then by full name
+- [x] A partner of the organization that is not on this project is a 404
 - [x] Permissions: anyone with `projects.view` may read; a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md

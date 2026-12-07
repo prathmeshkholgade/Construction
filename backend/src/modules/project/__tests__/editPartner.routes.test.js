@@ -202,6 +202,27 @@ describe('PUT /api/projects/:projectId/partners/:partnerId', () => {
     });
     test.each([
       ['name', () => ({ name: '' }), pm.name.required],
+      ['name', () => ({ name: 'a'.repeat(151) }), pm.name.max],
+      ['city', () => ({ city: 'a'.repeat(101) }), pm.city.max],
+      [
+        'registeredAddress',
+        () => ({ registeredAddress: 'a'.repeat(256) }),
+        pm.registeredAddress.max,
+      ],
+      ['registeredAddress', () => ({ registeredAddress: 5 }), pm.registeredAddress.invalid],
+      ['phoneNumber', () => ({ phoneNumber: '12' }), am.phoneNumber.invalid],
+      ['phoneCountry', () => ({ phoneCountry: undefined }), am.phoneCountry.invalid],
+      [
+        'primaryContact.fullName',
+        (f) => contact(f, { fullName: 'a'.repeat(101) }),
+        cm.fullName.max,
+      ],
+      [
+        'primaryContact.designation',
+        (f) => contact(f, { designation: 'a'.repeat(101) }),
+        cm.designation.max,
+      ],
+      ['primaryContact.designation', (f) => contact(f, { designation: 5 }), cm.designation.invalid],
       ['type', () => ({ type: 'bank' }), pm.type.invalid],
       ['email', () => ({ email: 'x' }), am.email.invalid],
       ['city', () => ({ city: ' ' }), pm.city.required],

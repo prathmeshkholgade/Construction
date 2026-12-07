@@ -76,10 +76,14 @@ describe('POST /api/projects/:projectId/milestones', () => {
     expect((await Project.findByPk(project.id)).updatedAt.getTime()).toBe(before);
   });
 
-  test('a refused milestone leaves the counter unchanged', async () => {
+  test('a failed insert rolls back the counter, so the next milestone still gets GATE-01', async () => {
     const { token, project } = await setUp();
-    await add(token, project, { ...FORM, name: '' });
+    const spy = jest.spyOn(Milestone, 'create').mockRejectedValueOnce(new Error('disk full'));
+    const res = await add(token, project);
+    spy.mockRestore();
+    expect(res.status).toBe(500);
     expect((await Project.findByPk(project.id)).lastGateNumber).toBe(0);
+    expect((await add(token, project)).body.data.gateCode).toBe('GATE-01');
   });
 
   test('a completed milestone needs its actual date, up to today in India time', async () => {
@@ -217,6 +221,24 @@ describe('PUT and DELETE /api/projects/:projectId/milestones/:milestoneId', () =
     expect(foreign.status).toBe(404);
     expect(foreign.body).toEqual(errorBody('NOT_FOUND'));
     expect(await Milestone.findByPk(body.data.id)).not.toBeNull();
+  });
+
+  test.each([
+    ['name', { name: '' }, mm.name.required],
+    ['plannedDate', { plannedDate: '2027-13-01' }, mm.plannedDate.invalid],
+    ['status', { status: undefined }, mm.status.invalid],
+    ['actualDate', { status: 'completed' }, mm.actualDate.required],
+    ['actualDate', { actualDate: '2026-12-01' }, mm.actualDate.notAllowed],
+    ['gateNumber', { gateNumber: 9 }, commonMessages.unknownField],
+  ])('edit validation %s: %j', async (field, changes, message) => {
+    const { token, project } = await setUp();
+    const { body } = await add(token, project);
+    const res = await api
+      .call(token)
+      .put(url(project, body.data.id))
+      .send({ ...FORM, ...changes });
+    expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message] }));
+    expect((await Milestone.findByPk(body.data.id)).name).toBe(FORM.name);
   });
 
   test('wrong ids get the shared message', async () => {

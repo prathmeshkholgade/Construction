@@ -12,14 +12,14 @@ A user with `partners.manage` adds people to a partner on a project: one of its 
 
 ## Acceptance criteria
 
-GET `.../partners/:partnerId/contacts/available` lists the partner's contacts not assigned on this project, by full name
-POST `.../partners/:partnerId/members` with `contactId` or `contact` and `projectRole` returns 201 with the Member
-A contact of another partner is a 422 on `contactId` (`invalid`); one already assigned is a 422 on `contactId` (`alreadyAssigned`), also when two requests race
-A new contact whose email the partner already has is a 422 on `contact.email` (`emailTaken`)
-Adding while the partner is inactive here is a 409 `PROJECT_PARTNER_INACTIVE` with `partnerMessages.inactiveOnProject`
-PUT `.../members/:memberId` saves the contact details and project role; the details change on every project of the partner
-PATCH `.../members/:memberId/status` sets active or inactive; editing and status changes still work while the partner is inactive
-A member of another project partner is a 404
+- [x] GET `.../partners/:partnerId/contacts/available` lists the partner's contacts not assigned on this project, by full name
+- [x] POST `.../partners/:partnerId/members` with `contactId` or `contact` and `projectRole` returns 201 with the Member
+- [x] A contact of another partner is a 422 on `contactId` (`invalid`); one already assigned is a 422 on `contactId` (`alreadyAssigned`), also when two requests race
+- [x] A new contact whose email the partner already has is a 422 on `contact.email` (`emailTaken`)
+- [x] Adding while the partner is inactive here is a 409 `PROJECT_PARTNER_INACTIVE` with `partnerMessages.inactiveOnProject`
+- [x] PUT `.../members/:memberId` saves the contact details and project role; the details change on every project of the partner
+- [x] PATCH `.../members/:memberId/status` sets active or inactive; editing and status changes still work while the partner is inactive
+- [x] A member of another project partner is a 404
 - [x] Permissions: Super Administrator, Administrator and Project Manager may do all of this (`partners.manage`); a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md

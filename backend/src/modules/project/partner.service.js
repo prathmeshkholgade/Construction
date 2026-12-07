@@ -49,6 +49,16 @@ function nameTaken(existingPartnerId) {
   });
 }
 
+/**
+ * A duplicate on the partner name, caught after the transaction, becomes the contract's 422 with
+ * the existing partner's id; any other error is returned unchanged.
+ */
+async function withExistingPartner(error, organizationId, name) {
+  if (duplicateKeyName(error) !== 'uq_partners_organization_id_name') return error;
+  const sameName = await partnerRepository.findPartnerByName(organizationId, name);
+  return nameTaken(sameName?.id ?? null);
+}
+
 /** Saves the primary contact's assignment on the project, active, with its optional role. */
 function assignPrimary(projectPartner, contactId, projectRole, transaction) {
   return partnerRepository.createAssignedPerson(
@@ -115,7 +125,9 @@ export async function createPartner({ organizationId, user }, projectId, fields)
     );
   } catch (error) {
     // After three duplicate keys in a row; the name check inside the lock normally answers first.
-    throw toDuplicateFieldError(error);
+    throw toDuplicateFieldError(
+      await withExistingPartner(error, organizationId, partnerFields.name),
+    );
   }
 }
 
@@ -230,13 +242,8 @@ export async function updatePartner(organizationId, projectId, partnerId, fields
     });
   } catch (error) {
     // A name saved by someone else between the check and the update: find whose it is.
-    if (duplicateKeyName(error) === 'uq_partners_organization_id_name') {
-      const sameName = await partnerRepository.findPartnerByName(
-        organizationId,
-        partnerFields.name,
-      );
-      throw nameTaken(sameName?.id ?? null);
-    }
+    const nameError = await withExistingPartner(error, organizationId, partnerFields.name);
+    if (nameError !== error) throw nameError;
     throw toDuplicateFieldError(error, {
       fields: { uq_partner_contacts_partner_id_email: 'primaryContact.email' },
     });

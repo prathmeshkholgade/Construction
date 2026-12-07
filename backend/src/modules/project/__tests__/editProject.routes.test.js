@@ -131,6 +131,8 @@ describe('PUT /api/projects/:id', () => {
       ['expectedCompletionDate', '2026-12-09', pm.expectedCompletionDate.beforeStart],
       ['clientName', 'a'.repeat(151), pm.clientName.max],
       ['projectManagerName', 'a'.repeat(101), pm.projectManagerName.max],
+      ['clientName', 5, pm.clientName.invalid],
+      ['projectManagerName', 5, pm.projectManagerName.invalid],
       ['executionStage', 'demolition', pm.executionStage.invalid],
       ['status', undefined, pm.status.invalid],
     ])('%s = %j', async (field, value, message) => {

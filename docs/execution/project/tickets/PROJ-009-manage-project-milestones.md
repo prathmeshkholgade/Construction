@@ -12,12 +12,12 @@ Anyone who can view the project gets its milestones by planned date, then gate c
 
 ## Acceptance criteria
 
-GET `/projects/:projectId/milestones` lists by planned date, then gate code; `meta.total`
-POST returns 201 with the next gate code under a lock on the project row; ten at once get ten codes without a gap
-After deleting the highest gate, the next milestone gets a new number, not the deleted one
-Adding a milestone does not change the project's `updated_at`
-PUT saves every field but never the gate code; DELETE returns 200 `null`
-Actual date: required when Completed, empty otherwise, not after today in India time (`todayIn()`)
+- [x] GET `/projects/:projectId/milestones` lists by planned date, then gate code; `meta.total`
+- [x] POST returns 201 with the next gate code under a lock on the project row; ten at once get ten codes without a gap
+- [x] After deleting the highest gate, the next milestone gets a new number, not the deleted one
+- [x] Adding a milestone does not change the project's `updated_at`
+- [x] PUT saves every field but never the gate code; DELETE returns 200 `null`
+- [x] Actual date: required when Completed, empty otherwise, not after today in India time (`todayIn()`)
 - [x] Permissions: anyone with `projects.view` may read; Super Administrator, Administrator and Project Manager may change (`milestones.manage`); a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md

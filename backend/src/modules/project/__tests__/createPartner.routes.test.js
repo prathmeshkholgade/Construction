@@ -159,6 +159,23 @@ describe('POST /api/projects/:projectId/partners/new', () => {
     },
   );
 
+  test('when the name check misses three times, the key still answers with the existing id', async () => {
+    const { token, project, organization, owner } = await setUp();
+    const existing = await createPartner(undefined, organization, owner, { name: 'Apex Builders' });
+    // The check inside the lock finds nothing three times, so each attempt hits the unique key.
+    const spy = jest
+      .spyOn(Partner, 'findOne')
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
+    const res = await add(token, project);
+    spy.mockRestore();
+    expect(res.status).toBe(422);
+    expect(res.body.error.fields).toEqual({ name: [pm.name.taken] });
+    expect(res.body.error.details).toEqual({ existingPartnerId: existing.id });
+    expect(await partnersOf(organization)).toBe(1);
+  });
+
   test('the same name in another organization is allowed', async () => {
     const other = await setUp();
     await add(other.token, other.project);
@@ -215,6 +232,9 @@ describe('POST /api/projects/:projectId/partners/new', () => {
       ['city', { city: 'a'.repeat(101) }, pm.city.max],
       ['country', { country: 'Atlantis' }, pm.country.invalid],
       ['registeredAddress', { registeredAddress: 'a'.repeat(256) }, pm.registeredAddress.max],
+      ['registeredAddress', { registeredAddress: 5 }, pm.registeredAddress.invalid],
+      ['phoneCountry', { phoneCountry: undefined }, am.phoneCountry.invalid],
+      ['email', { email: `${'a'.repeat(250)}@x.test` }, [am.email.max, am.email.invalid]],
       ['partnerRole', { partnerRole: 'owner' }, pm.partnerRole.invalid],
       ['primaryContact', { primaryContact: undefined }, pm.primaryContact.required],
       ['primaryContact.fullName', contact({ fullName: '' }), cm.fullName.required],
@@ -222,11 +242,18 @@ describe('POST /api/projects/:projectId/partners/new', () => {
       ['primaryContact.email', contact({ email: 'x' }), am.email.invalid],
       ['primaryContact.designation', contact({ designation: 'a'.repeat(101) }), cm.designation.max],
       ['primaryContact.projectRole', contact({ projectRole: 'a'.repeat(101) }), cm.projectRole.max],
+      ['primaryContact.projectRole', contact({ projectRole: 5 }), cm.projectRole.invalid],
+      ['primaryContact.designation', contact({ designation: 5 }), cm.designation.invalid],
+      [
+        'primaryContact.phoneCountry',
+        contact({ phoneNumber: '9876543210' }),
+        am.phoneCountry.invalid,
+      ],
     ])('%s: %j', async (field, changes, message) => {
       const { token, project, organization } = await setUp();
       const res = await add(token, project, { ...FORM, ...changes });
       expect(res.status).toBe(422);
-      expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message] }));
+      expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message].flat() }));
       expect(await partnersOf(organization)).toBe(0);
     });
   });

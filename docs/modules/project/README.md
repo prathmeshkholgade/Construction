@@ -173,7 +173,7 @@ All paths start with `/api`. Bodies are JSON. `:partnerId` is the partner's id: 
 
 The 422 messages named above are `partnerMessages` and `partnerContactMessages` keys. Each is returned in `error.fields` under the field path shown, so the form shows it under that field.
 
-- **Unique keys become field errors:** `uq_partners_organization_id_name` → `name`, `uq_partner_contacts_partner_id_email` → the contact's `email`, `uq_project_partners_project_id_partner_id` → `partnerId`, `uq_assigned_people_project_partner_id_partner_contact_id` → `contactId`. The services check first and keep the key as the safety net for two requests at once.
+- **Unique keys become field errors:** `uq_partners_organization_id_name` → `name`, `uq_partner_contacts_partner_id_email` → the contact's `email`, `uq_project_partners_project_id_partner_id` → `partnerId`, `uq_assigned_people_project_partner_id_partner_contact_id` → `contactId`. The services check the name, the partner on the project and the assigned contact first, under a row lock, and keep the key as the safety net for two requests at once. A contact email is checked only by its key: the 422 is the same.
 - **Name already used:** the 422 also carries the existing partner's id (it is the same organization's data, so nothing leaks):
 
   ```json

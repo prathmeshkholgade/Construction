@@ -12,11 +12,11 @@ A user with `partners.manage` adds a firm that is not yet a partner: the partner
 
 ## Acceptance criteria
 
-POST `/projects/:projectId/partners/new` returns 201 with the Partner detail; the partner is active on this project and its primary contact is an active member
-Any failure saves nothing (no partner without its primary contact, no contact without its partner)
-Ten requests at the same moment in one organization get ten different codes without a gap; another organization starts at `PTR-001`
-A name already used in the organization (ignoring case and accents) is a 422 on `name` with `partnerMessages.name.taken` and `error.details.existingPartnerId`
-The organization and creator come from the token, never from the body
+- [x] POST `/projects/:projectId/partners/new` returns 201 with the Partner detail; the partner is active on this project and its primary contact is an active member
+- [x] Any failure saves nothing (no partner without its primary contact, no contact without its partner)
+- [x] Ten requests at the same moment in one organization get ten different codes without a gap; another organization starts at `PTR-001`
+- [x] A name already used in the organization (ignoring case and accents) is a 422 on `name` with `partnerMessages.name.taken` and `error.details.existingPartnerId`
+- [x] The organization and creator come from the token, never from the body
 - [x] Permissions: Super Administrator, Administrator and Project Manager may add (`partners.manage`); a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md

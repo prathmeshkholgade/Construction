@@ -17,9 +17,20 @@ const presentContact = ({ id, fullName, email, designation }) => ({
 const contactIdError = (message) =>
   new ExpressError('VALIDATION_ERROR', { fields: { contactId: [message] } });
 
-/** The project partner, 404 when the project or the partner is not ours or not on the project. */
+/**
+ * The project partner, 404 when the project or the partner is not ours or not on the project.
+ * In a transaction the partner row is locked first, then the project partner row: the same order
+ * as Edit Organization and Choose an organization, so they wait for each other instead of
+ * deadlocking (a contact insert or update checks its key to the partner row).
+ */
 async function requireProjectPartner(organizationId, projectId, partnerId, transaction) {
   await requireProject(organizationId, projectId, transaction);
+  if (
+    transaction &&
+    !(await memberRepository.lockPartner(organizationId, partnerId, transaction))
+  ) {
+    throw new ExpressError('NOT_FOUND');
+  }
   const projectPartner = await memberRepository.findProjectPartner(
     organizationId,
     projectId,

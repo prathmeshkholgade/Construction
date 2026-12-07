@@ -12,9 +12,9 @@ A user with `partners.manage` makes a partner inactive on one project, and activ
 
 ## Acceptance criteria
 
-PATCH `/projects/:projectId/partners/:partnerId/status` sets active or inactive and returns the Partner row
-The same partner on another project keeps its status; members keep theirs
-Sending the current status again is a 200 without change
+- [x] PATCH `/projects/:projectId/partners/:partnerId/status` sets active or inactive and returns the Partner row
+- [x] The same partner on another project keeps its status; members keep theirs
+- [x] Sending the current status again is a 200 without change
 - [x] Permissions: Super Administrator, Administrator and Project Manager may change it (`partners.manage`); a user without it gets 403 `FORBIDDEN`
 - [x] Organization scoping: a project, partner, contact or milestone of another organization, or one that does not exist, is a 404 `NOT_FOUND`
 - [x] Validation parity: every rule of the shared schema used here returns the same shared message in `error.fields` (supertest), listed in TEST-CASES.md
