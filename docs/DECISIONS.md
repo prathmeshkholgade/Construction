@@ -306,7 +306,7 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 
 ## DEC-041: Dependencies are stored and flagged, never enforced
 
-- Status: Accepted
+- Status: Accepted. Amended by DEC-046 (2026-12-07): a sub-activity's own save that breaks its predecessors is refused.
 - Date: 2026-12-07
 - Context: Figma shows predecessors with a type ("(SS)") and links on the Gantt. A scheduler could refuse broken dates or move successors by itself.
 - Decision: A dependency links a predecessor sub-activity to a successor of the same project, with a type (FS, SS, FF, SF) and a lag of -365 to 365 working days. No link to itself, one per pair, no cycles (refused by the server). Dates are always what the user saved: a dependency whose dates do not hold is flagged as a conflict, and nothing moves automatically. There is no critical path calculation and no baseline.
@@ -353,3 +353,16 @@ Use one entry per meaningful decision that changes more than one module. Decisio
 - Decision: A plan has activities and sub-activities, nothing deeper. An activity is a named group; its dates and cost are computed from its sub-activities. Every activity and sub-activity gets a code `ACT-001`… per project from one counter, never reused after a delete. The outline number ("1.3") is the current position and is not stored. A project has at most 200 activities and 2,000 sub-activities, loaded whole in one request.
 - Alternatives considered: Any depth (Figma shows two). Outline numbers as the only identifier (they change on every reorder). Separate counters for the two levels (two code styles for one concept).
 - Consequences/trade-offs: Codes have gaps after deletes. Later modules link to sub-activities by id and show their code. Raising the limits later needs a check of the response size and of the cycle check's time.
+
+## DEC-046: A sub-activity's own save may not break its predecessors; a predecessor's save is never refused
+
+- Status: Accepted
+- Date: 2026-12-07
+- Context: The product owner approved the contract's conflict rules (C1) and clarified them. DEC-041 refused nothing; the product owner wants a planner who sets a sub-activity's own dates or predecessors to respect them, while a predecessor can still move freely.
+- Decision:
+  - The lag counts working days, Monday to Saturday, like the dates.
+  - When a predecessor's dates change so that a successor no longer fits, the predecessor's save is accepted, the successor is not moved, and the successor is shown as a conflict: red on the Gantt and flagged in the list, the form and the drawer.
+  - A sub-activity's own save is refused (422) when its own dates would break one of its predecessors. The message is under the date to fix and names the predecessor, its type and the earliest allowed date ("ACT-002 (FS) needs this to start on or after 15 Oct 2026").
+  - The earliest date per dependency type is the shared `dependencyLimit` (contract C1), used by the API, the form and the conflict flags.
+- Alternatives considered: Refusing nothing (DEC-041 as written: a planner could save dates that break the plan on purpose). Refusing a predecessor's save too (moving a predecessor would need every successor moved first). Moving successors by themselves (silent bulk changes to approved plans).
+- Consequences/trade-offs: A plan can still hold conflicts, but only ones caused by a predecessor moving later. Which own saves are checked is assumption C9 in the planning spec. Excel import rows are own saves too (build stage 3).

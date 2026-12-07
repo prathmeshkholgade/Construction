@@ -1,6 +1,6 @@
 # Planning & Scheduling (activities, sub-activities, dependencies, Gantt)
 
-Status: scope (stage 1) answered by the product owner on 2026-12-07 (20 questions in 5 rounds, all as recommended except question 5: no self-approval). The assumptions A1 to A6 at the end were approved with the database on 2026-12-07. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-039 to DEC-045. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md). Tables: [db.md](db.md) (stage 3).
+Status: scope (stage 1) answered by the product owner on 2026-12-07 (20 questions in 5 rounds, all as recommended except question 5: no self-approval). The assumptions A1 to A6 at the end were approved with the database on 2026-12-07. Decisions that affect other modules: [DECISIONS.md](../../DECISIONS.md) DEC-039 to DEC-046. Terms: [GLOSSARY.md](../../../GLOSSARY.md). Screens: [figma.md](figma.md). Tables: [db.md](db.md) (stage 3).
 
 ## Purpose and users
 
@@ -131,10 +131,12 @@ A new library (Excel reading, Gantt) needs the product owner's approval before i
 
 - A **dependency** links a **predecessor** sub-activity to a **successor** sub-activity of the same project, with a **type** and a **lag** (DEC-041):
   - FS (finish to start), SS (start to start), FF (finish to finish), SF (start to finish).
-  - Lag: whole working days, from -365 to 365; negative is a lead.
+  - Lag: whole working days (Monday to Saturday, like the dates), from -365 to 365; negative is a lead.
 - Not to itself, at most one dependency per pair, no cycles. The server refuses a cycle and names it.
 - At most 20 predecessors per sub-activity. Predecessors are part of the successor's planned fields.
-- **Conflicts are flagged, not enforced:** dates are always what the user saved. A dependency whose dates do not hold is shown as a conflict (red link on the Gantt, a warning in the list, form and drawer). Nothing moves automatically.
+- **The earliest date** a predecessor allows (contract C1): FS: the successor starts on or after the working day after the predecessor's finish, plus the lag; SS: starts on or after the predecessor's start, plus the lag; FF: finishes on or after the predecessor's finish, plus the lag; SF: finishes on or after the working day before the predecessor's start, plus the lag. A sub-activity without dates has no limit and sets none.
+- **A sub-activity's own save may not break its predecessors (DEC-046):** saving dates or predecessors that break one of its predecessors is refused, with the message under the date to fix: "ACT-002 (FS) needs this to start on or after 15 Oct 2026".
+- **A predecessor's save is never refused because of its successors (DEC-046):** when a predecessor moves so that a successor no longer fits, the save is accepted, the successor is **not moved**, and the successor is shown as a **conflict**: a red link and bar on the Gantt, and a warning in the list, the form and the drawer ("Conflict with ACT-002 (FS)"). The planner fixes it by saving the successor with new dates.
 - Deleting a sub-activity deletes its dependencies on both sides.
 
 ### Gantt (build stage 2)
@@ -183,7 +185,7 @@ Designed in stage 3, approved and migrated on 2026-12-07: [db.md](db.md).
 
 ## Interfaces
 
-**Contract written in stage 4 (2026-12-07), waiting for the product owner's approval.** Schemas, messages and helpers are in `shared/` and tested there: `schemas/planning.schema.js`, `messages/planning.messages.js`, `planningDates.js`, `constants/planning.constants.js`. Contract assumptions C1 to C8 are at the end of this section.
+**Contract written in stage 4 and approved by the product owner on 2026-12-07** (C1 to C8, with the clarifications recorded in C1, C8 and DEC-046; C9 waits for approval with stage 5). Schemas, messages and helpers are in `shared/` and tested there: `schemas/planning.schema.js`, `messages/planning.messages.js`, `planningDates.js`, `constants/planning.constants.js`. Contract assumptions are at the end of this section.
 
 - **Own router.** Every endpoint lives in `backend/src/modules/planning/` (routes, controller, service, repository, tests). Its router (`Router({ mergeParams: true })`) is mounted at **`/api/projects/:projectId/plan`** with one added line in `backend/src/routes/index.js`, above the `/projects` line, as Project Structure's (the `/projects` router runs `authenticate` for every path before it passes a request on).
 - Every route uses `authenticate`, then `authorize(<permission>)`. The service first loads the project by `:projectId` **and** `req.auth.organizationId`; a project of another organization, or one that does not exist, is a 404 `NOT_FOUND` (DEC-002, DEC-012). An activity or sub-activity that is not in this project's plan is a 404 too. Missing permission is a 403 `FORBIDDEN`. Success and error bodies are those of `.claude/rules/backend.md` and `.claude/rules/validation.md`.
@@ -214,7 +216,7 @@ All paths start with `/api/projects/:projectId/plan`. Params: `planParamsSchema`
 
 Checks are made in this order, so one request gets one answer: project (404), sub-activity (404), self-approval, Pending, `planChanged`.
 
-**Build stage 2 (dependencies and Gantt):** no new endpoint. The Sub Activity form sends `predecessors` with PUT `/sub-activities/:subActivityId`: the whole list in order (0 to 20 of `{ predecessorId, type, lagDays }`, `type` FS by default, `lagDays` 0 by default). Left out, the predecessors do not change. A change of the list is a change to a planned field. Errors: 422 on `predecessors.<n>.predecessorId`: `self` (the sub-activity itself) or `notInPlan` (not a sub-activity of this project's plan); on `predecessors`: `cycle(codes)`, the loop named by codes, checked on the whole plan under the plan lock. Conflicts are computed, not stored: the API and the browser use the shared `hasDependencyConflict`.
+**Build stage 2 (dependencies and Gantt):** no new endpoint. The Sub Activity form sends `predecessors` with PUT `/sub-activities/:subActivityId`: the whole list in order (0 to 20 of `{ predecessorId, type, lagDays }`, `type` FS by default, `lagDays` 0 by default). Left out, the predecessors do not change. A change of the list is a change to a planned field. Errors: 422 on `predecessors.<n>.predecessorId`: `self` (the sub-activity itself) or `notInPlan` (not a sub-activity of this project's plan); on `predecessors`: `cycle(codes)`, the loop named by codes, checked on the whole plan under the plan lock; on `plannedStart` / `plannedFinish`: `breaksPredecessor(code, typeLabel, date)` when the saved dates break one of its predecessors (DEC-046, C9), the date formatted with `formatPlanDate`, the first broken predecessor in list order per date. Saving a predecessor is never refused because of its successors. Conflicts are computed, not stored: the API and the browser use the shared `dependencyLimit` and `hasDependencyConflict`.
 
 **Build stage 3 (Excel import), outline only:** `GET /import/template` (the `.xlsx` template), `POST /import/check` (multipart `file`, `.xlsx`, at most 25 MB: answers the errors per row and column, or a preview; saves nothing), `POST /import` (the same file again, checked again, imported all or nothing). All need `planning.manage`. The row rules, their messages and the answer shapes are written with build stage 3, after the product owner approves the Excel library.
 
@@ -249,16 +251,24 @@ No new endpoint: the Sub Activity form and the Assign dialog read other modules'
 - **Approved edit warning:** before saving a change to an Approved sub-activity, the form asks for confirmation (figma.md, "Change an approved sub-activity"). The API does not ask.
 - **Unique keys as field errors:** `uq_activity_locations_sub_activity_id_structure_item_id` → `structureItemIds.<n>` (Joi refuses repeats first), `uq_activity_dependencies_successor_id_predecessor_id` → `predecessors.<n>.predecessorId` (Joi first). The code keys are never hit by input: codes come from the counter under the plan lock.
 
-### Contract assumptions (to approve with stage 4)
+### Contract assumptions (approved 2026-12-07)
 
-- C1. **Dependency conflict rules** (shared `hasDependencyConflict`, build stage 2), lag in working days, the successor may always be later: FS: successor start ≥ the working day after the predecessor's finish + lag; SS: successor start ≥ predecessor start + lag; FF: successor finish ≥ predecessor finish + lag; SF: successor finish ≥ the working day before the predecessor's start + lag. A sub-activity without dates has no conflict.
+The product owner approved C1 to C8 on 2026-12-07, with two clarifications to C1 (DEC-046) and one to C8. C9 follows from the clarifications and waits for approval with stage 5.
+
+- C1. **Dependency rules** (shared `dependencyLimit` and `hasDependencyConflict`, build stage 2), the successor may always be later: FS: successor start ≥ the working day after the predecessor's finish + lag; SS: successor start ≥ predecessor start + lag; FF: successor finish ≥ predecessor finish + lag; SF: successor finish ≥ the working day before the predecessor's start + lag. A sub-activity without dates has no conflict. Clarified by the product owner:
+  1. The lag counts working days (Monday to Saturday), like the dates.
+  2. A predecessor's save that puts a successor in conflict is accepted; the successor is not moved and is shown as a conflict (red on the Gantt, flagged in the list). Only a sub-activity's own save is refused when its own dates break its predecessors (DEC-046).
 - C2. **Stale approvals are refused:** approve and reject send the `lastEditedAt` the approver saw; if the plan changed since, 409 `planChanged`. Without it, an approver could approve a plan someone changed after they opened it.
 - C3. **Writes answer only what changed** (the new or changed objects, or the new order), not the whole plan, as Project Structure. After a 409 the browser loads the plan again.
 - C4. **The Sub Activity form sends every planned field each time** (PUT); an empty field clears it. `predecessors` is the exception: left out means unchanged, so build stage 1 needs no predecessor field.
 - C5. **The responsible organization is named by the partner's id**, as everywhere in the Project module's API; the service turns it into the project partner.
 - C6. **The plan carries only the latest decision per sub-activity;** the whole history is loaded when the review dialog opens (GET `/sub-activities/:subActivityId`).
 - C7. **An organization or person that became inactive stays** on a sub-activity that already has it (README); `notActive` is answered only when one is newly chosen.
-- C8. **Import is outlined only;** its rules and messages are written with build stage 3.
+- C8. **Import is outlined only;** its rules and messages are written with build stage 3. When build stage 3 starts, `exceljs` is proposed first as the Excel library (product owner, 2026-12-07); it is added only after approval.
+- C9. **Which own saves are checked (DEC-046), to approve with stage 5.** Recommended:
+  - The check runs on the Sub Activity form's save (and on each imported row, build stage 3) when that save **changes the planned dates or the predecessors**, and the result breaks one of its predecessors.
+  - A save that changes neither (for example the name or the cost of a sub-activity already in conflict because its predecessor moved) is accepted, and the sub-activity stays flagged, so unrelated fixes are never blocked.
+  - Locations, approve and reject never check dependencies. A conflicting Pending sub-activity can be approved; the review dialog shows the conflict.
 
 ## UI/design references
 
@@ -282,7 +292,7 @@ Figma file `j2uIqUaCMYu3hH2MWpWn0l`, section `2019:38220`. Page registry, shared
 - [ ] Nobody can approve or reject a sub-activity whose plan they last changed.
 - [ ] Changing a planned field of an Approved or Rejected sub-activity returns it to Pending; an Approved one cannot be deleted.
 - [ ] Locations can be assigned only from a published structure, at any level, up to 20; a linked structure item cannot be deleted in Project Structure.
-- [ ] Dependencies of the four types with a lag are saved, cycles are refused, and broken dependencies are flagged without moving any date.
+- [ ] Dependencies of the four types with a lag in working days are saved and cycles are refused. A sub-activity's own save that breaks its predecessors is refused; a predecessor's save is accepted and the successors it breaks are flagged as conflicts without moving any date.
 - [ ] The Gantt shows bars, activity roll-ups, links and conflicts, read-only.
 - [ ] An Excel file in our template is checked row by row and imported all or nothing.
 - [ ] Users without a permission do not see its buttons and get 403 `FORBIDDEN`; another organization's data is a 404.
@@ -299,7 +309,7 @@ Answers of the product owner, 2026-12-07 (stage 1):
 1. Two levels; activities roll up from sub-activities.
 2. Working days Monday to Saturday, no holidays yet.
 3. Dependency types FS, SS, FF, SF with a lag of -365 to 365 working days; no cycles.
-4. Broken dependencies are saved and flagged; nothing moves automatically.
+4. Broken dependencies are saved and flagged; nothing moves automatically. Clarified on 2026-12-07 (DEC-046): a sub-activity's own save that breaks its predecessors is refused.
 5. `planning.manage` and `planning.approve` for Super Administrator, Administrator and Project Manager; **nobody approves their own sub-activity** (changed from the recommendation).
 6. Editing an Approved sub-activity returns it to Pending.
 7. A Rejected one is edited and resubmitted; every decision is kept.

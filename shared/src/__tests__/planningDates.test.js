@@ -1,8 +1,10 @@
 import {
   addWorkingDays,
   countWorkingDays,
+  dependencyLimit,
   formatActivityCode,
   formatOutlineNumber,
+  formatPlanDate,
   hasDependencyConflict,
   isWorkingDay,
 } from '../index.js';
@@ -117,5 +119,50 @@ describe('hasDependencyConflict', () => {
     expect(() => hasDependencyConflict({ type: 'xx' }, predecessor, at(MONDAY))).toThrow(
       RangeError,
     );
+  });
+});
+
+describe('dependencyLimit (C1, DEC-046)', () => {
+  const predecessor = { plannedStart: MONDAY, plannedFinish: '2026-10-14' };
+
+  test.each([
+    ['fs', 0, 'plannedStart', '2026-10-15'],
+    ['ss', 0, 'plannedStart', MONDAY],
+    ['ff', 0, 'plannedFinish', '2026-10-14'],
+    ['sf', 0, 'plannedFinish', '2026-10-10'],
+  ])('%s with lag %i limits the successor %s from %s', (type, lagDays, field, date) => {
+    expect(dependencyLimit({ type, lagDays }, predecessor)).toEqual({ field, date });
+  });
+
+  test('the lag counts working days: Sundays are skipped', () => {
+    // FS from a Wednesday finish with lag 3: Thursday + 3 working days = Monday, over Sunday 18.
+    expect(dependencyLimit({ type: 'fs', lagDays: 3 }, predecessor)).toEqual({
+      field: 'plannedStart',
+      date: NEXT_MONDAY,
+    });
+    // SS with a lead of 1 from Monday 12: Saturday 10.
+    expect(dependencyLimit({ type: 'ss', lagDays: -1 }, predecessor).date).toBe('2026-10-10');
+  });
+
+  test('a predecessor without dates sets no limit', () => {
+    expect(dependencyLimit({ type: 'fs' }, { plannedStart: null, plannedFinish: null })).toBeNull();
+  });
+
+  test('a predecessor that moves later puts its successor in conflict', () => {
+    // The predecessor's own save is accepted; the successor is shown as a conflict (DEC-046).
+    const successor = { plannedStart: '2026-10-15', plannedFinish: '2026-10-16' };
+    expect(hasDependencyConflict({ type: 'fs' }, predecessor, successor)).toBe(false);
+    const moved = { plannedStart: MONDAY, plannedFinish: '2026-10-15' };
+    expect(hasDependencyConflict({ type: 'fs' }, moved, successor)).toBe(true);
+  });
+});
+
+describe('formatPlanDate', () => {
+  test.each([
+    ['2026-10-05', '05 Oct 2026'],
+    ['2027-01-31', '31 Jan 2027'],
+    ['2026-12-01', '01 Dec 2026'],
+  ])('%s is shown as %s', (text, shown) => {
+    expect(formatPlanDate(text)).toBe(shown);
   });
 });

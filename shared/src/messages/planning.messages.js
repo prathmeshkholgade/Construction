@@ -37,6 +37,9 @@ export const planningMessages = {
     invalid: 'Enter a valid planned start date',
     required: 'Enter a planned start date too',
     notWorkingDay: 'Planned start must be a working day (Monday to Saturday)',
+    /** From the API (DEC-046): this save would start the sub-activity before a predecessor allows. */
+    breaksPredecessor: (code, typeLabel, date) =>
+      `${code} (${typeLabel}) needs this to start on or after ${date}`,
   },
   plannedFinish: {
     invalid: 'Enter a valid planned finish date',
@@ -44,6 +47,9 @@ export const planningMessages = {
     notWorkingDay: 'Planned finish must be a working day (Monday to Saturday)',
     // Wording of the product owner (README, "Working days and dates").
     beforeStart: 'Finish date must be on or after start date.',
+    /** From the API (DEC-046): this save would finish the sub-activity before a predecessor allows. */
+    breaksPredecessor: (code, typeLabel, date) =>
+      `${code} (${typeLabel}) needs this to finish on or after ${date}`,
   },
   responsiblePartnerId: {
     invalid: 'Choose a responsible organization',

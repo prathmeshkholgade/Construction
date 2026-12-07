@@ -51,29 +51,55 @@ export const addWorkingDays = (text, n) => {
   return fromDay(day);
 };
 
+const planned = (side) => isCalendarDate(side?.plannedStart) && isCalendarDate(side?.plannedFinish);
+
 /**
- * True when a dependency's dates do not hold (a conflict: flagged, never enforced, DEC-041).
- * predecessor and successor: { plannedStart, plannedFinish }. A side without dates has no conflict.
- * The successor may always be later; it may not be earlier than:
- * - FS: the working day after the predecessor's finish, plus the lag;
- * - SS: the predecessor's start plus the lag;
- * - FF (finish): the predecessor's finish plus the lag;
- * - SF (finish): the working day before the predecessor's start, plus the lag.
+ * The earliest date a predecessor allows its successor, and which of the successor's dates it
+ * limits (contract C1). The lag counts working days, Monday to Saturday, like the dates:
+ * - FS: start, from the working day after the predecessor's finish, plus the lag;
+ * - SS: start, from the predecessor's start, plus the lag;
+ * - FF: finish, from the predecessor's finish, plus the lag;
+ * - SF: finish, from the working day before the predecessor's start, plus the lag.
+ * Null when the predecessor has no dates. The successor may always be later.
  */
-export const hasDependencyConflict = ({ type, lagDays = 0 }, predecessor, successor) => {
-  const planned = (side) =>
-    isCalendarDate(side?.plannedStart) && isCalendarDate(side?.plannedFinish);
-  if (!planned(predecessor) || !planned(successor)) return false;
+export const dependencyLimit = ({ type, lagDays = 0 }, predecessor) => {
+  if (!planned(predecessor)) return null;
   switch (type) {
     case 'fs':
-      return successor.plannedStart < addWorkingDays(predecessor.plannedFinish, lagDays + 1);
+      return {
+        field: 'plannedStart',
+        date: addWorkingDays(predecessor.plannedFinish, lagDays + 1),
+      };
     case 'ss':
-      return successor.plannedStart < addWorkingDays(predecessor.plannedStart, lagDays);
+      return { field: 'plannedStart', date: addWorkingDays(predecessor.plannedStart, lagDays) };
     case 'ff':
-      return successor.plannedFinish < addWorkingDays(predecessor.plannedFinish, lagDays);
+      return { field: 'plannedFinish', date: addWorkingDays(predecessor.plannedFinish, lagDays) };
     case 'sf':
-      return successor.plannedFinish < addWorkingDays(predecessor.plannedStart, lagDays - 1);
+      return {
+        field: 'plannedFinish',
+        date: addWorkingDays(predecessor.plannedStart, lagDays - 1),
+      };
     default:
       throw new RangeError(`Unknown dependency type: ${type}`);
   }
+};
+
+/**
+ * True when a dependency's dates do not hold: a conflict. predecessor and successor:
+ * { plannedStart, plannedFinish }; a side without dates has no conflict. A conflict caused by the
+ * predecessor's save is only shown; a sub-activity's own save that breaks its predecessors is
+ * refused (DEC-046).
+ */
+export const hasDependencyConflict = (dependency, predecessor, successor) => {
+  const limit = dependencyLimit(dependency, predecessor);
+  if (!limit || !planned(successor)) return false;
+  return successor[limit.field] < limit.date;
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-10-05" -> "05 Oct 2026", as dates are shown everywhere in the app. */
+export const formatPlanDate = (text) => {
+  const [year, month, day] = text.split('-');
+  return `${day} ${MONTHS[Number(month) - 1]} ${year}`;
 };

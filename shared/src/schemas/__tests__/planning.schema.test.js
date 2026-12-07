@@ -415,6 +415,15 @@ describe('API messages', () => {
     );
   });
 
+  test('a save that breaks a predecessor names it, its type and the earliest date', () => {
+    expect(m.plannedStart.breaksPredecessor('ACT-002', 'FS', '15 Oct 2026')).toBe(
+      'ACT-002 (FS) needs this to start on or after 15 Oct 2026',
+    );
+    expect(m.plannedFinish.breaksPredecessor('ACT-005', 'FF', '14 Oct 2026')).toBe(
+      'ACT-005 (FF) needs this to finish on or after 14 Oct 2026',
+    );
+  });
+
   test('a linked structure item counts its sub-activities', () => {
     expect(m.structureItemLinked(1)).toBe(
       'This item or an item below it is linked to 1 sub-activity. Remove it from their locations first',

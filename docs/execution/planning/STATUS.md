@@ -17,10 +17,13 @@ Last updated: 2026-12-07
   - tests `shared/src/schemas/__tests__/planning.schema.test.js` and `shared/src/__tests__/planningDates.test.js` (PLAN-TC-018 to 030);
   - the API contract in `docs/modules/planning/README.md`, "Interfaces": router `/api/projects/:projectId/plan`, 13 endpoints for build stage 1, predecessors on the same PUT for stage 2, the import outline for stage 3, the Project Structure delete answer (DEC-043), the objects, and contract assumptions C1 to C8.
 
+- Stage 4 approved on 2026-12-07 (C1 to C8). C1 clarified by the product owner and recorded as DEC-046 (amends DEC-041): lag in working days; a predecessor's save is never refused and its broken successors are only flagged; a sub-activity's own save that breaks its predecessors is refused. Shared helpers `dependencyLimit`, `formatPlanDate` and the `breaksPredecessor` messages added with tests (PLAN-TC-031 to 034). C8: `exceljs` is proposed first when build stage 3 starts (PLAN-Q-002).
+- Stage 5 (Tickets) written on 2026-12-07, **waiting for the product owner's approval**: PLAN-001 to PLAN-028 in `tickets/`, the board with blocking edges, the order and the sub-agent pairs (DEC-039); questions PLAN-Q-001 (Gantt library or hand-built) and PLAN-Q-002 (exceljs), asked when their build stage starts; assumption C9 (which own saves check dependencies) to approve with the tickets.
+
 ## Next actions
 
-- Product owner: approve stage 4, including C1 to C8 (C1: conflict date rules; C2: stale approvals refused with `planChanged`).
-- After approval: stage 5, tickets (`/to-tickets`), in the build order below.
+- Product owner: approve the tickets and C9.
+- After approval: build stage 1 starts with PLAN-001 and PLAN-010 in this session, then the pairs on the board.
 
 ## Dev-only second approver (product owner, 2026-12-07)
 
@@ -36,12 +39,13 @@ DEC-042 forbids the last editor from approving a sub-activity, and auth has no i
 When `testing` (or another module) changes these, merge by hand and keep both sides:
 
 - **D1 indexes on other modules' tables** (migration `20261207100200-add-planning-targets-to-project-tables`): `uq_project_partners_id_project_id`, `uq_assigned_people_id_project_partner_id`, `uq_project_structures_id_project_id`. The matching index lines were added to `projectPartner.model.js`, `assignedPerson.model.js` and `projectStructure.model.js` (Project and Project Structure modules' files).
-- **Project Structure delete check** (DEC-043, a later PLAN ticket): Project Structure's item delete must count `activity_locations` links in the branch and answer 409 before the RESTRICT key fires. This edits the Project Structure service and its messages.
+- **Project Structure delete check** (DEC-043, PLAN-009): Project Structure's item delete must count `activity_locations` links in the branch and answer 409 before the RESTRICT key fires. This edits the Project Structure service; the message is `planningMessages.structureItemLinked`.
 - `backend/src/models/__tests__/schema.test.js`: 8 planning lines in the composite key list.
 - `backend/src/models/index.js`: the appended "Planning & Scheduling module" block.
 - `shared/src/index.js` (the planning block: constants, messages, `planningDates.js`, schema exports) and `shared/src/constants/auth.constants.js` (`planningManage`, `planningApprove` in `PERMISSIONS`).
 - `backend/package.json`: script `dev:second-approver`.
-- `docs/database/SCHEMA.md`, `docs/DECISIONS.md` (DEC-039 to DEC-045), `GLOSSARY.md` ("Planning" section).
+- Planned: `backend/src/routes/index.js` (PLAN-001's router line), and by PLAN-010 the frontend route paths, routes, store, API endpoints and the app layout's sidebar (the "Planning & Scheduling" entry becomes a link).
+- `docs/database/SCHEMA.md`, `docs/DECISIONS.md` (DEC-039 to DEC-046, and the "Amended by DEC-046" line on DEC-041), `GLOSSARY.md` ("Planning" section).
 
 ## Build order (product owner, 2026-12-07)
 

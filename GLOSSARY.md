@@ -249,8 +249,8 @@ The sub-activity a dependency points to.
 Which ends of the two sub-activities a dependency ties together: finish to start (FS), start to start (SS), finish to finish (FF) or start to finish (SF).
 
 **Lag**:
-The number of working days added between the two ends of a dependency. A negative lag is a lead.
+The number of working days (Monday to Saturday) added between the two ends of a dependency. A negative lag is a lead.
 
 **Conflict**:
-A dependency whose saved dates do not hold. It is shown, never fixed automatically.
+A dependency whose saved dates do not hold, because its predecessor was moved later. It is shown, never fixed automatically. A sub-activity's own save cannot create one: it is refused (DEC-046).
 _Avoid_: Violation, error
