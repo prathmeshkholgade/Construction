@@ -47,3 +47,7 @@ export async function moveItem(req, res) {
   const { projectId, itemId } = req.validated.params;
   sendSuccess(res, await service.moveItem(req.auth, projectId, itemId, req.validated.body));
 }
+
+export async function publish(req, res) {
+  sendSuccess(res, await service.publish(req.auth, req.validated.params.projectId));
+}

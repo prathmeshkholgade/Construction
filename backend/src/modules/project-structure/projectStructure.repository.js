@@ -233,3 +233,10 @@ export function savePositions(projectStructureId, ids, transaction) {
     },
   );
 }
+
+export function publishStructure(structure, userId, transaction) {
+  return structure.update(
+    { status: 'published', publishedAt: new Date(), publishedByUserId: userId },
+    { transaction },
+  );
+}

@@ -17,7 +17,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-005](tickets/PSTR-005-reorder-structure-item.md) | Move an item among its siblings | done (2026-12-07) | PSTR-002 |
 | [PSTR-006](tickets/PSTR-006-delete-structure-branch.md) | Delete an item and everything below it | done (2026-12-07) | PSTR-002 |
 | [PSTR-007](tickets/PSTR-007-generate-structure-items.md) | Generate many items at once | done (2026-12-07) | PSTR-002 |
-| [PSTR-008](tickets/PSTR-008-publish-structure.md) | Publish the structure | todo | PSTR-002 |
+| [PSTR-008](tickets/PSTR-008-publish-structure.md) | Publish the structure | done (2026-12-07) | PSTR-002 |
 | [PSTR-009](tickets/PSTR-009-build-module-screen-parts.md) | Build the screen parts used only by this module | blocked | PSTR-001, `feature/app-layout` in `testing` |
 | [PSTR-010](tickets/PSTR-010-structure-page.md) | Show the structure page: empty, editor and published | blocked | PSTR-001, PSTR-009 |
 | [PSTR-011](tickets/PSTR-011-add-and-edit-level-dialogs.md) | Add and edit items in the dialogs | blocked | PSTR-002, PSTR-003, PSTR-010 |

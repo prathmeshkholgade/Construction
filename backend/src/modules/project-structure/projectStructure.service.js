@@ -440,3 +440,18 @@ export function moveItem(auth, projectId, itemId, { position }) {
     return { parentId: item.parentId, itemIds: ids };
   });
 }
+
+/**
+ * Publishes the draft (README, "The structure"; DEC-035): records who and when, once. Already
+ * published: 200 with the current structure and nothing changes (product owner, 2026-12-07).
+ * A structure without items cannot be published.
+ */
+export function publish(auth, projectId) {
+  return withStructureLock(auth, projectId, {}, async ({ project, structure, transaction }) => {
+    if (structure?.status === 'published') return readStructure(project, structure, transaction);
+    const count = structure ? await repository.countItems(structure.id, transaction) : 0;
+    if (count === 0) throw conflict(m.publishEmpty);
+    await repository.publishStructure(structure, auth.user.id, transaction);
+    return readStructure(project, structure, transaction);
+  });
+}

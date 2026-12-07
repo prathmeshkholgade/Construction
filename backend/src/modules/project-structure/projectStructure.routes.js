@@ -74,3 +74,10 @@ projectStructureRoutes.patch(
   validate({ params: structureItemParamsSchema, body: moveStructureItemSchema }),
   asyncWrap(controller.moveItem),
 );
+
+projectStructureRoutes.post(
+  '/publish',
+  manage,
+  validate({ params: structureParamsSchema }),
+  asyncWrap(controller.publish),
+);

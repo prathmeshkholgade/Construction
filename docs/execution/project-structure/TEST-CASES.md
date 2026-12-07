@@ -123,6 +123,11 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-117 | PSTR-005 | Past the last sibling | integration | Floor to position 4 of 3 | 422 on position with positionOutOfRange | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-118 | PSTR-005 | Invalid position | integration | 0, 'up', missing | 422 on position with position.invalid | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
 | PSTR-TC-119 | PSTR-005 | Not found, permissions, organization | integration | Unknown id; Member; another organization | 404; 403; 404 | `backend/src/modules/project-structure/__tests__/moveItem.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-120 | PSTR-008 | Publish a draft | integration | Draft with 2 items, POST as Project Manager | 200 Structure published, publishedAt now; stored publisher = the manager; a Member now sees 2 items (before: 0) | `backend/src/modules/project-structure/__tests__/publish.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-121 | PSTR-008 | Publish again | integration | Structure published on 2026-12-01 by an Administrator | 200 with the current structure; publishedAt and publisher unchanged | `backend/src/modules/project-structure/__tests__/publish.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-122 | PSTR-008 | Changes after publishing | integration | Publish, then add an item | 201; still published, 2 items | `backend/src/modules/project-structure/__tests__/publish.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-123 | PSTR-008 | Empty structure | integration | No structure; a structure with no items | 409 CONFLICT with publishEmpty; no structure created; status stays draft | `backend/src/modules/project-structure/__tests__/publish.routes.test.js` | pass (2026-12-07) |
+| PSTR-TC-124 | PSTR-008 | Permissions and organization | integration | Member; another organization | 403; 404; still draft | `backend/src/modules/project-structure/__tests__/publish.routes.test.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
