@@ -55,6 +55,21 @@ export const setMemberStatus = callService(
   'project/setMemberStatus',
   projectService.setMemberStatus,
 );
+/** { projectId, values }. Resolves to the Milestone. */
+export const createMilestone = callService(
+  'project/createMilestone',
+  projectService.createMilestone,
+);
+/** { projectId, milestoneId, values }. Resolves to the Milestone. */
+export const updateMilestone = callService(
+  'project/updateMilestone',
+  projectService.updateMilestone,
+);
+/** { projectId, milestoneId }. */
+export const deleteMilestone = callService(
+  'project/deleteMilestone',
+  projectService.deleteMilestone,
+);
 
 const emptyList = () => ({
   projectId: null,

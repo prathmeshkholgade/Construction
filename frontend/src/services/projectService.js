@@ -100,3 +100,24 @@ export async function setMemberStatus({ projectId, partnerId, memberId, status }
   );
   return data.data;
 }
+
+/** Add Milestone. Resolves to the Milestone, with the next gate code. */
+export async function createMilestone({ projectId, values }) {
+  const { data } = await axiosClient.post(API_ENDPOINTS.projects.milestones(projectId), values);
+  return data.data;
+}
+
+/** Edit Milestone. The gate code does not change. Resolves to the Milestone. */
+export async function updateMilestone({ projectId, milestoneId, values }) {
+  const { data } = await axiosClient.put(
+    API_ENDPOINTS.projects.milestone(projectId, milestoneId),
+    values,
+  );
+  return data.data;
+}
+
+/** Deletes a milestone; its gate code is never given again. */
+export async function deleteMilestone({ projectId, milestoneId }) {
+  await axiosClient.delete(API_ENDPOINTS.projects.milestone(projectId, milestoneId));
+  return { milestoneId };
+}

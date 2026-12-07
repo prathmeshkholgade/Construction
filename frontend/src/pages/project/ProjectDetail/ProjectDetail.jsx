@@ -2,6 +2,10 @@ import { PERMISSIONS } from '@construction/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { ChooseOrganizationDialog } from '../../../components/project/ChooseOrganizationDialog.jsx';
+import {
+  DeleteMilestoneDialog,
+  MilestoneDialog,
+} from '../../../components/project/MilestoneDialogs.jsx';
 import { PartnerStatusDialog } from '../../../components/project/PartnerStatusDialog.jsx';
 import { useOpenProject } from '../../../hooks/useOpenProject.js';
 import { usePermission } from '../../../hooks/usePermission.js';
@@ -29,8 +33,8 @@ export function ProjectDetail() {
   const canEdit = usePermission(PERMISSIONS.projectsEdit);
   const canManagePartners = usePermission(PERMISSIONS.partnersManage);
   const canManageMilestones = usePermission(PERMISSIONS.milestonesManage);
-  // The dialog open over the page: 'chooseOrganization' (PROJ-013), { partner } to deactivate or
-  // activate a partner (PROJ-014); the milestone dialogs come with PROJ-017.
+  // The dialog open over the page: 'chooseOrganization', { partner } to deactivate or activate a
+  // partner, 'addMilestone', { editMilestone } or { deleteMilestone }.
   const [dialog, setDialog] = useState(null);
 
   const projectId = String(project.id);
@@ -46,6 +50,11 @@ export function ProjectDetail() {
     reloadPartners();
     reloadMilestones();
   }, [reloadPartners, reloadMilestones]);
+
+  const afterMilestoneChange = () => {
+    setDialog(null);
+    reloadMilestones();
+  };
 
   const current = (list) =>
     list.projectId === projectId ? list : { ...list, status: 'loading', items: [] };
@@ -66,6 +75,8 @@ export function ProjectDetail() {
         list={current(milestones)}
         canManage={canManageMilestones}
         onAdd={() => setDialog('addMilestone')}
+        onEdit={(milestone) => setDialog({ editMilestone: milestone })}
+        onDelete={(milestone) => setDialog({ deleteMilestone: milestone })}
         onRetry={reloadMilestones}
       />
       {dialog === 'chooseOrganization' && (
@@ -86,6 +97,22 @@ export function ProjectDetail() {
             setDialog(null);
             reloadPartners();
           }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {(dialog === 'addMilestone' || dialog?.editMilestone) && (
+        <MilestoneDialog
+          projectId={projectId}
+          milestone={dialog?.editMilestone}
+          onSaved={afterMilestoneChange}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog?.deleteMilestone && (
+        <DeleteMilestoneDialog
+          projectId={projectId}
+          milestone={dialog.deleteMilestone}
+          onDeleted={afterMilestoneChange}
           onCancel={() => setDialog(null)}
         />
       )}

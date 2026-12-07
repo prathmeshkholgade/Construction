@@ -53,8 +53,11 @@ const columns = [
   },
 ];
 
-/** The project's milestones, with the "Showing N of N" footer (design answers 5, 6 and 10). */
-export function MilestonesTable({ list, canManage, onAdd, onRetry }) {
+/**
+ * The project's milestones, with the "Showing N of N" footer (design answers 5, 6 and 10). With
+ * milestones.manage: "+ Add Milestone" and a row menu with Edit and Delete.
+ */
+export function MilestonesTable({ list, canManage, onAdd, onEdit, onDelete, onRetry }) {
   const { items, meta, status, error } = list;
   const total = meta?.total ?? items.length;
   return (
@@ -66,6 +69,17 @@ export function MilestonesTable({ list, canManage, onAdd, onRetry }) {
       actions={canManage && <HeaderAction onClick={onAdd}>+ Add Milestone</HeaderAction>}
       columns={columns}
       rows={items}
+      rowMenu={
+        canManage
+          ? (row) => ({
+              label: `Actions for ${row.name}`,
+              items: [
+                { label: 'Edit', onSelect: () => onEdit(row) },
+                { label: 'Delete', tone: 'danger', onSelect: () => onDelete(row) },
+              ],
+            })
+          : undefined
+      }
       isLoading={status === 'loading' || status === 'idle'}
       error={status === 'failed' ? error : null}
       onRetry={onRetry}
