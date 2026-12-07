@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react';
 import chevronLargeIcon from '../../assets/icons/chevron-down-large.svg';
+import chevronSmallIcon from '../../assets/icons/chevron-down-small.svg';
 
 const control =
   'w-full min-w-0 outline-none placeholder:text-placeholder focus-visible:ring-2 focus-visible:ring-primary aria-invalid:ring-2 aria-invalid:ring-danger';
 
-// Figma has four looks for the same fields. A page picks one with <FormLook value="...">.
+// Figma has six looks for the same fields. A page picks one with <FormLook value="...">.
 const LOOKS = {
   /** Log in, sign up and the pages based on them. Does not mark required fields. */
   auth: {
@@ -39,6 +40,25 @@ const LOOKS = {
     optional: 'ml-1 text-caption text-ink',
     optionalText: '(Optional)',
     chevron: chevronLargeIcon,
+  },
+  /** The forms inside the app, such as Add Organization (Figma 2057:46038): 40 px fields. */
+  app: {
+    field: 'gap-1',
+    label: 'text-action font-semibold text-text',
+    control: `${control} h-10 rounded-control bg-control-soft px-3 text-sm text-text shadow-control`,
+    textarea: `${control} rounded-xl bg-control-soft p-3 text-sm leading-[22px] text-text shadow-control`,
+    required: 'text-action font-bold text-destructive',
+    optional: 'ml-auto text-micro leading-4 text-placeholder',
+    optionalText: 'Optional',
+  },
+  /** The fields of the dialogs, such as Add Milestone (Figma 2019:35491): 44 px on the page color. */
+  dialog: {
+    field: 'gap-1.5',
+    label: 'text-action font-semibold text-text',
+    control: `${control} h-11 rounded-control bg-page px-3.5 text-cell text-text`,
+    textarea: `${control} rounded-control bg-page px-3.5 py-3 text-cell text-text`,
+    required: 'text-action font-bold text-destructive',
+    chevron: chevronSmallIcon,
   },
 };
 

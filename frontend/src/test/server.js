@@ -22,6 +22,13 @@ export const server = setupServer(
       data: { id: Number(params.id), code: 'PRJ-001', name: 'Example Project', status: 'planning' },
     }),
   ),
+  // The project page loads its partners and milestones: by default there are none.
+  http.get(apiUrl('/projects/:id/partners'), () =>
+    HttpResponse.json({ success: true, data: [], meta: { total: 0, activeCount: 0 } }),
+  ),
+  http.get(apiUrl('/projects/:id/milestones'), () =>
+    HttpResponse.json({ success: true, data: [], meta: { total: 0 } }),
+  ),
 );
 
 /** A response in the API's standard error shape; pass an entry of ERROR_CODES. */

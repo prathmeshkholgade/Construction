@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Op } from 'sequelize';
 import {
+  AssignedPerson,
   EmailVerificationCode,
+  Milestone,
   Organization,
   OrganizationMember,
+  Partner,
+  PartnerContact,
   Project,
+  ProjectPartner,
   User,
 } from '../models/index.js';
 import { inTransaction } from '../utils/inTransaction.js';
@@ -35,7 +40,20 @@ export function createCommittedUsers() {
         const ofThisFile = { email: { [Op.like]: `%@${domain}` } };
         const userId = await ids(User, ofThisFile);
         const organizationId = await ids(Organization, { ownerId: userId });
-        await deleteEach(Project, await ids(Project, { organizationId }));
+        // Project module rows first: every key is RESTRICT.
+        const projectId = await ids(Project, { organizationId });
+        const projectPartnerId = await ids(ProjectPartner, { projectId });
+        await deleteEach(AssignedPerson, await ids(AssignedPerson, { projectPartnerId }));
+        await deleteEach(ProjectPartner, projectPartnerId);
+        await deleteEach(Milestone, await ids(Milestone, { projectId }));
+        await deleteEach(Project, projectId);
+        const partnerId = await ids(Partner, { organizationId });
+        // The primary contact pointer closes a cycle: clear it before deleting contacts.
+        for (const id of partnerId) {
+          await Partner.update({ primaryContactId: null }, { where: { id }, transaction });
+        }
+        await deleteEach(PartnerContact, await ids(PartnerContact, { partnerId }));
+        await deleteEach(Partner, partnerId);
         await deleteEach(
           OrganizationMember,
           await ids(OrganizationMember, { [Op.or]: [{ organizationId }, { userId }] }),

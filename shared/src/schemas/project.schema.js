@@ -1,25 +1,23 @@
 import Joi from 'joi';
-import { PROJECT_TYPES } from '../constants/project.constants.js';
+import {
+  PROJECT_EXECUTION_STAGES,
+  PROJECT_STATUSES,
+  PROJECT_TYPES,
+} from '../constants/project.constants.js';
 import { valuesOf } from '../constants/valuesOf.js';
 import { LIMITS } from '../limits.js';
 import { projectMessages as m } from '../messages/project.messages.js';
-import { paginationKeys } from './common.schema.js';
-import { choice, optional, requiredLine } from './fields.js';
+import { idSchema, paginationKeys } from './common.schema.js';
+import {
+  calendarDate,
+  choice,
+  isCalendarDate,
+  optional,
+  optionalLine,
+  requiredLine,
+} from './fields.js';
 
 const { project } = LIMITS;
-
-// Dates stay text (YYYY-MM-DD), because a Date would move to another day in some time zones.
-const isCalendarDate = (text) => {
-  if (!/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/.test(text)) return false;
-  const date = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
-};
-
-const calendarDate = (message) =>
-  Joi.string()
-    .custom((value, helpers) => (isCalendarDate(value) ? value : helpers.error('date.invalid')))
-    .required()
-    .messages({ '*': message });
 
 export const createProjectSchema = Joi.object({
   name: requiredLine(project.name, m.name),
@@ -58,3 +56,13 @@ export const createProjectSchema = Joi.object({
 });
 
 export const listProjectsQuerySchema = Joi.object(paginationKeys);
+
+/** Edit Project: the create fields plus client, project manager, execution stage and status. */
+export const updateProjectSchema = createProjectSchema.keys({
+  clientName: optionalLine(project.clientName, m.clientName),
+  projectManagerName: optionalLine(project.projectManagerName, m.projectManagerName),
+  executionStage: choice(valuesOf(PROJECT_EXECUTION_STAGES), m.executionStage.invalid).required(),
+  status: choice(valuesOf(PROJECT_STATUSES), m.status.invalid).required(),
+});
+
+export const projectParamsSchema = Joi.object({ projectId: idSchema });

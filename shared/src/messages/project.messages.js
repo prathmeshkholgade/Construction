@@ -27,4 +27,15 @@ export const projectMessages = {
     invalid: 'Description must be text',
     max: `Description must be at most ${project.description} characters`,
   },
+  // Edit Project (docs/modules/project/README.md)
+  clientName: {
+    invalid: 'Project owner must be text',
+    max: `Project owner must be at most ${project.clientName} characters`,
+  },
+  projectManagerName: {
+    invalid: 'Project manager must be text',
+    max: `Project manager must be at most ${project.projectManagerName} characters`,
+  },
+  executionStage: { invalid: 'Select an execution stage' },
+  status: { invalid: 'Select a project status' },
 };

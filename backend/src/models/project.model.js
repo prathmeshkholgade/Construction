@@ -1,6 +1,7 @@
 import {
   CURRENCIES,
   LIMITS,
+  PROJECT_EXECUTION_STAGES,
   PROJECT_STATUSES,
   PROJECT_TYPES,
   valuesOf,
@@ -42,6 +43,19 @@ export function defineProject(sequelize) {
         defaultValue: 'planning',
       },
       progressPercent: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+      // Project module (docs/modules/project/db.md): free text (DEC-016) and the execution stage.
+      clientName: { type: DataTypes.STRING(LIMITS.project.clientName), allowNull: true },
+      projectManagerName: {
+        type: DataTypes.STRING(LIMITS.project.projectManagerName),
+        allowNull: true,
+      },
+      executionStage: {
+        type: DataTypes.ENUM(...valuesOf(PROJECT_EXECUTION_STAGES)),
+        allowNull: false,
+        defaultValue: 'planning',
+      },
+      // Gate counter: written only when a milestone is added, never by Edit Project.
+      lastGateNumber: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
     },
     {
       tableName: 'projects',
@@ -52,6 +66,7 @@ export function defineProject(sequelize) {
           fields: ['organization_id', 'code_number'],
         },
         { name: 'idx_projects_created_by_user_id', fields: ['created_by_user_id'] },
+        { name: 'uq_projects_id_organization_id', unique: true, fields: ['id', 'organization_id'] },
       ],
     },
   );
@@ -66,6 +81,18 @@ export function defineProject(sequelize) {
     Project.belongsTo(models.User, {
       as: 'createdBy',
       foreignKey: 'createdByUserId',
+      onDelete: 'RESTRICT',
+      onUpdate: 'RESTRICT',
+    });
+    Project.hasMany(models.ProjectPartner, {
+      as: 'projectPartners',
+      foreignKey: 'projectId',
+      onDelete: 'RESTRICT',
+      onUpdate: 'RESTRICT',
+    });
+    Project.hasMany(models.Milestone, {
+      as: 'milestones',
+      foreignKey: 'projectId',
       onDelete: 'RESTRICT',
       onUpdate: 'RESTRICT',
     });
