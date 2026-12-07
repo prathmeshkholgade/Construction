@@ -23,7 +23,8 @@ import { EditProject } from '../pages/project/EditProject/EditProject.jsx';
 import { EditOrganization } from '../pages/project/EditOrganization/EditOrganization.jsx';
 import { OrganizationDetail } from '../pages/project/OrganizationDetail/OrganizationDetail.jsx';
 import { ProjectDetail } from '../pages/project/ProjectDetail/ProjectDetail.jsx';
-import { ComingSoon } from '../pages/ComingSoon/ComingSoon.jsx';
+import { StructureEditorPage } from '../pages/project-structure/StructureEditorPage/StructureEditorPage.jsx';
+import { StructurePage } from '../pages/project-structure/StructurePage/StructurePage.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
 import { ProjectRoute } from './ProjectRoute.jsx';
@@ -68,11 +69,8 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.newPartner} element={<AddOrganization />} />
           <Route path={ROUTE_PATHS.partner} element={<OrganizationDetail />} />
           <Route path={ROUTE_PATHS.editPartner} element={<EditOrganization />} />
-          {/* A placeholder until the project-structure module replaces it. */}
-          <Route
-            path={ROUTE_PATHS.projectStructure}
-            element={<ComingSoon title="Project Structure" />}
-          />
+          <Route path={ROUTE_PATHS.projectStructure} element={<StructurePage />} />
+          <Route path={ROUTE_PATHS.projectStructureEdit} element={<StructureEditorPage />} />
         </Route>
       </Route>
       {/* For anyone: the link in the email may be opened while someone is logged in. */}

@@ -21,6 +21,7 @@ export const ROUTE_PATHS = {
   newPartner: '/projects/:projectId/organizations/new',
   partner: '/projects/:projectId/organizations/:partnerId',
   editPartner: '/projects/:projectId/organizations/:partnerId/edit',
+  projectStructureEdit: '/projects/:projectId/structure/edit',
 };
 
 /** The dashboard of one project: the open project is kept in the URL (module spec, "Projects"). */
@@ -39,3 +40,5 @@ export const newPartnerPath = (projectId) => `/projects/${projectId}/organizatio
 /** Edit Organization (project module). */
 export const editPartnerPath = (projectId, partnerId) =>
   `/projects/${projectId}/organizations/${partnerId}/edit`;
+/** The structure editor (project-structure module). */
+export const projectStructureEditPath = (projectId) => `/projects/${projectId}/structure/edit`;

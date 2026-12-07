@@ -45,4 +45,6 @@ export const PERMISSIONS = {
   // Project module (docs/modules/project/README.md, "Roles and permissions")
   partnersManage: 'partners.manage',
   milestonesManage: 'milestones.manage',
+  // Project Structure module (docs/modules/project-structure/README.md, "Roles and permissions")
+  projectStructureManage: 'project_structure.manage',
 };

@@ -10,10 +10,13 @@ import { definePasswordReset } from './passwordReset.model.js';
 import { definePermission } from './permission.model.js';
 import { defineProject } from './project.model.js';
 import { defineProjectPartner } from './projectPartner.model.js';
+import { defineProjectStructure } from './projectStructure.model.js';
 import { defineRefreshToken } from './refreshToken.model.js';
 import { defineRole } from './role.model.js';
 import { defineRolePermission } from './rolePermission.model.js';
 import { defineSession } from './session.model.js';
+import { defineStructureItem } from './structureItem.model.js';
+import { defineStructureItemSpecification } from './structureItemSpecification.model.js';
 import { defineUser } from './user.model.js';
 
 // One line per table. Associations are set below, once every model exists.
@@ -34,6 +37,10 @@ export const PartnerContact = definePartnerContact(sequelize);
 export const ProjectPartner = defineProjectPartner(sequelize);
 export const AssignedPerson = defineAssignedPerson(sequelize);
 export const Milestone = defineMilestone(sequelize);
+// Project Structure module
+export const ProjectStructure = defineProjectStructure(sequelize);
+export const StructureItem = defineStructureItem(sequelize);
+export const StructureItemSpecification = defineStructureItemSpecification(sequelize);
 
 for (const model of Object.values(sequelize.models)) model.associate?.(sequelize.models);
 

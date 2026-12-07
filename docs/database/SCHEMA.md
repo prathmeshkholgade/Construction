@@ -7,6 +7,7 @@ Maintained by `/db-design`. Table details live in each `docs/modules/<module>/db
 | [Whole project](#whole-project-planned) | **Planned.** No tables yet, except those of auth and the project module. Assumptions, to confirm when each module is designed |
 | [Auth and onboarding tables](#auth-and-onboarding-tables) | **Approved and migrated** (2026-12-04) |
 | [Project module tables](#project-module-tables) | **Approved and migrated** (2026-12-05) on `feature/project` |
+| [Project structure tables](#project-structure-tables) | **Approved and migrated** (2026-12-05) |
 
 ## Whole project (planned)
 
@@ -39,8 +40,9 @@ erDiagram
   project_partners ||--o{ assigned_people : staffs
   partner_contacts ||--o{ assigned_people : "is assigned as"
   projects ||--o{ milestones : "is gated by"
-  projects ||--o{ project_locations : "is divided into"
-  project_locations |o--o{ project_locations : contains
+  projects ||--o| project_structures : "is broken down by"
+  project_structures ||--o{ structure_items : contains
+  structure_items |o--o{ structure_items : contains
   projects ||--o{ schedule_activities : plans
   schedule_activities |o--o{ schedule_activities : contains
 
@@ -53,7 +55,7 @@ erDiagram
   schedule_activities |o--o{ tasks : "is split into"
   schedule_activities ||--o{ progress_entries : "is measured by"
   projects ||--o{ inspections : has
-  project_locations |o--o{ inspections : "is checked by"
+  structure_items |o--o{ inspections : "is checked by"
   projects ||--o{ non_conformances : has
   inspections |o--o{ non_conformances : raises
   projects ||--o{ daily_site_reports : has
@@ -97,7 +99,7 @@ erDiagram
 | Project | `partners`, `partner_contacts` | Organization | Created by (partner) | Migrated. Partners are firms without logins, separate from organizations (DEC-014) |
 | Project | `project_partners`, `assigned_people` | Project (same organization, forced by composite keys) | None: contacts have no login | Migrated |
 | Project | `milestones` | Project | None | Migrated (DEC-015) |
-| Project Structure | `project_locations` (blocks, floors, zones) | Project | None | Assumption |
+| Project Structure | `project_structures`, `structure_items`, `structure_item_specifications` | Project | Published by | Migrated, see [below](#project-structure-tables) |
 | Planning & Scheduling | `schedule_activities` | Project | Responsible person | Assumption |
 | Drawings & Plans | `drawings`, `drawing_revisions` | Project | Uploaded by, approved by | Assumption |
 | Documents | `documents`, `document_versions` | Project | Uploaded by | Assumption |
@@ -191,3 +193,21 @@ Composite keys that keep data inside one organization and one partner:
 | `project_partners` | project | A partner on one project, with its partner role and status |
 | `assigned_people` | project | A partner contact on one project, with a project role and status |
 | `milestones` | project | A gate of a project, with planned and actual dates |
+| `project_structures` | project-structure | One per project: draft or published, who published, and the counter for level 1 items |
+| `structure_items` | project-structure | The project's breakdown as a tree of up to three levels |
+| `structure_item_specifications` | project-structure | Free name and value pairs of one structure item |
+
+## Project structure tables
+
+Columns, indexes and delete behaviour: [docs/modules/project-structure/db.md](../modules/project-structure/db.md). Only `projects.id` is referenced; `projects` belongs to the project module.
+
+```mermaid
+erDiagram
+  projects ||--o| project_structures : "is broken down by"
+  users |o--o{ project_structures : publishes
+  project_structures ||--o{ structure_items : contains
+  structure_items |o--o{ structure_items : "is parent of"
+  structure_items ||--o{ structure_item_specifications : "is described by"
+```
+
+- Later modules that link to structure items (tasks, progress, inspections, drawings) use `ON DELETE RESTRICT`, so deleting a linked item is refused (DEC-034).

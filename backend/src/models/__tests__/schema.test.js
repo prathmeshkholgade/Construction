@@ -10,7 +10,7 @@ const select = (sql) =>
   });
 
 // Columns that MySQL fills itself, so the model leaves them out.
-const GENERATED = { roles: ['scope_id'] };
+const GENERATED = { roles: ['scope_id'], structure_items: ['scope_id', 'parent_level'] };
 
 const normalizeType = (type) => type.toLowerCase().replace('integer', 'int').replace(/,\s+/g, ',');
 
@@ -112,7 +112,8 @@ test('foreign keys and their delete rules match the associations', async () => {
 
 test('composite keys pair the right columns', async () => {
   // The test above compares keys by their first column; this one pins every column of each
-  // composite key (auth role scope and the project module guards, DEC-011, DEC-017).
+  // composite key (auth role scope, the project module guards and the structure tree, DEC-011,
+  // DEC-017, DEC-037).
   const rows = await select(
     `SELECT constraint_name AS name, table_name AS tableName, referenced_table_name AS target,
             GROUP_CONCAT(column_name ORDER BY ordinal_position) AS columns,
@@ -133,6 +134,7 @@ test('composite keys pair the right columns', async () => {
       'fk_project_partners_partners: project_partners(partner_id,organization_id) > partners(id,organization_id)',
       'fk_assigned_people_project_partners: assigned_people(project_partner_id,partner_id) > project_partners(id,partner_id)',
       'fk_assigned_people_partner_contacts: assigned_people(partner_contact_id,partner_id) > partner_contacts(id,partner_id)',
+      'fk_structure_items_parent: structure_items(parent_id,project_structure_id,parent_level) > structure_items(id,project_structure_id,level)',
     ].sort(),
   );
 });
