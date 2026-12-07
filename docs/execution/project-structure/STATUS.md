@@ -11,7 +11,7 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-016 done (2026-12-07); next PSTR-017.
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-017 done (2026-12-07). Left: the items under "Waiting for testing" and "Waiting for `feature/project` (frontend)", and the Figma check of the Generate tooltips (2019:37888) and the open number-format list (2019:37077).
 
 ## Waiting for testing
 
@@ -47,6 +47,8 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 
 - **Sidebar:** the project module changes `AppSidebar.jsx` so "Project Structure" stays marked on `/structure/edit` too (coordination note, 2026-12-07). Not changed here; until then the entry is not marked on the editor.
 - **Form looks:** the project module adds an "app" look and a "dialog" look (`h-11`, `bg-page`, `text-cell`, red star; seen on `origin/feature/project` 2026-12-07). Add Level and Edit Level (PSTR-011) match "dialog" and use `onboarding` for now (`ItemDialog.jsx`, comment there): switch to `dialog` after `feature/project` reaches `testing`, then take their Figma screenshots (2019:36559, 2019:36626, 2019:37751), which are pending. The Add Specification dialog (PSTR-012) has only the specification rows (`structureRow` look), so it does not wait for that and was screenshot-checked.
+
+- **Row menu (`components/ui/RowMenu.jsx`):** the project module fixes the menu closing as it opens when its container scrolls (`focus({ preventScroll: true })`; coordination note, 2026-12-07). Not changed here. Checked at 1280x720 on a published tree taller than the window: the tree's ⋯ menu opens and stays open for the first, a middle and the last row (PSTR-TC-203), so it is not affected now. The check stays in the e2e suite and runs again after `feature/project` reaches `testing`.
 
 ## Expected merge conflicts (frontend, from PSTR-009)
 

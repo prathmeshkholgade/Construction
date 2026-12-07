@@ -1,6 +1,7 @@
 import { PERMISSIONS } from '@construction/shared';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { ProjectLoadProblem } from '../../../components/layout/ProjectLoadStatus.jsx';
 import { PublishedStructureCard } from '../../../components/project-structure/PublishedStructureCard.jsx';
 import { StructureEmptyState } from '../../../components/project-structure/StructureEmptyState.jsx';
@@ -25,7 +26,13 @@ export function StructurePage() {
   const canManage = useSelector(selectHasPermission(PERMISSIONS.projectStructureManage));
   const view = useStructure(project.id);
   const { structure, status, error, reload } = view;
-  const justPublished = useLocation().state?.published === true;
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The message stays while the page is open; a reload or a later visit does not show it again.
+  const [justPublished] = useState(location.state?.published === true);
+  useEffect(() => {
+    if (location.state?.published) navigate('.', { replace: true, state: null });
+  }, [location.state, navigate]);
   const actions = useStructureActions(project.id, {
     structure,
     onShown: view.open,

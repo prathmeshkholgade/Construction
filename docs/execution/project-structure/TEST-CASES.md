@@ -201,6 +201,12 @@ Every test written for this module, how it was tested and the latest result. Upd
 | PSTR-TC-195 | PSTR-016 | Without items: the shared `publishEmpty` message | component (MSW) | Editor with an empty draft > Publish; 409 `publishEmpty` | The message in the dialog; the editor stays | `frontend/src/pages/project-structure/StructurePage/__tests__/StructurePage.test.jsx` | pass (2026-12-07) |
 | PSTR-TC-196 | PSTR-016 | The structure page opened directly shows no message | component (MSW) | /projects/7/structure, published | No "Structure published." | `frontend/src/pages/project-structure/StructurePage/__tests__/StructurePage.test.jsx` | pass (2026-12-07) |
 | PSTR-TC-197 | PSTR-016 | The enabled button against Figma 2019:36237 | manual | Chromium at 1440x1024 on the Vite dev server, API mocked by `page.route`; then the dialog and the published page | 159x44, #001142, 13 px semibold, as in Figma; the dialog and the message as the shared parts | manual | pass (2026-12-07) |
+| PSTR-TC-198 | PSTR-017 | The whole journey, with visual baselines | e2e | Super Administrator: empty state > Create Project Structure > Add Level (Tower A) > Generate under Tower A (2 floors, FL) > Edit (Tower Alpha) > specification on Floor 01 > Move up Floor 02, reload > Delete Floor 01 > Publish > reload | Each step shows its result; the order is kept after the reload; "Structure published." after publishing, gone after the reload; empty, editor and published pages match their baselines at 1440 (786/840/892), 1366, 1280, 1024, 768 and 375 with no sideways scroll | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
+| PSTR-TC-199 | PSTR-017 | Publish without items: the API's message | e2e | New project, editor > Publish Structure > Publish | `publishEmpty` in the dialog | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
+| PSTR-TC-200 | PSTR-017 | Add Level: the API's `code.taken` under Code | e2e | Add Tower 01 (T-01), then Add Level 1 with code T-01 | `code.taken` shown and as the description of Code | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
+| PSTR-TC-201 | PSTR-017 | Specifications and Generate: the shared messages, then the API's clash | e2e | Specification without a value; Generate with quantity 0, then 1 with prefix T while T-01 exists | `specificationValue.required` under Value 1; `quantity.invalid` under Node quantity; `codesTaken(['T-01'])` in the alert | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
+| PSTR-TC-202 | PSTR-017 | A Member: no buttons, no editor, no draft | e2e | Member of the organization; a published project and a draft with items | Tree without ⋯ menus, Add Level or drag hint; /structure/edit goes to /structure; the draft shows the empty state without the button and not its items | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
+| PSTR-TC-203 | PSTR-017 | The ⋯ menu stays open at 1280x720 (RowMenu note) | e2e | Published tree of 12 towers; open the menu of Tower 01, 08 and 12 after scrolling to them; Escape | The menu is shown with its first item focused each time, and closes on Escape | `e2e/tests/projectStructure/structure.spec.js` | pass (2026-12-07) |
 
 Types:
 - **unit**: Jest, one function or schema (`shared/`, backend services, frontend components).
@@ -219,8 +225,9 @@ No schemas yet: they are written in stage 4.
 
 ## Not tested
 
-- PSTR-011: The Figma screenshot check of Add Level and Edit Level, pending on the project module's "dialog" form look (STATUS). The on-screen parity of `code.taken` against the real API: in PSTR-017 (Playwright); the API side is PSTR-003's test.
-- PSTR-010: Playwright visual baselines (`toHaveScreenshot`) of the three pages against the real API: added in PSTR-017 with the whole journey, when the e2e test data for structures exists. The pages were compared with Figma by hand (row above).
+- PSTR-011: The Figma screenshot check of Add Level and Edit Level, pending on the project module's "dialog" form look (STATUS). The on-screen parity of `code.taken` against the real API: done in PSTR-017 (PSTR-TC-200).
+- PSTR-010: Playwright visual baselines (`toHaveScreenshot`) of the three pages against the real API: done in PSTR-017 (PSTR-TC-198).
+- PSTR-015: The Figma screenshot check of the Generate tooltips (2019:37888) and the open number-format list (2019:37077); their behaviour is tested (PSTR-009).
 - PSTR-009: Drag and drop in a real browser: done in PSTR-013 (PSTR-TC-178).
 - PSTR-009: The narrow-screen menu entry "Generate" (jsdom has no media queries); covered by the page tests of PSTR-010 at 375 px.
 - PSTR-009: Playwright visual baselines: added with the pages (PSTR-010 onward), because the parts have no route of their own.

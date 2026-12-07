@@ -26,7 +26,7 @@ Written on 2026-12-07, waiting for the product owner's approval. API tickets fir
 | [PSTR-014](tickets/PSTR-014-delete-item-confirmation.md) | Delete an item after a confirmation | done (2026-12-07) | PSTR-006, PSTR-010 |
 | [PSTR-015](tickets/PSTR-015-generate-dialog.md) | Generate items in the Generate dialog | done (2026-12-07) | PSTR-007, PSTR-010 |
 | [PSTR-016](tickets/PSTR-016-publish-structure-page.md) | Publish the structure from the editor | done (2026-12-07) | PSTR-008, PSTR-010 |
-| [PSTR-017](tickets/PSTR-017-test-whole-structure-journey.md) | Test the whole structure journey in a browser | blocked | PSTR-011 to PSTR-016 |
+| [PSTR-017](tickets/PSTR-017-test-whole-structure-journey.md) | Test the whole structure journey in a browser | done (2026-12-07) | PSTR-011 to PSTR-016 |
 
 ## Open questions
 
