@@ -181,6 +181,7 @@ function AddOrganizationForm({ projectId, backTo }) {
                 numberName="phoneNumber"
                 control={control}
                 label="Company Phone"
+                optional
                 icon={phoneIcon}
                 placeholder="98765 43210"
                 compact
@@ -242,6 +243,7 @@ function AddOrganizationForm({ projectId, backTo }) {
                 numberName="primaryContact.phoneNumber"
                 control={control}
                 label="Direct Phone Number"
+                optional
                 icon={mobileIcon}
                 placeholder="98111 22334"
                 compact

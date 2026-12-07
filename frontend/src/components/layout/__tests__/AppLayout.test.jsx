@@ -44,7 +44,7 @@ test.each([
   expect(within(nav()).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute(
     'aria-current',
   );
-  // "Project" is marked only on its own page, not on the pages below it.
+  // "Project" is not marked on the Project Structure pages, and the other way round.
   const other = name === 'Project' ? 'Project Structure' : 'Project';
   expect(within(nav()).getByRole('link', { name: other })).not.toHaveAttribute('aria-current');
 });

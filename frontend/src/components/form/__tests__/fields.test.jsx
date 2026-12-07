@@ -174,6 +174,7 @@ test.each([
   ['onboarding', 1, 'Optional'],
   ['project', 1, '(Optional)'],
   ['app', 1, 'Optional'],
+  ['dialog', 1, null],
 ])('the look %s marks required and optional fields as in Figma', (look, stars, optionalText) => {
   renderFields(
     { name: '', kind: '' },
@@ -203,4 +204,41 @@ test('the look app has 40 px fields, a red star and the placeholder color for "O
   expect(screen.getByLabelText('Name')).toHaveClass('h-10', 'bg-control-soft', 'text-sm');
   expect(screen.getByText('*')).toHaveClass('text-destructive');
   expect(screen.getByText('Optional')).toHaveClass('text-placeholder');
+});
+
+test('the look dialog has 44 px fields on the page color and a red star', () => {
+  renderFields(
+    { name: '', kind: '' },
+    (control) => (
+      <>
+        <FormInput name="name" control={control} label="Name" />
+        <FormSelect name="kind" control={control} label="Kind" options={[]} />
+      </>
+    ),
+    { look: 'dialog' },
+  );
+  expect(screen.getByLabelText('Name')).toHaveClass('h-11', 'bg-page', 'text-cell');
+  expect(screen.getByLabelText('Kind')).toHaveClass('h-11', 'bg-page');
+  expect(screen.getAllByText('*')[0]).toHaveClass('text-destructive');
+});
+
+test.each([
+  [false, 1, null],
+  [true, 0, 'Optional'],
+])('a phone with optional %s shows %i star and "%s"', (optional, stars, optionalText) => {
+  renderFields(
+    { phoneCountry: 'IN', phoneNumber: '' },
+    (control) => (
+      <FormPhone
+        countryName="phoneCountry"
+        numberName="phoneNumber"
+        control={control}
+        label="Phone"
+        optional={optional}
+      />
+    ),
+    { look: 'app' },
+  );
+  expect(screen.queryAllByText('*')).toHaveLength(stars);
+  expect(screen.queryByText('Optional')?.textContent ?? null).toBe(optionalText);
 });

@@ -75,7 +75,7 @@ No Figma, build our own.
 - The Add Organization form has one more field: the primary contact's Project Role, optional.
 - Phone fields use auth's country and number field instead of one text box.
 - The header project switcher, search, help, notifications and user menu work as on the dashboard (auth); this module adds nothing to them.
-- Add Organization (PROJ-013): the extra row Project Role (optional) under Designation. Open, waiting for a shared-file answer (2026-12-07): the phone labels show `*` instead of "Optional" (`FormPhone` has no `optional` prop); the empty selects show their placeholder in grey (`FormSelect`), Figma in the text color; the sidebar "Project" entry is not highlighted on the module's sub-pages (`AppSidebar` uses `end`).
+- Add Organization (PROJ-013): the extra row Project Role (optional) under Designation. Empty selects show their placeholder in grey (`FormSelect`), Figma in the text color: kept (product owner, 2026-12-07).
 
 ## Design questions
 
