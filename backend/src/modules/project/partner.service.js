@@ -41,11 +41,25 @@ export async function getPartner(organizationId, projectId, partnerId, transacti
   return presentPartnerDetail(projectPartner);
 }
 
-/** 422 on `name`, with the existing partner's id so the form can offer to choose it. */
+/**
+ * Partner writes lock the organization row first (then the partner, then the project partner), so
+ * names and codes are decided one at a time, and refuse an organization suspended meanwhile:
+ * authorize checked it a moment before, outside the transaction.
+ */
+async function lockActiveOrganization(organizationId, transaction) {
+  const organization = await partnerRepository.lockOrganization(organizationId, transaction);
+  if (organization?.status !== 'active') throw new ExpressError('ORGANIZATION_SUSPENDED');
+}
+
+/**
+ * 422 on `name`, with the existing partner's id so the form can offer to choose it. Without an id
+ * (the other partner was renamed or rolled back in the meantime) there are no details: the
+ * contract never sends a null id.
+ */
 function nameTaken(existingPartnerId) {
   return new ExpressError('VALIDATION_ERROR', {
     fields: { name: [partnerMessages.name.taken] },
-    details: { existingPartnerId },
+    details: existingPartnerId ? { existingPartnerId } : undefined,
   });
 }
 
@@ -56,7 +70,7 @@ function nameTaken(existingPartnerId) {
 async function withExistingPartner(error, organizationId, name) {
   if (duplicateKeyName(error) !== 'uq_partners_organization_id_name') return error;
   const sameName = await partnerRepository.findPartnerByName(organizationId, name);
-  return nameTaken(sameName?.id ?? null);
+  return nameTaken(sameName?.id);
 }
 
 /** Saves the primary contact's assignment on the project, active, with its optional role. */
@@ -85,8 +99,7 @@ export async function createPartner({ organizationId, user }, projectId, fields)
     return await inTransaction(
       async (transaction) => {
         await requireProject(organizationId, projectId, transaction);
-        const organization = await partnerRepository.lockOrganization(organizationId, transaction);
-        if (organization?.status !== 'active') throw new ExpressError('ORGANIZATION_SUSPENDED');
+        await lockActiveOrganization(organizationId, transaction);
         const existing = await partnerRepository.findPartnerByName(
           organizationId,
           partnerFields.name,
@@ -156,6 +169,7 @@ export async function addPartnerToProject(organizationId, projectId, fields) {
   try {
     return await inTransaction(async (transaction) => {
       await requireProject(organizationId, projectId, transaction);
+      await lockActiveOrganization(organizationId, transaction);
       const partner = await partnerRepository.lockPartner(organizationId, partnerId, transaction);
       if (!partner) throw partnerIdError(partnerMessages.partnerId.invalid);
       const existing = await partnerRepository.findProjectPartner(
@@ -180,6 +194,8 @@ export async function addPartnerToProject(organizationId, projectId, fields) {
 /** The project partner of a partner on this project, its partner row locked; 404 otherwise. */
 async function lockPartnerOnProject(organizationId, projectId, partnerId, transaction) {
   await requireProject(organizationId, projectId, transaction);
+  // The name is checked under the same lock as Add Organization (db.md rule 4).
+  await lockActiveOrganization(organizationId, transaction);
   const partner = await partnerRepository.lockPartner(organizationId, partnerId, transaction);
   const projectPartner =
     partner &&

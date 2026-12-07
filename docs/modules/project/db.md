@@ -326,10 +326,11 @@ The service fills the copy columns from the parent rows it loaded with the organ
 | Action | Transaction |
 | ------ | ----------- |
 | New partner on a project | Lock the organization; next partner code; insert partner, contact, set primary; insert project partner (`active`); insert the primary's assignment (`active`, optional project role). All or nothing |
-| Choose an existing partner | Load the project by id and organization; lock the partner row (`FOR UPDATE`, by id and organization) and read its `primary_contact_id`; insert the project partner and the primary's assignment. A duplicate on `uq_project_partners_project_id_partner_id` is a field error "already on this project" |
+| Choose an existing partner | Load the project by id and organization; lock the organization row and refuse it if it was suspended meanwhile; lock the partner row (`FOR UPDATE`, by id and organization) and read its `primary_contact_id`; insert the project partner and the primary's assignment. A duplicate on `uq_project_partners_project_id_partner_id` is a field error "already on this project" |
 | Add Member | Lock the project partner row (by project, partner and organization) and refuse if it is `inactive` (README: nobody new while inactive; the database cannot express it). Existing contact: insert the assignment; a duplicate on the unique key is a field error. New contact: insert the contact (a duplicate email at this partner is a field error), then the assignment |
 | Deactivate or activate | One `UPDATE ... SET status` by id with the organization (or parent) filter. Assigned people keep their status |
 | Switch primary | Rule 2. Assignments do not change |
+| Edit Organization | Lock the organization row (refused if suspended meanwhile), then the partner row; check the name like Add Organization; update the partner, the chosen contact and the project partner. Add and Edit Member lock the partner row before the project partner row, so every partner write locks organization → partner → project partner and none waits in the other order (stage 8 review, 2026-12-07) |
 
 ### 5. Actual date
 

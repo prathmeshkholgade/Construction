@@ -6,6 +6,7 @@ import {
 } from '@construction/shared';
 import {
   AssignedPerson,
+  Organization,
   Partner,
   PartnerContact,
   ProjectPartner,
@@ -61,6 +62,15 @@ async function setUp() {
 }
 const url = (project, partner) =>
   `/api/projects/${project.id ?? project}/partners/${partner.id ?? partner}`;
+/** The organization is suspended between authorize and the locked read inside the transaction. */
+function suspendDuringTransaction() {
+  const real = Organization.findByPk.bind(Organization);
+  return jest
+    .spyOn(Organization, 'findByPk')
+    .mockImplementation((id, options) =>
+      options?.lock ? Promise.resolve({ id, status: 'suspended' }) : real(id, options),
+    );
+}
 const edit = (token, project, partner, body) =>
   api.call(token).put(url(project, partner)).send(body);
 
@@ -171,6 +181,38 @@ describe('PUT /api/projects/:projectId/partners/:partnerId', () => {
     expect((await edit(token, project, partner, { ...form, name: 'APEX BUILDERS' })).status).toBe(
       200,
     );
+  });
+
+  test('two partners renamed to one name at the same moment: one is saved, the other gets its id', async () => {
+    const { token, project, partner, organization, owner, form } = await setUp();
+    const second = await createPartner(undefined, organization, owner, { codeNumber: 2 });
+    await createProjectPartner(undefined, project, second);
+    const [first, other] = await Promise.all([
+      edit(token, project, partner, { ...form, name: 'Same Name' }),
+      edit(token, project, second, {
+        ...form,
+        name: 'Same Name',
+        primaryContactId: second.primaryContactId,
+        primaryContact: { fullName: 'Asha', email: 'asha@second.test' },
+      }),
+    ]);
+    expect([first.status, other.status].sort()).toEqual([200, 422]);
+    const [saved, refused] = first.status === 200 ? [partner, other] : [second, first];
+    expect(refused.body.error).toEqual({
+      code: 'VALIDATION_ERROR',
+      message: commonMessages.invalidInput,
+      fields: { name: [pm.name.taken] },
+      details: { existingPartnerId: saved.id },
+    });
+  });
+
+  test('an organization suspended during the request is refused and nothing changes', async () => {
+    const { token, project, partner, form } = await setUp();
+    const spy = suspendDuringTransaction();
+    const res = await edit(token, project, partner, form);
+    spy.mockRestore();
+    expect(res.body).toEqual(errorBody('ORGANIZATION_SUSPENDED'));
+    expect((await Partner.findByPk(partner.id)).name).toBe('Apex Builders');
   });
 
   test('an email used by another contact of the partner is a 422 on primaryContact.email', async () => {

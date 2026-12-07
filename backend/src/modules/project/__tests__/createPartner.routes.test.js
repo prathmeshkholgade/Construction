@@ -176,6 +176,18 @@ describe('POST /api/projects/:projectId/partners/new', () => {
     expect(await partnersOf(organization)).toBe(1);
   });
 
+  test('when the other partner is gone by the time of the lookup, the 422 has no details', async () => {
+    const { token, project, organization, owner } = await setUp();
+    await createPartner(undefined, organization, owner, { name: 'Apex Builders' });
+    // Three misses inside the transaction, and a fourth for the lookup after it.
+    const spy = jest.spyOn(Partner, 'findOne').mockResolvedValue(null);
+    const res = await add(token, project);
+    spy.mockRestore();
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { name: [pm.name.taken] }));
+    expect(res.body.error).not.toHaveProperty('details');
+  });
+
   test('the same name in another organization is allowed', async () => {
     const other = await setUp();
     await add(other.token, other.project);

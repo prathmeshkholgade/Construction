@@ -4,7 +4,7 @@ import {
   partnerContactMessages as cm,
   partnerMessages as pm,
 } from '@construction/shared';
-import { AssignedPerson, ProjectPartner, sequelize } from '../../../models/index.js';
+import { AssignedPerson, Organization, ProjectPartner, sequelize } from '../../../models/index.js';
 import { createPartner, createProject, createProjectPartner } from '../../../test/factories.js';
 import { createProjectApi, errorBody } from '../../../test/projectApi.js';
 
@@ -34,6 +34,16 @@ const available = (token, project, search) =>
     .query(search === undefined ? {} : { search });
 const choose = (token, project, body) => api.call(token).post(base(project)).send(body);
 const names = (res) => res.body.data.map(({ name }) => name);
+
+/** The organization is suspended between authorize and the locked read inside the transaction. */
+function suspendDuringTransaction() {
+  const real = Organization.findByPk.bind(Organization);
+  return jest
+    .spyOn(Organization, 'findByPk')
+    .mockImplementation((id, options) =>
+      options?.lock ? Promise.resolve({ id, status: 'suspended' }) : real(id, options),
+    );
+}
 
 describe('GET /api/projects/:projectId/partners/available', () => {
   test('lists the partners not on this project, by name then code, with the option shape', async () => {
@@ -200,6 +210,22 @@ describe('POST /api/projects/:projectId/partners', () => {
     });
     expect(res.status).toBe(422);
     expect(res.body).toEqual(errorBody('VALIDATION_ERROR', { [field]: [message] }));
+  });
+});
+
+describe('organization suspended during the request', () => {
+  test('choosing a partner is refused and nothing is saved', async () => {
+    const context = await setUp();
+    const partner = await context.partner();
+    const spy = suspendDuringTransaction();
+    const res = await choose(context.token, context.project, {
+      partnerId: partner.id,
+      partnerRole: 'architect',
+    });
+    spy.mockRestore();
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual(errorBody('ORGANIZATION_SUSPENDED'));
+    expect(await ProjectPartner.count({ where: { partnerId: partner.id } })).toBe(0);
   });
 });
 
