@@ -268,7 +268,7 @@ UPDATE structure_items
 COMMIT;
 ```
 
-Move up or down on the first or last sibling is refused by the service (the menu does not offer it). The request shape (target index, or before/after an item) is decided with the API contract (stage 4). A reorder never touches `sequence_number`, so WBS IDs do not change.
+Move up or down on the first or last sibling is refused by the service (the menu does not offer it). The request sends the target place among the siblings (`position`, 1 = first; README, "Interfaces"). A reorder never touches `sequence_number`, so WBS IDs do not change.
 
 ### 3. Loading the whole tree, and search
 
@@ -382,7 +382,7 @@ Saved as a whole list: after the structure lock, load the item by id and structu
 ### Edit and publish
 
 - Edit: structure lock, `UPDATE structure_items SET item_type, name, code WHERE id = :item AND project_structure_id = :s`. Duplicate code: 422 on `code`.
-- Publish: structure lock, `UPDATE project_structures SET status = 'published', published_at = :now, published_by_user_id = :user WHERE id = :s AND status = 'draft'`. Zero rows changed means it was already published (answer decided in stage 4). Before the update, the service counts the items under the lock: with none, Publish is refused (approved answer 1).
+- Publish: structure lock, `UPDATE project_structures SET status = 'published', published_at = :now, published_by_user_id = :user WHERE id = :s AND status = 'draft'`. Zero rows changed means it was already published: the API answers 200 with the current structure and changes nothing (product owner, 2026-12-07). Before the update, the service counts the items under the lock: with none, Publish is refused (approved answer 1).
 
 ## Queries and the indexes they use
 

@@ -142,12 +142,52 @@ Approved and migrated in stage 3 (2026-12-05). Columns, keys, delete behaviour a
 
 ## Interfaces
 
-The endpoint table is written in stage 4 (API contract). Fixed now (product owner, 2026-12-05):
+**Contract written in stage 4 (2026-12-07), waiting for the product owner's approval.** Schemas, messages, limits and the number helpers are in `shared/` and tested there: `schemas/projectStructure.schema.js`, `messages/projectStructure.messages.js`, `projectStructureNumbers.js`, `constants/projectStructure.constants.js`.
 
-- **Own router.** Every endpoint of this module lives in `backend/src/modules/project-structure/` (routes, controller, service, repository, tests). Its router is mounted at **`/api/projects/:projectId/structure`** with one added line in `backend/src/routes/index.js`, separate from the project module's router.
+Fixed in stage 2 (product owner, 2026-12-05):
+
+- **Own router.** Every endpoint of this module lives in `backend/src/modules/project-structure/` (routes, controller, service, repository, tests). Its router (`Router({ mergeParams: true })`) is mounted at **`/api/projects/:projectId/structure`** with one added line in `backend/src/routes/index.js`, placed just above the `/projects` line. Above it, because the `/projects` router runs `authenticate` for every path before it passes a request on, so mounting below it would read the user twice.
 - **`/projects` belongs to the project module.** This module never edits the project module's router or files, and adds no route to it.
-- Every route uses `authenticate`, then `authorize(<permission>)` from the table above. The service first loads the project by `:projectId` **and** `req.auth.organizationId`; a project of another organization is a 404 (DEC-002, DEC-012).
+- Every route uses `authenticate`, then `authorize(<permission>)`. The service first loads the project by `:projectId` **and** `req.auth.organizationId`; a project of another organization, or one that does not exist, is a 404 `NOT_FOUND` (DEC-002, DEC-012). An item id that is not in this project's structure is a 404 too. Missing permission is a 403 `FORBIDDEN` ([auth contract](../auth/README.md#authorization-contract-for-every-module)). Success and error bodies are those of `.claude/rules/backend.md` and `.claude/rules/validation.md`.
 - Screen parts: the app layout and the general parts come from `feature/app-layout` through `testing`; this module builds only its own tree and form parts ([figma.md](figma.md#shared-parts-and-our-own)).
+
+### Endpoints
+
+All paths start with `/api/projects/:projectId/structure` (params `structureParamsSchema`; with an item, `structureItemParamsSchema`). Bodies are JSON. Every write runs in one transaction under the structure lock ([db.md, "How the rules work"](db.md#how-the-rules-work)).
+
+| Method and path | Permission | Body (shared schema) | Success | Errors besides 401, 403, 404 and 422 |
+| --- | --- | --- | --- | --- |
+| GET `/` | `projects.view` | none | 200 Structure. A draft is returned with `items: []` to a user without `project_structure.manage`. A project without a structure yet: a draft with no items | |
+| POST `/items` | `project_structure.manage` | `createStructureItemSchema` (`parentId` or null for level 1, `itemType`, `name`, `code`, optional `specifications`) | 201 Item, last among its siblings. The first item also creates the structure (a draft) | 409 `tooDeep` (parent is level 3), `tooManyItems` (2,000 reached). 422 on `code`: `code.taken`. 404 for an unknown `parentId` |
+| PUT `/items/:itemId` | `project_structure.manage` | `updateStructureItemSchema` (`itemType`, `name`, `code`) | 200 Item. The WBS ID does not change | 422 on `code`: `code.taken` |
+| PUT `/items/:itemId/specifications` | `project_structure.manage` | `structureSpecificationsSchema` (`specifications`: the whole list, 0 to 20) | 200 Item with the saved list, in the order sent | 422 on `specifications.<n>.name`: `specificationName.taken` (safety net for the UNIQUE key) |
+| PATCH `/items/:itemId/position` | `project_structure.manage` | `moveStructureItemSchema` (`position`: the place among its siblings after the move, 1 = first) | 200 Sibling order: `{ parentId, itemIds }`, every sibling's id in the new order. The same position again is a 200 without change | 422 on `position`: `positionOutOfRange` (more than the number of siblings) |
+| DELETE `/items/:itemId` | `project_structure.manage` | none | 200 Removed: `{ total, byLevel: [{ level, itemType, count }] }`, the item and everything below it | |
+| POST `/generate` | `project_structure.manage` | `generateStructureSchema` (`parentId` or null, `levels`: 1 to 3 blocks of `itemType`, `quantity`, `prefix`, `numberFormat`, `startAt`) | 201 Structure, with the new items. Nothing is created on any error | 409 `tooDeep` (the levels asked go below level 3), `tooManyItems` (the project would pass 2,000), `codesTaken(codes)` (a new code clashes with a sibling's; the codes are named). 422 on `levels`: `levels.tooManyItems` (more than 500, checked by Joi). 404 for an unknown `parentId` |
+| POST `/publish` | `project_structure.manage` | none | 200 Structure, published, with `publishedAt`. **Already published: 200 with the current structure, nothing changes** (product owner, 2026-12-07, as the project module's status changes) | 409 `publishEmpty` (no items) |
+
+The 409 answers use the existing code `CONFLICT` with the module's message from `projectStructureMessages` as `error.message` (no new error code, so `shared/src/errors/codes.js` is not changed). The frontend shows that message in an `Alert` at the top of the dialog. The 422 answers put the shared message under the field path shown, so the form shows it under that field.
+
+```json
+{ "success": false, "error": { "code": "CONFLICT", "message": "These codes are already used at this place: FL-01, FL-02" } }
+```
+
+- **Unique keys become field errors:** `uq_structure_items_project_structure_id_scope_id_code` → `code` (add, edit), `uq_structure_item_specifications_structure_item_id_name` → `specifications.<n>.name`. The service checks first; the key is the safety net for two requests at once. In Generate the clash check names the codes (409), and the key is the safety net.
+- **Specification names** are compared like the database: case and accents do not count ("Área" = "area"). Joi refuses the duplicate on the later row, so the API and the form show the same message.
+- **Generate numbers** come from `generatedItem` and `generatedNumber` in `shared/`, used by both the API and the dialog's preview, so the preview shows exactly the codes that are created. `generateTotal` counts the items (quantity per parent) for the 500 check and the preview.
+- **Reorder:** drag sends the drop place; "Move up" sends the item's place - 1, "Move down" its place + 1. If another user changed the siblings meanwhile, the answer's `itemIds` is the order to show.
+- **Delete:** the confirmation's counts ("1 Tower · 3 Floors · 8 Units") come from the tree already loaded in the browser; the answer returns the counts of what was really removed.
+- **Item type 54 in Generate:** the dialog's field is "Level Name" in Figma, so its messages say "Level name". In Add and Edit Level the field is "Item type".
+
+### Objects
+
+Codes and WBS IDs are formatted by the API with the shared helpers (`formatWbsId`, `formatSequenceNumber`). Empty optional values are `null`.
+
+**Structure:** `projectId`, `projectName`, `projectCode` (`PRJ-001`), `wbsId` (`WBS-PRJ-001`), `status` (`draft` or `published`), `publishedAt` (ISO date-time or null), `itemCount`, `levelCount` (the deepest level used, 0 without items), `items`: every Item, parents before their children and siblings in their order, so the browser builds the tree in one pass.
+
+**Item:** `id`, `parentId` (null on level 1), `level` (1 to 3), `sequenceNumber`, `wbsId` (`WBS-PRJ-001.01.03`), `itemType`, `name`, `code`, `specifications`: `[{ name, value }]` in their order. The stored `position` is not returned: the order of `items` is the order among siblings.
+
+Who published is stored but not returned, because no screen shows it.
 
 ## UI/design references
 
