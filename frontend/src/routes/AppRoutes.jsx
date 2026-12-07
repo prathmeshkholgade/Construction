@@ -18,6 +18,7 @@ import { VerifyEmail } from '../pages/auth/VerifyEmail/VerifyEmail.jsx';
 import { Home } from '../pages/Home/Home.jsx';
 import { NotFound } from '../pages/NotFound/NotFound.jsx';
 import { Profile } from '../pages/auth/Profile/Profile.jsx';
+import { ProjectDetail } from '../pages/project/ProjectDetail/ProjectDetail.jsx';
 import { ComingSoon } from '../pages/ComingSoon/ComingSoon.jsx';
 import { GuestRoute } from './GuestRoute.jsx';
 import { OnboardingRoute } from './OnboardingRoute.jsx';
@@ -58,8 +59,8 @@ export function AppRoutes() {
         {/* The pages of one open project: the app layout with the sidebar and top bar. */}
         <Route path={ROUTE_PATHS.project} element={<ProjectRoute />}>
           <Route path={ROUTE_PATHS.dashboard} element={<Dashboard />} />
-          {/* Placeholders until the project and project-structure modules replace them. */}
-          <Route index element={<ComingSoon title="Project" />} />
+          <Route index element={<ProjectDetail />} />
+          {/* A placeholder until the project-structure module replaces it. */}
           <Route
             path={ROUTE_PATHS.projectStructure}
             element={<ComingSoon title="Project Structure" />}

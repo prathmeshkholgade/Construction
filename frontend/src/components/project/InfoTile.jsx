@@ -1,9 +1,9 @@
-import { orDash } from './emptyValue.js';
+import { isEmptyValue, orDash } from './emptyValue.js';
 
 /**
  * The tiles of Figma's "Project Information": a small capital label over a value, "—" when the
  * value is empty. emphasis: the larger bold value of "Project Value". icon: a small image before
- * the value (the pin of "Location").
+ * the value (the pin of "Location"), left out when the value is empty.
  */
 export function InfoTile({ label, value, icon, emphasis = false }) {
   const valueClass = emphasis
@@ -13,7 +13,7 @@ export function InfoTile({ label, value, icon, emphasis = false }) {
     <div className="flex min-w-0 flex-col rounded-xl bg-surface px-4 py-3">
       <dt className="text-badge font-bold text-text-muted uppercase">{label}</dt>
       <dd className={`flex min-w-0 items-center gap-1 pt-0.5 break-words text-text ${valueClass}`}>
-        {icon && <img className="shrink-0" src={icon} alt="" />}
+        {icon && !isEmptyValue(value) && <img className="shrink-0" src={icon} alt="" />}
         <span className="min-w-0">{orDash(value)}</span>
       </dd>
     </div>

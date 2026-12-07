@@ -18,7 +18,7 @@ Approved by the product owner on 2026-12-05. API tickets first (each complete on
 | [PROJ-008](tickets/PROJ-008-add-edit-and-status-of-members.md) | Add, edit, deactivate and activate members | done (2026-12-05) | PROJ-003 |
 | [PROJ-009](tickets/PROJ-009-manage-project-milestones.md) | Add, edit, list and delete milestones | done (2026-12-05) | PROJ-001 |
 | [PROJ-010](tickets/PROJ-010-build-module-only-screen-parts.md) | Build the screen parts used only by this module | done (2026-12-07) | PROJ-001, app-layout in `testing` (merged 2026-12-07) |
-| [PROJ-011](tickets/PROJ-011-show-project-detail-page.md) | Show the project detail page | ready-for-agent | PROJ-002, PROJ-003, PROJ-009, PROJ-010 |
+| [PROJ-011](tickets/PROJ-011-show-project-detail-page.md) | Show the project detail page | done (2026-12-07) | PROJ-002, PROJ-003, PROJ-009, PROJ-010 |
 | [PROJ-012](tickets/PROJ-012-edit-project-page.md) | Edit a project | ready-for-agent | PROJ-002, PROJ-011 |
 | [PROJ-013](tickets/PROJ-013-add-organization-to-project.md) | Add an organization to a project | ready-for-agent | PROJ-004, PROJ-005, PROJ-011 |
 | [PROJ-014](tickets/PROJ-014-show-organization-on-project.md) | Show an organization on a project | ready-for-agent | PROJ-003, PROJ-007, PROJ-011 |

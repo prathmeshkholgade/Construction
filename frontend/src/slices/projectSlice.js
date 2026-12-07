@@ -1,0 +1,61 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { REQUEST_STATUS } from '../constants/requestStatus.js';
+import * as projectService from '../services/projectService.js';
+import { toApiError } from '../utils/toApiError.js';
+
+const callService = (name, call) =>
+  createAsyncThunk(name, async (values, { rejectWithValue }) => {
+    try {
+      return await call(values);
+    } catch (error) {
+      return rejectWithValue(toApiError(error));
+    }
+  });
+
+/** projectId. Resolves to { partners, meta }. */
+export const loadPartners = callService('project/loadPartners', projectService.listPartners);
+/** projectId. Resolves to { milestones, meta }. */
+export const loadMilestones = callService('project/loadMilestones', projectService.listMilestones);
+
+const emptyList = () => ({
+  projectId: null,
+  items: [],
+  meta: null,
+  status: REQUEST_STATUS.idle,
+  error: null,
+});
+
+/** Adds the three cases of one list: loading (the old rows go), loaded, failed. */
+function listCases(builder, thunk, key, itemsOf) {
+  builder
+    .addCase(thunk.pending, (state, action) => {
+      state[key] = { ...emptyList(), projectId: action.meta.arg, status: REQUEST_STATUS.loading };
+    })
+    .addCase(thunk.fulfilled, (state, action) => {
+      // An answer for a project left meanwhile is dropped.
+      if (state[key].projectId !== action.meta.arg) return;
+      state[key].items = itemsOf(action.payload);
+      state[key].meta = action.payload.meta;
+      state[key].status = REQUEST_STATUS.succeeded;
+    })
+    .addCase(thunk.rejected, (state, action) => {
+      if (state[key].projectId !== action.meta.arg) return;
+      state[key].status = REQUEST_STATUS.failed;
+      state[key].error = action.payload ?? { message: action.error.message };
+    });
+}
+
+const projectSlice = createSlice({
+  name: 'project',
+  initialState: { partners: emptyList(), milestones: emptyList() },
+  reducers: {},
+  extraReducers: (builder) => {
+    listCases(builder, loadPartners, 'partners', (payload) => payload.partners);
+    listCases(builder, loadMilestones, 'milestones', (payload) => payload.milestones);
+  },
+});
+
+export const projectReducer = projectSlice.reducer;
+
+export const selectPartners = (state) => state.project.partners;
+export const selectMilestones = (state) => state.project.milestones;

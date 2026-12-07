@@ -30,13 +30,15 @@ const open = (path) =>
   renderWithProviders(<AppRoutes />, { path, preloadedState: { auth: session() } });
 const nav = () => screen.getByRole('navigation', { name: 'Main' });
 
+// The project page (project module) is titled with the project's name; Project Structure is
+// still a placeholder.
 test.each([
-  ['/projects/7', 'Project'],
-  ['/projects/7/structure', 'Project Structure'],
-])('%s shows its placeholder page in the app layout, with its entry marked', async (path, name) => {
+  ['/projects/7', 'Project', 'Skyline Residency'],
+  ['/projects/7/structure', 'Project Structure', 'Project Structure'],
+])('%s shows its page in the app layout, with its entry marked', async (path, name, title) => {
   answerProject();
   open(path);
-  expect(await screen.findByRole('heading', { level: 2, name })).toBeVisible();
+  expect(await screen.findByRole('heading', { level: 2, name: title })).toBeVisible();
   expect(screen.getByRole('heading', { level: 1, name: 'Skyline Residency' })).toBeVisible();
   expect(within(nav()).getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
   expect(within(nav()).getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute(
@@ -53,7 +55,7 @@ test('the sidebar moves between the pages of the selected project and loads it o
   await screen.findByRole('heading', { name: 'Start With Project Structure' });
 
   await userEvent.click(within(nav()).getByRole('link', { name: 'Project' }));
-  expect(await screen.findByRole('heading', { level: 2, name: 'Project' })).toBeVisible();
+  expect(await screen.findByRole('heading', { level: 2, name: 'Skyline Residency' })).toBeVisible();
   await userEvent.click(within(nav()).getByRole('link', { name: 'Project Structure' }));
   expect(await screen.findByRole('heading', { level: 2, name: 'Project Structure' })).toBeVisible();
   await userEvent.click(within(nav()).getByRole('link', { name: 'Dashboard' }));

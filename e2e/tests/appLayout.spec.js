@@ -30,7 +30,8 @@ test('the sidebar opens Project and Project Structure of the selected project', 
 
   await dashboard.nav.getByRole('link', { name: 'Project', exact: true }).click();
   await expect(page).toHaveURL(`/projects/${project.id}`);
-  await expect(page.getByRole('heading', { level: 2, name: 'Project', exact: true })).toBeVisible();
+  // The project page (project module) is titled with the project's name.
+  await expect(page.getByRole('heading', { level: 2, name: 'Lake View' })).toBeVisible();
   await expect(dashboard.nav.getByRole('link', { name: 'Project', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
