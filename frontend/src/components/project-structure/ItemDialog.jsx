@@ -80,8 +80,7 @@ export function ItemDialog({ parent = null, item = null, onSave, onClose }) {
       onCancel={onClose}
     >
       <form id={formId} className="flex flex-col gap-4" noValidate onSubmit={submit}>
-        {/* Switch to the "dialog" look after feature/project reaches testing (STATUS). */}
-        <FormLook value="onboarding">
+        <FormLook value="dialog">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FIELDS.map((field) => (
               <div key={field.name} className={field.name === 'itemType' ? 'sm:col-span-2' : ''}>

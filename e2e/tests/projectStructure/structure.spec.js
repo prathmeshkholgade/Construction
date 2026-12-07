@@ -53,6 +53,11 @@ test('build, change and publish a structure, with the screens checked', async ({
   await page.setViewportSize({ width: 1440, height: 840 });
   await page.getByRole('link', { name: 'Create Project Structure' }).click();
   await expect(page).toHaveURL(`${structurePath}/edit`);
+  // The sidebar keeps "Project Structure" marked on the editor (project module's AppSidebar).
+  await expect(page.getByRole('link', { name: 'Project Structure' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   const tree = treeOf(page);
 
   // Add a level 1 item.

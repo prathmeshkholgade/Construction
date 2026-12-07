@@ -1,7 +1,11 @@
 import { commonMessages, ERROR_CODES } from '@construction/shared';
+import request from 'supertest';
+import { createApp } from '../../../app.js';
+import { REQUESTS_PER_USER_PER_MINUTE } from '../../../middlewares/rateLimiter.js';
 import { sequelize } from '../../../models/index.js';
 import { createStructureFixtures } from '../../../test/projectStructure.js';
 
+const app = createApp();
 const fixtures = createStructureFixtures();
 const { addMember, addProject, addStructure, addItem, addSpecifications, api } = fixtures;
 
@@ -152,10 +156,31 @@ describe('GET /api/projects/:projectId/structure', () => {
     expect(res.body.error.fields).toEqual({ projectId: [commonMessages.id.invalid] });
   });
 
-  // The project module moves this limiter into middlewares/rateLimiter.js; it is not in testing yet.
-  test.todo(
-    'after merging testing: the shared project rate limiter (300 a minute per user, one counter with /projects) applies to these routes',
-  );
+  // The shared per-user limiter (middlewares/rateLimiter.js, product owner 2026-12-07): one
+  // counter per user for /projects and these routes together.
+  test('after 300 requests a minute to /projects and the structure together, a user gets a 429; another user does not', async () => {
+    const { project, token, organization } = await addProject();
+    const projectUrl = `/api/projects/${project.id}`;
+    const half = REQUESTS_PER_USER_PER_MINUTE / 2;
+    for (let sent = 0; sent < half; sent += 25) {
+      const batch = await Promise.all(
+        Array.from({ length: 25 }, () =>
+          request(app).get(projectUrl).set('Authorization', `Bearer ${token}`),
+        ),
+      );
+      expect(batch.every(({ status }) => status === 200)).toBe(true);
+    }
+    for (let sent = 0; sent < half; sent += 25) {
+      const batch = await Promise.all(Array.from({ length: 25 }, () => api(token).get(project.id)));
+      expect(batch.every(({ status }) => status === 200)).toBe(true);
+    }
+    const refused = await api(token).get(project.id);
+    expect(refused.status).toBe(429);
+    expect(refused.body).toEqual(errorBody('TOO_MANY_REQUESTS'));
+
+    const { token: colleague } = await addMember(organization, 'Member');
+    expect((await api(colleague).get(project.id)).status).toBe(200);
+  });
 
   test('no token is refused', async () => {
     const { project } = await addProject();

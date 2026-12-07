@@ -11,6 +11,7 @@ import {
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/authenticate.js';
 import { authorize } from '../../middlewares/authorize.js';
+import { limitRequestsPerUser } from '../../middlewares/rateLimiter.js';
 import { validate } from '../../middlewares/validate.js';
 import { asyncWrap } from '../../utils/asyncWrap.js';
 import * as controller from './projectStructure.controller.js';
@@ -19,11 +20,10 @@ import * as controller from './projectStructure.controller.js';
 // routes :projectId from the mount path.
 export const projectStructureRoutes = Router({ mergeParams: true });
 
-// authenticate first, then the shared project rate limiter (product owner, 2026-12-07).
-// TODO(after merging testing): add the shared project limiter from middlewares/rateLimiter.js here,
-// right after authenticate (300 requests per minute per user, one counter with /projects), and
-// turn the test.todo in getStructure.routes.test.js into a real test.
+// authenticate first, then the shared per-user limiter (product owner, 2026-12-07): 300 requests
+// a minute per user, one counter with /projects. This router sits above /projects, so it needs its own.
 projectStructureRoutes.use(asyncWrap(authenticate));
+projectStructureRoutes.use(limitRequestsPerUser);
 projectStructureRoutes.get(
   '/',
   asyncWrap(authorize(PERMISSIONS.projectsView)),

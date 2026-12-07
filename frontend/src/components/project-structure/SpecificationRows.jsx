@@ -21,7 +21,8 @@ export function SpecificationRows({ control, name = 'specifications' }) {
   return (
     <div className="flex w-full flex-col">
       {fields.length > 0 && (
-        <div className={`${COLUMNS} items-center pb-2`}>
+        // 16 px high as in Figma (2019:36626, 2019:37635): the count's line box is taller.
+        <div className={`${COLUMNS} mb-2 h-4 items-center`}>
           <span className="col-span-2 text-action font-semibold text-text">Specification Name</span>
           <span className="text-action font-semibold text-text">Value</span>
           <span className="justify-self-end uppercase">
@@ -31,9 +32,9 @@ export function SpecificationRows({ control, name = 'specifications' }) {
       )}
 
       <FormLook value="structureRow">
-        <ol className="flex flex-col">
+        <ol className="flex flex-col gap-2">
           {fields.map((field, index) => (
-            <li key={field.id} className={`${COLUMNS} items-start pb-2`}>
+            <li key={field.id} className={`${COLUMNS} items-start`}>
               <span
                 className="flex h-10 items-center justify-center rounded-control bg-secondary text-action font-bold text-text-muted"
                 aria-hidden="true"
@@ -65,7 +66,7 @@ export function SpecificationRows({ control, name = 'specifications' }) {
         </ol>
       </FormLook>
 
-      <div className="pt-1.5">
+      <div className={fields.length > 0 ? 'pt-3' : ''}>
         <button
           type="button"
           className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-dashed border-line-strong bg-control-soft px-4.25 text-empty-text font-semibold text-primary-strong outline-none hover:bg-tint focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"

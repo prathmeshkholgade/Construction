@@ -1,6 +1,6 @@
 # PSTR-011: Add and edit items in the dialogs
 
-- **Status:** done (2026-12-07), Figma screenshots pending
+- **Status:** done (2026-12-07); Figma screenshots checked after merging `testing` (2026-12-07, PSTR-TC-206)
 - **Module:** project-structure
 - **Blocked by:** PSTR-002, PSTR-003, PSTR-010
 - **Cites:** figma.md "Add Level", "Edit Level"; design answers 1, 2
@@ -15,7 +15,7 @@
 - [x] Validation: each field shows the shared message under it, the same as the API (parity test for `code.taken`)
 - [x] "+ Add Level" and "Save Changes" disabled until the form can be sent; spinner while saving
 - [x] 409 answers show their message in an alert at the top
-- [ ] Matches the Figma frames at 1366x768 and 375x812 (pending: the "dialog" form look, STATUS)
+- [x] Matches the Figma frames at 1366x768 and 375x812: checked at 1440 and 375 (the dialog is 460 px at any width from 492 px up, so 1366 shows the same dialog); differences in figma.md (PSTR-TC-206)
 - [x] Test cases listed in `docs/execution/project-structure/TEST-CASES.md`
 
 ## Out of scope

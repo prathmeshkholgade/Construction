@@ -11,11 +11,14 @@ Last updated: 2026-12-07
 
 ## Next actions
 
-- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-017 done (2026-12-07). Left: the items under "Waiting for testing" and "Waiting for `feature/project` (frontend)", and a product-owner answer on the open number-format list (figma.md, 2019:37077). The tooltips were checked against Figma and fixed (2026-12-07).
+- API tickets PSTR-001 to PSTR-008 done (2026-12-07). `feature/app-layout` merged from `testing` (2026-12-07). Page tickets one at a time: PSTR-009 to PSTR-017 done (2026-12-07). The tooltips were checked against Figma and fixed (2026-12-07).
+- `origin/testing` merged (c72d565, with `feature/project`) on 2026-12-07; every item that waited for it is done (below). Full check after the merge: shared 828, backend 824, frontend 566, lint, format, build, Playwright 103 (1 worker), all passed. Migrations and seeders of the project module applied to `construction_pstr` and `construction_pstr_test`.
+- The number-format list (2019:37077) is an accepted difference: the browser's own list (product owner, 2026-12-07; figma.md).
+- Next: the module is ready for review and for merging into `testing` when the product owner asks. Not merged here.
 
-## Waiting for testing
+## Done after merging testing (2026-12-07)
 
-- **Shared project rate limiter** (product owner, 2026-12-07): the structure router must run `authenticate`, then the shared project limiter that the project module moves into `backend/src/middlewares/rateLimiter.js` (300 requests per minute per user, one counter shared with `/projects`). It is not in `testing` yet. After `git merge origin/testing`: add the limiter right after `authenticate` in `projectStructure.routes.js` (TODO there), and replace the `test.todo` in `getStructure.routes.test.js` with a test that the limit applies to these routes and shares the counter with `/projects`.
+- **Shared rate limiter:** `projectStructure.routes.js` runs `authenticate`, then the shared `limitRequestsPerUser` (300 requests a minute per user, one counter with `/projects`). The router is mounted above `/projects`, so it needs its own use of the same middleware instance. The TODO is gone; the `test.todo` is now a real test (PSTR-TC-205), which failed with 200 before the limiter was added.
 
 ## Blockers
 
@@ -43,16 +46,15 @@ Both modules append to the same shared lines. Keep both sides; the combined valu
 - `docs/database/SCHEMA.md`, `GLOSSARY.md`, `docs/DECISIONS.md`: keep both modules' sections (DEC-014 to DEC-029 are theirs, DEC-030 onward ours).
 - Migration timestamps: ours (20261205120000 to 20261205120200) run after theirs (20261205100000 to 20261205110000), so `fk_project_structures_projects` finds `projects`.
 
-## Waiting for `feature/project` (frontend)
+## Done after `feature/project` reached testing (2026-12-07)
 
-- **Sidebar:** the project module changes `AppSidebar.jsx` so "Project Structure" stays marked on `/structure/edit` too (coordination note, 2026-12-07). Not changed here; until then the entry is not marked on the editor.
-- **Form looks:** the project module adds an "app" look and a "dialog" look (`h-11`, `bg-page`, `text-cell`, red star; seen on `origin/feature/project` 2026-12-07). Add Level and Edit Level (PSTR-011) match "dialog" and use `onboarding` for now (`ItemDialog.jsx`, comment there): switch to `dialog` after `feature/project` reaches `testing`, then take their Figma screenshots (2019:36559, 2019:36626, 2019:37751), which are pending. The Add Specification dialog (PSTR-012) has only the specification rows (`structureRow` look), so it does not wait for that and was screenshot-checked.
-
-- **Row menu (`components/ui/RowMenu.jsx`):** the project module fixes the menu closing as it opens when its container scrolls (`focus({ preventScroll: true })`; coordination note, 2026-12-07). Not changed here. Checked at 1280x720 on a published tree taller than the window: the tree's ⋯ menu opens and stays open for the first, a middle and the last row (PSTR-TC-203), so it is not affected now. The check stays in the e2e suite and runs again after `feature/project` reaches `testing`.
+- **Sidebar:** "Project Structure" is marked on `/structure/edit` (the project module's `AppSidebar.jsx`). Now asserted in the e2e journey (PSTR-TC-208).
+- **Form looks:** Add Level and Edit Level use the shared `dialog` look. Screenshot-checked against 2019:36559, 2019:37570, 2019:36626, 2019:37751 and 2019:37505 (PSTR-TC-206; figma.md). The check found `SpecificationRows` 10 px taller than Figma; fixed in that module component, which also brings the Add Specification dialog's rows to Figma (PSTR-TC-207). Left, not changed here: the shared look's 13 px text against Figma's 12 px placeholders, and the shared `Dialog`'s description line height (11 px on Add Specification).
+- **Row menu:** the project module's `RowMenu.jsx` fix (`focus({ preventScroll: true })`) is merged. PSTR-TC-203 (⋯ menu at 1280x720) passed again in the full e2e run.
 
 ## Expected merge conflicts (frontend, from PSTR-009)
 
-Each change only adds lines; keep both sides when `feature/project` (or another module) adds lines at the same place.
+Resolved in the merge of `testing` on 2026-12-07 by keeping both sides (and the merge notes above). In `AppRoutes.jsx` both placeholders went: the project module's pages took the index route and ours the structure routes, so the `ComingSoon` import is no longer used there. Kept for a later merge with another module: each change only adds lines; keep both sides when another module adds lines at the same place.
 
 - `frontend/src/app/store.js`: one import and one reducer line (`projectStructure`), after `health`.
 - `frontend/src/constants/apiEndpoints.js`: the `projectStructure` block, last in `API_ENDPOINTS`.
